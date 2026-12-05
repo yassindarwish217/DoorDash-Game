@@ -63,7 +63,13 @@ public class GameOverView {
         playAgainBtn.setOnMouseExited(e -> playAgainBtn.setStyle(btnStyle("#27ae60")));
         playAgainBtn.setOnAction(e -> controller.restartGame());
 
-        root.getChildren().addAll(trophy, winnerTitle, winnerName, winnerRole, energyGrid, playAgainBtn);
+        Button menuButton = new Button("Change side or mode");
+        menuButton.setStyle(btnStyle("#31537f"));
+        menuButton.setOnAction(e -> controller.returnToMenu());
+        HBox actions = new HBox(12, playAgainBtn, menuButton);
+        actions.setAlignment(Pos.CENTER);
+
+        root.getChildren().addAll(trophy, winnerTitle, winnerName, winnerRole, energyGrid, actions);
 
         Scene scene = new Scene(root, 700, 620);
         stage.setScene(scene);

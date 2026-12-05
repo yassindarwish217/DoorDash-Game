@@ -7,8 +7,10 @@ import game.engine.monsters.*;
 import game.gui.view.GameOverView;
 import game.gui.view.GameView;
 import game.gui.view.StartView;
+import javafx.animation.PauseTransition;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
 
@@ -16,13 +18,17 @@ public class GameController {
 
     private Game game;
     private final Stage stage;
+    private final boolean computerOpponent;
+    private final PauseTransition computerDelay = new PauseTransition(Duration.millis(650));
     private GameView gameView;
     private boolean powerupUsedThisTurn = false;
     private boolean rolledThisTurn = false;
     private int turnNumber = 1;
 
-    public GameController(Stage stage, Role playerRole) {
+    public GameController(Stage stage, Role playerRole, boolean computerOpponent) {
         this.stage = stage;
+        this.computerOpponent = computerOpponent;
+        computerDelay.setOnFinished(event -> playComputerTurn());
         try {
             game = new Game(playerRole);
         } catch (IOException e) {
@@ -32,9 +38,36 @@ public class GameController {
         gameView = new GameView(this, game);
         gameView.show(stage);
         gameView.updateAll("Game started! Good luck!\n--- " + game.getCurrent().getName() + "'s Turn ---");
+        refreshTurnControls();
+    }
+
+    public boolean isComputerTurn() {
+        return computerOpponent && game.getCurrent() == game.getOpponent();
+    }
+
+    private void refreshTurnControls() {
+        boolean computerTurn = isComputerTurn();
+        boolean canUsePowerup = !powerupUsedThisTurn && !game.getCurrent().isFrozen()
+                && game.getCurrent().getEnergy() >= Constants.POWERUP_COST;
+        gameView.setButtonStates(!computerTurn && canUsePowerup, !computerTurn);
+        if (computerTurn) computerDelay.playFromStart();
+    }
+
+    private void playComputerTurn() {
+        if (!isComputerTurn() || stage.getScene() != gameView.getScene()) return;
+        Monster current = game.getCurrent();
+        if (!current.isFrozen() && !powerupUsedThisTurn
+                && current.getEnergy() >= Constants.POWERUP_COST + Constants.WINNING_ENERGY) {
+            usePowerup();
+        }
+        rollDice();
     }
 
     public void handleUsePowerup() {
+        if (!isComputerTurn()) usePowerup();
+    }
+
+    private void usePowerup() {
         if (rolledThisTurn) {
             showError("You already rolled the dice.\nYou cannot use your powerup after rolling.");
             return;
@@ -67,7 +100,7 @@ public class GameController {
                     + " -> " + current.getEnergy() + " (-" + Constants.POWERUP_COST + ")\n" + effect;
 
             gameView.updateAll(msg);
-            gameView.setButtonStates(false, true);
+            gameView.setButtonStates(false, !isComputerTurn());
 
         } catch (OutOfEnergyException e) {
             showError("Cannot use powerup!\n" + e.getMessage()
@@ -77,6 +110,10 @@ public class GameController {
     }
 
     public void handleRollDice() {
+        if (!isComputerTurn()) rollDice();
+    }
+
+    private void rollDice() {
         if (rolledThisTurn) {
             showError("You already rolled the dice this turn!");
             return;
@@ -103,9 +140,10 @@ public class GameController {
         try {
             game.playTurn();
         } catch (InvalidMoveException e) {
-            showError("Invalid Move!\n" + e.getMessage()
-                    + "\n" + currentBefore.getName() + " stays at cell " + currentBefore.getPosition() + ".\nRoll again.");
-            gameView.updateAll("Invalid move for " + currentBefore.getName() + " - staying at cell " + currentBefore.getPosition() + ". Roll again.");
+            gameView.updateAll(currentBefore.getName() + " stays at cell " + currentBefore.getPosition()
+                    + ". " + e.getMessage() + " Rolling again is allowed.");
+            if (!isComputerTurn()) showError(e.getMessage() + " Roll again.");
+            refreshTurnControls();
             return;
         }
 
@@ -172,10 +210,16 @@ public class GameController {
 
         log.append("--- Turn ").append(turnNumber).append(": ").append(game.getCurrent().getName()).append("'s Turn ---");
         gameView.updateAll(log.toString().trim());
-        gameView.setButtonStates(true, true);
+        refreshTurnControls();
     }
 
     public void restartGame() {
+        computerDelay.stop();
+        new GameController(stage, game.getPlayer().getOriginalRole(), computerOpponent);
+    }
+
+    public void returnToMenu() {
+        computerDelay.stop();
         new StartView(stage);
     }
 

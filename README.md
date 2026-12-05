@@ -15,7 +15,7 @@ mvn clean verify
 mvn javafx:run
 ```
 
-Maven resolves JavaFX and packages the board, card, and character CSVs. The game opens in a desktop window. After choosing a side, roll the dice to move or use your powerup first if you have enough energy.
+Maven resolves JavaFX and packages the board, card, and character CSVs. The game opens in a desktop window. Choose a side and play against the computer or take turns with a second player on the same device. Press **R** to roll and **P** to use a powerup before you roll, or use the buttons. After a match, you can rematch with the same settings or return to the menu to change your side or mode.
 
 The [shell launcher](run.sh) is also available for macOS and Linux if you already have a compatible JavaFX SDK. Set `JAVAFX_HOME` to the SDK directory and run `bash run.sh`.
 

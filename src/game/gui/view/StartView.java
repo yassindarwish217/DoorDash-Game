@@ -14,6 +14,7 @@ public class StartView {
 
     private final Stage stage;
     private ToggleGroup roleGroup;
+    private RadioButton computerMode;
 
     public StartView(Stage stage) {
         this.stage = stage;
@@ -56,6 +57,17 @@ public class StartView {
         roleBox.setStyle("-fx-background-color: #16213e; -fx-background-radius: 8; -fx-border-color: #444; -fx-border-radius: 8;");
         roleBox.setMaxWidth(340);
 
+        ToggleGroup modes = new ToggleGroup();
+        computerMode = new RadioButton("Against computer");
+        RadioButton localMode = new RadioButton("Local two-player");
+        for (RadioButton mode : new RadioButton[] {computerMode, localMode}) {
+            mode.setToggleGroup(modes);
+            mode.setStyle("-fx-text-fill: #e1e9f7; -fx-font-size: 14px;");
+        }
+        computerMode.setSelected(true);
+        HBox modeBox = new HBox(22, computerMode, localMode);
+        modeBox.setAlignment(Pos.CENTER);
+
         TitledPane instructionsPane = buildInstructionsPane();
         instructionsPane.setMaxWidth(640);
 
@@ -63,9 +75,10 @@ public class StartView {
         startBtn.setStyle(btnStyle("#e94560"));
         startBtn.setOnMouseEntered(e -> startBtn.setStyle(btnStyle("#c0392b")));
         startBtn.setOnMouseExited(e -> startBtn.setStyle(btnStyle("#e94560")));
+        startBtn.setDefaultButton(true);
         startBtn.setOnAction(e -> startGame());
 
-        root.getChildren().addAll(title, subtitle, chooseLabel, roleBox, instructionsPane, startBtn);
+        root.getChildren().addAll(title, subtitle, chooseLabel, roleBox, modeBox, instructionsPane, startBtn);
 
         Scene scene = new Scene(root, 700, 740);
         stage.setScene(scene);
@@ -117,6 +130,6 @@ public class StartView {
 
     private void startGame() {
         Role role = (Role) roleGroup.getSelectedToggle().getUserData();
-        new GameController(stage, role);
+        new GameController(stage, role, computerMode.isSelected());
     }
 }

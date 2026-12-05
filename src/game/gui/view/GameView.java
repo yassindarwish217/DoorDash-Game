@@ -18,6 +18,8 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -31,6 +33,7 @@ public class GameView {
 
     private final GameController controller;
     private final Game game;
+    private Scene scene;
 
     // Board cells
     private final StackPane[] cellNodes = new StackPane[100];
@@ -72,7 +75,14 @@ public class GameView {
         root.setTop(buildHeader());
         root.setCenter(buildCenter());
         root.setBottom(buildBottom());
-        stage.setScene(new Scene(root, 960, 840));
+        scene = new Scene(root, 960, 840);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.R), rollBtn::fire);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.P), powerupBtn::fire);
+        stage.setScene(scene);
+    }
+
+    public Scene getScene() {
+        return scene;
     }
 
     public void updateAll(String logMessage) {
@@ -398,13 +408,13 @@ public class GameView {
         frozenWarningLabel.setMaxWidth(Double.MAX_VALUE);
         frozenWarningLabel.setAlignment(Pos.CENTER);
 
-        powerupBtn = new Button("Use Powerup  (cost: " + Constants.POWERUP_COST + " energy)");
+        powerupBtn = new Button("Powerup · " + Constants.POWERUP_COST + " energy [P]");
         powerupBtn.setStyle(actionBtnStyle("#8e44ad"));
         powerupBtn.setOnMouseEntered(e -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#6c3483")); });
         powerupBtn.setOnMouseExited(e  -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#8e44ad")); });
         powerupBtn.setOnAction(e -> controller.handleUsePowerup());
 
-        rollBtn = new Button("Roll Dice  (move monster)");
+        rollBtn = new Button("Roll dice [R]");
         rollBtn.setStyle(actionBtnStyle("#27ae60"));
         rollBtn.setOnMouseEntered(e -> { if (!rollBtn.isDisabled()) rollBtn.setStyle(actionBtnStyle("#1e8449")); });
         rollBtn.setOnMouseExited(e  -> { if (!rollBtn.isDisabled()) rollBtn.setStyle(actionBtnStyle("#27ae60")); });
@@ -475,9 +485,11 @@ public class GameView {
 
     private void updateFrozenWarning() {
         Monster cur = game.getCurrent();
-        frozenWarningLabel.setText(cur.isFrozen()
-                ? "*** " + cur.getName() + " is FROZEN — rolling will skip their turn! ***"
-                : "");
+        if (controller.isComputerTurn()) {
+            frozenWarningLabel.setText(cur.isFrozen() ? "Computer is frozen and will skip its turn…" : "Computer is taking its turn…");
+        } else {
+            frozenWarningLabel.setText(cur.isFrozen() ? cur.getName() + " is frozen. Roll to skip the turn." : "");
+        }
     }
 
     /** Convert board index to GridPane (row, col) with cell 0 at bottom-left. */
