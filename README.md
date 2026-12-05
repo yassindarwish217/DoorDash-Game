@@ -1,100 +1,33 @@
 # DoorDasH
 
-A JavaFX board game where two sides race across a 100-cell board while managing energy, roles, powerups, special cards, and cell effects.
+A turn-based JavaFX board game. Choose a side, navigate a 100-cell board, and reach cell 99 with at least 1,000 energy. You can spend energy on a powerup before rolling, so getting to the finish and having enough energy to win are two separate decisions.
 
-> Note: This is an educational Java project and is not affiliated with DoorDash, Inc.
+[Run the game](#run-the-game) · [Explore the engine](#explore-the-engine)
 
-## Overview
+![DoorDasH board after a turn, with the player panels, action buttons, and game log visible](docs/game-board.png)
 
-DoorDasH: Scare vs Laugh Touchdown is a turn-based desktop game inspired by board-game movement and monster abilities. The player chooses a side, then competes against an opponent to reach cell 99 with at least 1000 energy.
+## Run the game
 
-## Features
-
-- JavaFX graphical interface with start, game, and game-over screens
-- 10x10 board with special cells and visual player/opponent markers
-- Player role selection between `SCARER` and `LAUGHER`
-- Dice-based movement and turn progression
-- Monster types with different abilities:
-  - Dasher
-  - Dynamo
-  - MultiTasker
-  - Schemer
-- Powerup system with energy costs
-- Card system with effects such as position swap, shield, energy steal, confusion, and start-over cards
-- CSV-driven game data for cards, cells, and monsters
-- Custom exceptions for invalid moves, invalid turns, energy errors, and CSV loading issues
-
-## Technologies
-
-- Java
-- JavaFX
-- Object-oriented programming
-- CSV file loading
-- Eclipse project structure
-
-## Project Structure
-
-```text
-DoorDash
-├── src/game/engine
-│   ├── cards
-│   ├── cells
-│   ├── dataloader
-│   ├── exceptions
-│   ├── interfaces
-│   └── monsters
-├── src/game/gui
-│   ├── controller
-│   └── view
-├── cards.csv
-├── cells.csv
-├── monsters.csv
-└── run.sh
-```
-
-## Requirements
-
-- JDK 17 or newer
-- JavaFX SDK / OpenJFX
-
-On macOS with Homebrew:
+Install **JDK 17 or later** and **Maven 3.9 or later**. From the repository root:
 
 ```bash
-brew install openjdk openjfx
+mvn clean verify
+mvn javafx:run
 ```
 
-## How to Run
+Maven resolves JavaFX and packages the board, card, and character CSVs. The game opens in a desktop window. After choosing a side, roll the dice to move or use your powerup first if you have enough energy.
 
-Set `JAVAFX_HOME` to your JavaFX installation, then run the script:
+The [shell launcher](run.sh) is also available for macOS and Linux if you already have a compatible JavaFX SDK. Set `JAVAFX_HOME` to the SDK directory and run `bash run.sh`.
 
-```bash
-export JAVAFX_HOME="$(brew --prefix openjfx)/libexec"
-chmod +x run.sh
-./run.sh
-```
+## Explore the engine
 
-If you installed JavaFX manually, set `JAVAFX_HOME` to the folder that contains the JavaFX `lib` directory:
+| Start here | What it handles |
+| --- | --- |
+| [Game.java](src/game/engine/Game.java) | Turn order, dice rolls, powerup costs, and win conditions |
+| [Board.java](src/game/engine/Board.java) | Board generation, movement, and landing effects |
+| [DataLoader.java](src/game/engine/dataloader/DataLoader.java) | Loading and parsing game content from CSV |
+| [GameController.java](src/game/gui/controller/GameController.java) | Connecting JavaFX controls to the engine and displaying turn results |
 
-```bash
-export JAVAFX_HOME="/path/to/javafx-sdk"
-./run.sh
-```
+The [engine tests](tests/game/engine/GameTest.java) cover both starting roles and what happens when a frozen player takes a turn. They run without opening a JavaFX window.
 
-## Game Objective
-
-Reach cell 99 with at least 1000 energy.
-
-## Gameplay Summary
-
-Each turn, the current monster may use a powerup if it has enough energy, then rolls a six-sided die to move. Landing on different cells can reward energy, reduce energy, move the monster, draw a card, or trigger monster interactions.
-
-## Portfolio Notes
-
-This project demonstrates:
-
-- Encapsulation through engine classes and monster state
-- Inheritance through monster, card, and cell hierarchies
-- Polymorphism through shared behavior across cards, cells, and monsters
-- Exception handling for invalid game actions
-- Separation between engine logic, controller logic, and JavaFX views
-- Data-driven setup using CSV files
+DoorDasH is an educational project and is unaffiliated with DoorDash, Inc.
