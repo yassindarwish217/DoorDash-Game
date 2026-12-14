@@ -482,7 +482,86 @@
     "versus": "EAGER",
     "matches": 8000,
     "focusWins": 8000,
-    "focusDecisiveRate": 1.0000
+    "focusDecisiveRate": 1.0000,
+    "rows": {
+      "all": {
+        "matches": 8000,
+        "finished": 8000,
+        "focusWins": 8000,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9995,
+        "ci95High": 1.0000
+      },
+      "team SCARER": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 4000,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9990,
+        "ci95High": 1.0000
+      },
+      "class MultiTasker": {
+        "matches": 1974,
+        "finished": 1974,
+        "focusWins": 1974,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9981,
+        "ci95High": 1.0000
+      },
+      "moving first": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 4000,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9990,
+        "ci95High": 1.0000
+      },
+      "moving second": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 4000,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9990,
+        "ci95High": 1.0000
+      },
+      "team LAUGHER": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 4000,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9990,
+        "ci95High": 1.0000
+      },
+      "class Dynamo": {
+        "matches": 1966,
+        "finished": 1966,
+        "focusWins": 1966,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9980,
+        "ci95High": 1.0000
+      },
+      "class Dasher": {
+        "matches": 2026,
+        "finished": 2026,
+        "focusWins": 2026,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9981,
+        "ci95High": 1.0000
+      },
+      "class Schemer": {
+        "matches": 2034,
+        "finished": 2034,
+        "focusWins": 2034,
+        "focusDecisiveRate": 1.0000,
+        "ci95Low": 0.9981,
+        "ci95High": 1.0000
+      }
+    },
+    "seatSwapPairs": {
+      "focusWonBoth": 4000,
+      "split": 0,
+      "focusLostBoth": 0
+    }
   },
   "abnormal": {
     "invariantViolations": 0,

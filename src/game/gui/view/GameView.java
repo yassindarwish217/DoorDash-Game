@@ -512,7 +512,8 @@ public class GameView {
     private void updateFrozenWarning() {
         Player cur = game.getCurrent();
         if (controller.isComputerTurn()) {
-            frozenWarningLabel.setText(cur.isFrozen() ? "Computer is frozen and will skip its turn…" : "Computer is taking its turn…");
+            String who = "Computer (" + controller.getDifficulty().displayName() + ")";
+            frozenWarningLabel.setText(cur.isFrozen() ? who + " is frozen and will skip its turn…" : who + " is thinking…");
         } else {
             frozenWarningLabel.setText(cur.isFrozen() ? cur.getName() + " is frozen. Roll to skip the turn."
                     : game.getChoice() != null ? "Choose: move the full distance or brake one cell short."

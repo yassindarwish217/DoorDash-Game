@@ -17,7 +17,8 @@ import java.util.*;
  * java -cp target/classes game.sim.BalanceSimulator --rules CLASSIC --design matrix --roster both \
  *      --blocks 300 --seed 1000000 --strategy CPU --turn-cap 1000 --out target/balance/classic
  * </pre>
- * {@code --set name=value} overrides one rule (repeatable). {@code --sweep name=a,b,c} runs one
+ * {@code --strategy} and {@code --versus} also accept the
+ * computer players EASY, MEDIUM and HARD. {@code --set name=value} overrides one rule (repeatable). {@code --sweep name=a,b,c} runs one
  * experiment per value and prints a comparison line for each. {@code --out} writes summary.json,
  * report.md and, with {@code --matches}, one CSV row per match.
  */
@@ -58,9 +59,10 @@ public final class BalanceSimulator {
             long start = System.nanoTime();
             List<MatchRecord> matches = experiment.run(content);
             Report report = new Report(experiment, matches);
+            double[] ci = report.focusInterval();
             System.out.println(line(experiment.label(), report)
-                    + (versus == null ? "" : String.format(Locale.ROOT, " | %s vs %s: %.1f%%", strategy.name(),
-                    versus.name(), 100 * report.focusDecisiveRate())));
+                    + (versus == null ? "" : String.format(Locale.ROOT, " | %s vs %s: %.1f%% (95%% CI %.1f–%.1f)",
+                    strategy.name(), versus.name(), 100 * report.focusDecisiveRate(), 100 * ci[0], 100 * ci[1])));
             System.err.printf(Locale.ROOT, "  (%.1fs)%n", (System.nanoTime() - start) / 1e9);
             anomalies += report.anomalies();
             if (options.containsKey("out")) {

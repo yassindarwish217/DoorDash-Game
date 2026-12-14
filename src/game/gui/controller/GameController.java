@@ -1,37 +1,71 @@
 package game.gui.controller;
 
+import game.ai.Budget;
+import game.ai.ComputerPlayer;
+import game.ai.Decision;
+import game.ai.Difficulty;
 import game.engine.*;
 import game.gui.view.GameOverView;
 import game.gui.view.GameView;
 import game.gui.view.StartView;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import static game.engine.Game.Action.*;
 
+/**
+ * Connects one match to its window. The computer thinks on a background thread: the decision is
+ * prepared from the live game on the JavaFX thread, computed on a private planning copy, and applied
+ * back on the JavaFX thread only if this controller, its scene and the same turn are still current.
+ * A restart, rematch or return to the menu cancels it, so a stale answer can never reach a new match.
+ */
 public final class GameController {
+    /** One daemon worker for all computer decisions; a new decision only starts after the last is applied or cancelled. */
+    private static final ExecutorService THINKER = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "computer-player");
+        thread.setDaemon(true);
+        return thread;
+    });
+    /** Minimum time a computer step stays visible, so each roll and choice can be followed. */
+    static final Duration STEP = Duration.millis(650);
+
     private final Stage stage;
-    private final boolean computerOpponent;
-    private final PauseTransition computerDelay = new PauseTransition(Duration.millis(650));
+    private final Difficulty difficulty;
+    private final ComputerPlayer computer;
+    private final PauseTransition computerDelay = new PauseTransition();
     private final Game game;
     private final GameView view;
+    private Decision thinking;
+    private boolean closed;
 
-    public static void start(Stage stage, Role side, boolean computerOpponent) {
+    /** A null difficulty means local two-player. */
+    public static void start(Stage stage, Role side, Difficulty difficulty) {
         try {
-            new GameController(stage, new Game(side), computerOpponent);
+            new GameController(stage, new Game(side), difficulty);
         } catch (IOException ex) {
             showError(stage, "Failed to load game data:\n" + ex.getMessage());
         }
     }
 
-    GameController(Stage stage, Game game, boolean computerOpponent) {
+    GameController(Stage stage, Game game, Difficulty difficulty) {
+        this(stage, game, difficulty, ThreadLocalRandom.current().nextLong());
+    }
+
+    /** The computer's decision seed is independent of the match seed. */
+    GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed) {
         this.stage = stage;
-        this.computerOpponent = computerOpponent;
+        this.difficulty = difficulty;
+        this.computer = difficulty == null ? null : ComputerPlayer.create(difficulty, computerSeed, Budget.INTERACTIVE);
         this.game = game;
         view = new GameView(this, game);
         view.show(stage);
@@ -40,21 +74,50 @@ public final class GameController {
     }
 
     public boolean isComputerTurn() {
-        return computerOpponent && game.getCurrent() == game.getOpponent();
+        return computer != null && game.getCurrent() == game.getOpponent() && game.getWinner() == null;
     }
 
-    /** Enables the human's legal actions, or schedules the computer's next single command. */
+    /** The opponent's difficulty, or null in local two-player. */
+    public Difficulty getDifficulty() { return difficulty; }
+
+    /** True while this controller's match is the one on screen. */
+    private boolean current() { return !closed && stage.isShowing() && stage.getScene() == view.getScene(); }
+
+    /** Enables the human's legal actions, or starts the computer's next single command. */
     private void refresh() {
         boolean human = !isComputerTurn();
         view.setButtonStates(human && game.can(POWER), human && game.can(ROLL), human && game.can(MOVE));
-        if (!human) {
-            Game.Command command = game.command(ComputerPolicy.choose(game));
-            computerDelay.setOnFinished(event -> {
-                if (!stage.isShowing() || stage.getScene() != view.getScene()) return;
-                apply(command);
-            });
-            computerDelay.playFromStart();
-        }
+        if (!human) think();
+    }
+
+    private void think() {
+        Decision decision = computer.prepare(game);   // copies the visible state on the JavaFX thread
+        Game.Command template = game.command(ROLL);
+        thinking = decision;
+        long started = System.nanoTime();
+        CompletableFuture.supplyAsync(decision::decide, THINKER)
+                .exceptionally(failure -> null)
+                .thenAccept(action -> Platform.runLater(() -> {
+                    if (thinking != decision || decision.isCancelled() || !current()) return;
+                    Game.Command command = new Game.Command(template.actor(), template.turn(),
+                            action == null ? Decision.fallback(game) : action);
+                    Duration left = STEP.subtract(Duration.millis((System.nanoTime() - started) / 1e6));
+                    computerDelay.setDuration(left.greaterThan(Duration.ZERO) ? left : Duration.ONE);
+                    computerDelay.setOnFinished(event -> {
+                        if (thinking != decision || !current()) return;
+                        thinking = null;
+                        apply(command);
+                    });
+                    computerDelay.playFromStart();
+                }));
+    }
+
+    /** Stops any pending computer work for this match; its answer will be discarded. */
+    private void close() {
+        closed = true;
+        computerDelay.stop();
+        if (thinking != null) thinking.cancel();
+        thinking = null;
     }
 
     public void handleUsePowerup() { human(POWER); }
@@ -63,7 +126,7 @@ public final class GameController {
     public void handleBrake() { human(BRAKE); }
 
     private void human(Game.Action action) {
-        if (!isComputerTurn() && stage.getScene() == view.getScene()) apply(game.command(action));
+        if (!isComputerTurn() && current()) apply(game.command(action));
     }
 
     private void apply(Game.Command command) {
@@ -76,6 +139,7 @@ public final class GameController {
         else if (command.action() == ROLL) view.clearCardDrawn();
         view.updateAll(result.events().stream().map(GameController::describe).collect(Collectors.joining("\n")));
         if (game.getWinner() != null) {
+            computerDelay.stop();
             new GameOverView(stage, game, game.getWinner(), this);
             return;
         }
@@ -98,12 +162,12 @@ public final class GameController {
     }
 
     public void restartGame() {
-        computerDelay.stop();
-        start(stage, game.getPlayer().getOriginalRole(), computerOpponent);
+        close();
+        start(stage, game.getPlayer().getOriginalRole(), difficulty);
     }
 
     public void returnToMenu() {
-        computerDelay.stop();
+        close();
         new StartView(stage);
     }
 

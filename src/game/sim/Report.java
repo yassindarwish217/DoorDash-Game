@@ -377,17 +377,65 @@ public final class Report {
         return result;
     }
 
-    /** Head-to-head: the focus strategy against the versus strategy, each on both teams and seats. */
+    /**
+     * Head-to-head: the focus strategy against the versus strategy, each on both teams and seats.
+     * Rates are of decisive matches with a Wilson 95% interval; rows split them by the focus seat's
+     * team, class and seat order, and pairs compare the two seat orders of the same seed and monsters.
+     */
     private Map<String, Object> strategies() {
-        long n = 0, finished = 0, focusWins = 0;
+        Map<String, long[]> rows = new LinkedHashMap<>();   // matches, finished, focus wins
+        Map<Integer, int[]> pairs = new TreeMap<>();
         for (MatchRecord m : matches) {
             if (m.focusSeat() == 0) continue;
-            n++;
-            if (m.finished()) finished++;
-            if (m.winnerSeat() == m.focusSeat()) focusWins++;
+            MatchRecord.Seat focus = m.seat(m.focusSeat());
+            for (String key : List.of("all", "team " + focus.team(), "class " + focus.type().displayName(),
+                    m.focusSeat() == 1 ? "moving first" : "moving second")) {
+                long[] row = rows.computeIfAbsent(key, k -> new long[3]);
+                row[0]++;
+                if (m.finished()) row[1]++;
+                if (m.winnerSeat() == m.focusSeat()) row[2]++;
+            }
+            int[] pair = pairs.computeIfAbsent(m.pair(), k -> new int[2]);
+            pair[0]++;
+            if (m.winnerSeat() == m.focusSeat()) pair[1]++;
         }
-        return map("focus", experiment.strategy().name(), "versus", experiment.versus().name(), "matches", n,
-                "focusWins", focusWins, "focusDecisiveRate", ratio(focusWins, finished));
+        Map<String, Object> table = new LinkedHashMap<>();
+        rows.forEach((key, row) -> {
+            double[] ci = wilson(row[2], row[1]);
+            table.put(key, map("matches", row[0], "finished", row[1], "focusWins", row[2],
+                    "focusDecisiveRate", ratio(row[2], row[1]), "ci95Low", ci[0], "ci95High", ci[1]));
+        });
+        long both = 0, split = 0, neither = 0;
+        for (int[] pair : pairs.values()) {
+            if (pair[0] != 2) continue;
+            if (pair[1] == 2) both++;
+            else if (pair[1] == 1) split++;
+            else neither++;
+        }
+        long[] all = rows.getOrDefault("all", new long[3]);
+        return map("focus", experiment.strategy().name(), "versus", experiment.versus().name(), "matches", all[0],
+                "focusWins", all[2], "focusDecisiveRate", ratio(all[2], all[1]), "rows", table,
+                "seatSwapPairs", map("focusWonBoth", both, "split", split, "focusLostBoth", neither));
+    }
+
+    /** Wilson score interval at 95% for wins out of n. */
+    static double[] wilson(long wins, long n) {
+        if (n == 0) return new double[]{Double.NaN, Double.NaN};
+        double z = 1.959964, p = (double) wins / n, z2 = z * z / n;
+        double centre = (p + z2 / 2) / (1 + z2);
+        double half = z * Math.sqrt(p * (1 - p) / n + z * z / (4.0 * n * n)) / (1 + z2);
+        return new double[]{centre - half, centre + half};
+    }
+
+    /** Wilson 95% interval of {@link #focusDecisiveRate()}. */
+    public double[] focusInterval() {
+        long finished = 0, wins = 0;
+        for (MatchRecord m : matches) {
+            if (m.focusSeat() == 0 || !m.finished()) continue;
+            finished++;
+            if (m.winnerSeat() == m.focusSeat()) wins++;
+        }
+        return wilson(wins, finished);
     }
 
     public double focusDecisiveRate() {

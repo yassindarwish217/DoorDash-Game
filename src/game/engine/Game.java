@@ -105,13 +105,24 @@ public final class Game {
         return new Player(selected, rules);
     }
 
-    private Game(Game source) {
-        seed = source.seed;
+    private Game(Game source) { this(source, null); }
+
+    /** Copy; a non-null planning seed replaces the hidden dice stream and undrawn card order. */
+    private Game(Game source, Long planningSeed) {
         rules = source.rules;
-        dice = source.dice.copy();
         player = new Player(source.player);
         opponent = new Player(source.opponent);
-        board = new Board(source.board, player, opponent);
+        if (planningSeed == null) {
+            seed = source.seed;
+            dice = source.dice.copy();
+            board = new Board(source.board, player, opponent, null);
+        } else {
+            seed = planningSeed;
+            // Salted, so even a planning seed equal to a match seed never reproduces that match's streams.
+            MatchRandom planning = new MatchRandom(planningSeed ^ 0x6A09E667F3BCC909L);
+            dice = new MatchRandom(planning.nextLong());
+            board = new Board(source.board, player, opponent, new MatchRandom(planning.nextLong()));
+        }
         current = source.current == source.player ? player : opponent;
         turn = source.turn;
         lastDiceRoll = source.lastDiceRoll;
@@ -127,6 +138,16 @@ public final class Game {
     }
 
     public Snapshot snapshot() { return new Snapshot(this); }
+
+    /**
+     * An isolated copy for computer planning. Everything a player can see is kept: positions, energy,
+     * statuses, used doors, the pending choice, the turn and which cards are still undrawn (public by
+     * counting the draws since the last refill). The two hidden parts are replaced: the future dice and
+     * the order of the undrawn cards come only from {@code planningSeed}, and {@link #getSeed()} of the
+     * copy returns that seed. A plan made on the copy therefore cannot depend on the real dice, the
+     * real deck order or the match seed, and nothing done to the copy reaches this game.
+     */
+    public Game planningCopy(long planningSeed) { return new Game(this, planningSeed); }
     public long getSeed() { return seed; }
     public Rules getRules() { return rules; }
     public Board getBoard() { return board; }

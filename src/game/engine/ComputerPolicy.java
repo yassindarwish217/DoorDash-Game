@@ -5,8 +5,9 @@ import game.engine.cells.*;
 import java.util.List;
 
 /**
- * The desktop computer opponent, shared with headless callers. It reads only public state and
- * submits ordinary commands. One readable baseline; difficulty levels are a later milestone.
+ * The Goal 03 computer, kept as the fixed reference strategy ({@code CPU}) for balance experiments so
+ * that Goal 03 results stay reproducible. It reads only public state and submits ordinary commands.
+ * The desktop opponents and their difficulty levels live in {@code game.ai}.
  *
  * <p>Movement choice: the destination with the better immediate value, the full move on a tie.
  * Powers: values every power in energy, converting time with the finish recharge (one own turn is

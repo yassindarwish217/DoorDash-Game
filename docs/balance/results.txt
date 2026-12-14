@@ -52,13 +52,13 @@ label | matches | <=150 % | finished % | median(all) | p95(fin) | max(fin) | Das
 strategy-EAGER | 3600 | 0.00 | 0.50 | >1000 | 366 | 366 |   NaN   0.0   0.0 100.0 | 27.8 | 38.9 | 0
 == versus-ROLL_ONLY: --rules CLASSIC --strategy CPU --versus ROLL_ONLY --design sampled --roster standard --blocks 2000 --seed 1000001 --turn-cap 1000
 label | matches | <=150 % | finished % | median(all) | p95(fin) | max(fin) | Dasher Dynamo MultiT Schemer (decisive) | Scarer % | 1st seat % | anomalies
-versus-ROLL_ONLY | 8000 | 99.89 | 100.00 | 62 | 98 | 202 |  60.3  45.5  49.1  43.7 | 45.1 | 50.9 | 0 | CPU vs ROLL_ONLY: 69.7%
+versus-ROLL_ONLY | 8000 | 99.89 | 100.00 | 62 | 98 | 202 |  60.3  45.5  49.1  43.7 | 45.1 | 50.9 | 0 | CPU vs ROLL_ONLY: 69.7% (95% CI 68.7–70.7)
 == versus-ORIGINAL_CPU: --rules CLASSIC --strategy CPU --versus ORIGINAL_CPU --design sampled --roster standard --blocks 2000 --seed 1000001 --turn-cap 1000
 label | matches | <=150 % | finished % | median(all) | p95(fin) | max(fin) | Dasher Dynamo MultiT Schemer (decisive) | Scarer % | 1st seat % | anomalies
-versus-ORIGINAL_CPU | 8000 | 99.89 | 100.00 | 62 | 98 | 202 |  60.3  45.4  49.0  43.8 | 45.1 | 50.8 | 0 | CPU vs ORIGINAL_CPU: 69.8%
+versus-ORIGINAL_CPU | 8000 | 99.89 | 100.00 | 62 | 98 | 202 |  60.3  45.4  49.0  43.8 | 45.1 | 50.8 | 0 | CPU vs ORIGINAL_CPU: 69.8% (95% CI 68.8–70.8)
 == versus-NO_BRAKE: --rules CLASSIC --strategy CPU --versus NO_BRAKE --design sampled --roster standard --blocks 2000 --seed 1000001 --turn-cap 1000
 label | matches | <=150 % | finished % | median(all) | p95(fin) | max(fin) | Dasher Dynamo MultiT Schemer (decisive) | Scarer % | 1st seat % | anomalies
-versus-NO_BRAKE | 8000 | 99.89 | 100.00 | 63 | 100 | 208 |  58.9  44.9  49.1  45.5 | 46.0 | 50.9 | 0 | CPU vs NO_BRAKE: 70.4%
+versus-NO_BRAKE | 8000 | 99.89 | 100.00 | 63 | 100 | 208 |  58.9  44.9  49.1  45.5 | 46.0 | 50.9 | 0 | CPU vs NO_BRAKE: 70.4% (95% CI 69.4–71.4)
 == versus-EAGER: --rules CLASSIC --strategy CPU --versus EAGER --design sampled --roster standard --blocks 2000 --seed 1000001 --turn-cap 1000
 label | matches | <=150 % | finished % | median(all) | p95(fin) | max(fin) | Dasher Dynamo MultiT Schemer (decisive) | Scarer % | 1st seat % | anomalies
-versus-EAGER | 8000 | 90.04 | 100.00 | 72 | 180 | 324 |  50.0  50.0  50.0  50.0 | 50.0 | 50.0 | 0 | CPU vs EAGER: 100.0%
+versus-EAGER | 8000 | 90.04 | 100.00 | 72 | 180 | 324 |  50.0  50.0  50.0  50.0 | 50.0 | 50.0 | 0 | CPU vs EAGER: 100.0% (95% CI 100.0–100.0)

@@ -42,13 +42,21 @@ public final class Board {
         refill();
     }
 
-    Board(Board source, Player first, Player second) {
+    /**
+     * Copy for a snapshot, or, with a planning stream, a copy whose undrawn cards are put in a fixed
+     * order and reshuffled from that stream, so the copy keeps the deck's contents but not its order.
+     */
+    Board(Board source, Player first, Player second, MatchRandom planning) {
         this.first = first;
         this.second = second;
-        random = source.random.copy();
+        random = planning == null ? source.random.copy() : planning;
         activated = (BitSet) source.activated.clone();
         distribution = source.distribution;
         deck = new ArrayList<>(source.deck);
+        if (planning != null) {
+            deck.sort(Comparator.comparingInt(distribution::indexOf));
+            random.shuffle(deck);
+        }
         System.arraycopy(source.cells, 0, cells, 0, BOARD_SIZE);
         stations = source.stations.stream().map(Player::new).toList();
         placeStations();
@@ -82,6 +90,8 @@ public final class Board {
     public boolean isActivated(int index) { return activated.get(Objects.checkIndex(index, BOARD_SIZE)); }
     public List<Player> getStationedMonsters() { return stations; }
     int deckSize() { return distribution.size(); }
+    /** Every card of a full deck, each repeated by its rarity: public content from cards.csv. */
+    public List<Card> getCardDistribution() { return distribution; }
     public int cardsRemaining() { return deck.size(); }
     public List<Player> occupants(int index) {
         Objects.checkIndex(index, BOARD_SIZE);

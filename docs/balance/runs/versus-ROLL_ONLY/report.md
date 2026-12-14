@@ -1,6 +1,6 @@
 # Balance run · versus-ROLL_ONLY
 
-SAMPLED design, STANDARD roster, 2000 blocks (seeds 1000001–1002000), strategy CPU on both seats, cap 1000 individual turns.
+SAMPLED design, STANDARD roster, 2000 blocks (seeds 1000001–1002000), CPU against ROLL_ONLY on both teams and seats, cap 1000 individual turns.
 
 Rules: `{name=CLASSIC, winningEnergy=1800, powerupCost=350, slipPenalty=100, startingEnergy=-1, opposingDoorPenaltyPercent=100, finishRecharge=150, brakeChoice=true, resetSetback=30, dynamoGainPercent=150, multitaskerGainBonus=175, multitaskerMoves=1/2/3/3/4/5, multitaskerBoostDuration=2, schemerGainBonus=30, schemerSteal=125, schemerStationSteal=15, dasherMoves=2/3/5/6/8/9, dasherBoostMoves=3/6/9/12/15/18, dasherBoostDuration=4}`
 
@@ -9,6 +9,24 @@ Rules: `{name=CLASSIC, winningEnergy=1800, powerupCost=350, slipPenalty=100, sta
 - 'of all' rates keep unfinished matches in the denominator; 'decisive' rates use finished matches.
 - Mean, p95 and max length use finished matches only. Median over all treats unfinished as longer than the cap.
 - Class rates exclude mirror matches. Pairs are the same seed and monsters with the seats swapped.
+
+## Head to head (CPU seat's results)
+
+|  | matches | finished | focusWins | focusDecisiveRate | ci95Low | ci95High |
+|---|---:|---:|---:|---:|---:|---:|
+| all | 8000 | 8000 | 5579 | 0.697 | 0.687 | 0.707 |
+| team SCARER | 4000 | 4000 | 2592 | 0.648 | 0.633 | 0.663 |
+| class MultiTasker | 1974 | 1974 | 1430 | 0.724 | 0.704 | 0.744 |
+| moving first | 4000 | 4000 | 2824 | 0.706 | 0.692 | 0.720 |
+| moving second | 4000 | 4000 | 2755 | 0.689 | 0.674 | 0.703 |
+| team LAUGHER | 4000 | 4000 | 2987 | 0.747 | 0.733 | 0.760 |
+| class Dynamo | 1966 | 1966 | 1334 | 0.679 | 0.658 | 0.699 |
+| class Dasher | 2026 | 2026 | 1525 | 0.753 | 0.733 | 0.771 |
+| class Schemer | 2034 | 2034 | 1290 | 0.634 | 0.613 | 0.655 |
+
+| Seat swaps | focusWonBoth | split | focusLostBoth |
+|---|---:|---:|---:|
+| pairs | 2017 | 1545 | 438 |
 
 ## Completion
 

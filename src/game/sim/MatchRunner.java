@@ -26,7 +26,7 @@ public final class MatchRunner {
     public MatchRecord run(int id, int pair, String design, Game.Setup setup, Strategy first, Strategy second) {
         Game game = new Game(content, setup);
         Player[] seats = {game.getPlayer(), game.getOpponent()};
-        Strategy[] strategies = {first, second};
+        Strategy[] strategies = {first.forMatch(setup.seed(), 1), second.forMatch(setup.seed(), 2)};
         Tally[] tallies = {new Tally(seats[0]), new Tally(seats[1])};
         Map<String, Integer> energy = new HashMap<>();
         Map<String, Integer> position = new HashMap<>();

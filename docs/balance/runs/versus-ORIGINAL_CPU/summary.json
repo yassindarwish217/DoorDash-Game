@@ -482,7 +482,86 @@
     "versus": "ORIGINAL_CPU",
     "matches": 8000,
     "focusWins": 5582,
-    "focusDecisiveRate": 0.6978
+    "focusDecisiveRate": 0.6978,
+    "rows": {
+      "all": {
+        "matches": 8000,
+        "finished": 8000,
+        "focusWins": 5582,
+        "focusDecisiveRate": 0.6978,
+        "ci95Low": 0.6876,
+        "ci95High": 0.7077
+      },
+      "team SCARER": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 2593,
+        "focusDecisiveRate": 0.6483,
+        "ci95Low": 0.6333,
+        "ci95High": 0.6629
+      },
+      "class MultiTasker": {
+        "matches": 1974,
+        "finished": 1974,
+        "focusWins": 1431,
+        "focusDecisiveRate": 0.7249,
+        "ci95Low": 0.7048,
+        "ci95High": 0.7442
+      },
+      "moving first": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 2825,
+        "focusDecisiveRate": 0.7063,
+        "ci95Low": 0.6919,
+        "ci95High": 0.7202
+      },
+      "moving second": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 2757,
+        "focusDecisiveRate": 0.6893,
+        "ci95Low": 0.6747,
+        "ci95High": 0.7034
+      },
+      "team LAUGHER": {
+        "matches": 4000,
+        "finished": 4000,
+        "focusWins": 2989,
+        "focusDecisiveRate": 0.7473,
+        "ci95Low": 0.7335,
+        "ci95High": 0.7605
+      },
+      "class Dynamo": {
+        "matches": 1966,
+        "finished": 1966,
+        "focusWins": 1333,
+        "focusDecisiveRate": 0.6780,
+        "ci95Low": 0.6570,
+        "ci95High": 0.6983
+      },
+      "class Dasher": {
+        "matches": 2026,
+        "finished": 2026,
+        "focusWins": 1526,
+        "focusDecisiveRate": 0.7532,
+        "ci95Low": 0.7340,
+        "ci95High": 0.7715
+      },
+      "class Schemer": {
+        "matches": 2034,
+        "finished": 2034,
+        "focusWins": 1292,
+        "focusDecisiveRate": 0.6352,
+        "ci95Low": 0.6140,
+        "ci95High": 0.6558
+      }
+    },
+    "seatSwapPairs": {
+      "focusWonBoth": 2021,
+      "split": 1540,
+      "focusLostBoth": 439
+    }
   },
   "abnormal": {
     "invariantViolations": 0,

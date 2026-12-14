@@ -10,11 +10,20 @@ final class Markdown {
         Map<String, Object> s = report.summary();
         Map<String, Object> config = BalanceSimulator.cast(s.get("config"));
         StringBuilder out = new StringBuilder("# Balance run · ").append(config.get("label")).append("\n\n");
-        out.append(String.format(Locale.ROOT, "%s design, %s roster, %s blocks (seeds %s–%s), strategy %s on both seats, cap %s individual turns.%n%n",
+        String who = "none".equals(config.get("versus")) ? "strategy " + config.get("strategy") + " on both seats"
+                : config.get("strategy") + " against " + config.get("versus") + " on both teams and seats";
+        out.append(String.format(Locale.ROOT, "%s design, %s roster, %s blocks (seeds %s–%s), %s, cap %s individual turns.%n%n",
                 config.get("design"), config.get("roster"), config.get("blocks"), config.get("seedFirst"),
-                config.get("seedLast"), config.get("strategy"), config.get("turnCap")));
+                config.get("seedLast"), who, config.get("turnCap")));
         out.append("Rules: `").append(config.get("rules")).append("`\n\n");
         for (Object d : (List<?>) s.get("definitions")) out.append("- ").append(d).append('\n');
+
+        if (s.containsKey("strategies")) {
+            Map<String, Object> versus = BalanceSimulator.cast(s.get("strategies"));
+            section(out, "Head to head (" + versus.get("focus") + " seat's results)", versus.get("rows"));
+            out.append('\n');
+            table(out, "Seat swaps", Map.of("pairs", versus.get("seatSwapPairs")));
+        }
 
         Map<String, Object> completion = BalanceSimulator.cast(s.get("completion"));
         out.append("\n## Completion\n\n").append(BalanceSimulator.header()).append('\n')

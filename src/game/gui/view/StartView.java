@@ -1,5 +1,6 @@
 package game.gui.view;
 
+import game.ai.Difficulty;
 import game.engine.Role;
 import game.engine.Rules;
 import game.gui.controller.GameController;
@@ -16,6 +17,7 @@ public class StartView {
     private final Stage stage;
     private ToggleGroup roleGroup;
     private RadioButton computerMode;
+    private ChoiceBox<Difficulty> difficulty;
 
     public StartView(Stage stage) {
         this.stage = stage;
@@ -66,7 +68,17 @@ public class StartView {
             mode.setStyle("-fx-text-fill: #e1e9f7; -fx-font-size: 14px;");
         }
         computerMode.setSelected(true);
-        HBox modeBox = new HBox(22, computerMode, localMode);
+        // Minimal selector for testing each level; the full setup screen belongs to the interface redesign.
+        difficulty = new ChoiceBox<>();
+        difficulty.getItems().addAll(Difficulty.values());
+        difficulty.setValue(Difficulty.MEDIUM);
+        difficulty.setTooltip(new Tooltip());
+        difficulty.getTooltip().setText(Difficulty.MEDIUM.description());
+        difficulty.valueProperty().addListener((obs, old, level) -> difficulty.getTooltip().setText(level.description()));
+        difficulty.disableProperty().bind(computerMode.selectedProperty().not());
+        Label difficultyLabel = new Label("Difficulty:");
+        difficultyLabel.setStyle("-fx-text-fill: #e1e9f7; -fx-font-size: 14px;");
+        HBox modeBox = new HBox(22, computerMode, localMode, difficultyLabel, difficulty);
         modeBox.setAlignment(Pos.CENTER);
 
         TitledPane instructionsPane = buildInstructionsPane();
@@ -138,6 +150,6 @@ public class StartView {
 
     private void startGame() {
         Role role = (Role) roleGroup.getSelectedToggle().getUserData();
-        GameController.start(stage, role, computerMode.isSelected());
+        GameController.start(stage, role, computerMode.isSelected() ? difficulty.getValue() : null);
     }
 }

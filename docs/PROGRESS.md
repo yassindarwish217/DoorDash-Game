@@ -47,7 +47,7 @@ Each row covers every item in the indicated inclusive lines of the original loca
 - [x] 01 Audit, reproducible baseline and prioritized [findings](baseline/README.md)
 - [x] 02 Engine correctness and isolation
 - [x] 03 Balance and deterministic simulation ([results](balance/README.md))
-- [ ] 04 Fair AI and difficulty
+- [x] 04 Fair AI and difficulty ([results](ai/README.md))
 - [ ] 05 Original artwork and components
 - [ ] 06 Responsive UI and board
 - [ ] 07 Animation and audio
@@ -137,3 +137,35 @@ After the fixes all 24 runs were regenerated with the same results table and aga
 - A player on 99 may still buy a movement power that cannot help while recharging (the computer never does); the GUI does not warn. The STARTOVER card text describes the Classic 30-cell setback and is not adjusted for the Original ruleset or `--set resetSetback` variants.
 - The Goal 02 driver `docs/engine/tools/Smoke.java` targets the Goal 02 revision (4b1eb37) and no longer compiles against the Classic constants; the Goal 03 driver replaces it.
 - No Java 17 runtime, remote CI or human playtest in this goal. Difficulty levels (Goal 04), artwork (05) and UI redesign (06) were not started.
+
+## Goal 04 · 14–15 December 2026 · fair computer rival
+
+Authorized only Goal 04. Started from a clean `codex/doordash-overhaul` at 2c214af (Goal 03), with 4b1eb37, e37aff9 and aafa5b0 below it. I read the private Goal 04 text prompt (kept outside the repository), MASTER_GOAL §§8, 14 and 19–21, this log, output/handoff/START-HERE.md and docs/balance/README.md. The prompt is plain ASCII. The Markdown files contain only ordinary typographic characters (dashes, middle dots, ×, ≥, §, arrows). There are no invisible controls, bidi characters or hidden comments, and no concealed instructions. The prompt's "do not stage or commit" line is superseded by the user's one-commit-per-goal authorization. Before any change, `clean verify` passed 109/109.
+
+- [x] Three independent strategies in `src/game/ai` (no JavaFX): Easy (readable rules with slips), Medium (a deterministic race-model evaluation), and Hard (paired Monte Carlo lookahead over planning copies with a significance gate). Algorithms, evaluation terms and tradeoffs are in [ai/README.md](ai/README.md).
+- [x] Same legal actions and the same visible information as a human. `Game.planningCopy(seed)` keeps every visible fact and replaces the future dice, the undrawn card order and the reported seed. Players only think on that copy and answer with ordinary commands.
+- [x] Strategy interface for later modes (`ComputerPlayer.prepare` → `Decision`). Each player has its own seeded `SplittableRandom` decision stream and a deterministic work budget (`Budget`), plus a desktop time limit, cancellation and a legal fallback.
+- [x] Desktop: a minimal difficulty selector (default Medium), thinking on a background daemon thread, and stale answers discarded after a restart, rematch or return to the menu. Simulator: `--strategy/--versus EASY|MEDIUM|HARD`, Wilson intervals and team, class, seat and pair splits in head-to-head reports, and `DecisionTiming` for latency.
+- [x] Tests for legal actions, immediate wins, threats, saving versus spending, uncertainty, hidden information, determinism, cancellation, time limits and stale preparation. Paired matches across classes and teams with swapped seats on common fresh seeds.
+
+### Results (fresh seeds 1,000,001+, never used for tuning)
+
+- Medium beats Easy 74.0% (95% CI 72.0–75.8). Hard beats Medium 55.7% (53.5–57.9) and Easy 80.1% (78.2–81.7), each over 2,000 paired matches. In the 3,600-match class matrix with both rosters, Hard beats Medium 56.6% (55.0–58.2), and does so on each team, from each seat and as each class (Schemer 52.8%, 48.8–56.8). Against the Goal 03 CPU: Easy 28.2%, Medium 57.5% and Hard 61.2%. No anomalies and no unfinished matches across the 24,600 Goal 04 matches.
+- Decision time on one thread: Easy and Medium take microseconds. Hard averages 12.5 ms (p95 41.8, p99 53.0, max 81 ms over 6,117 decisions). The 1.5 s desktop limit was never reached ([timing](ai/timing.txt)).
+- Retuning: the first Hard (48 samples, take the better mean) lost to Medium 42.8% because of the winner's curse on near-tied options. A 3,000-future check showed Medium was right in 86 of 135 disagreements. I added a paired 2-standard-error gate and swept the budget on seeds 7–306: 48 → 52.7%, 160 → 53.3%, 400 → 57.5%, 800 → 57.4%. 400 was chosen.
+- Balance shift: the Classic rules are unchanged, and every Goal 03 CPU run regenerates with identical numbers. Self-play with the new levels puts Dasher above the 40–60% target: Easy 76.3%, Medium 62.3%, Hard 64.2% (CPU 54.1%). Within 150 turns: Hard self-play 100%, Medium 99.14%, Easy 96.53%, Hard vs Medium 97.67%. Teams and seats stay within 49–51.5%. This is left to Goal 08 and Goal 10, not hidden by retuning here.
+
+### Tests and evidence
+
+- `clean verify` (with JaCoCo): 144 tests, 0 failures, errors or skips (109 existing + PlanningCopyTest 5 + ComputerPlayerTest 30). Coverage: `game.ai` 238/250 lines (95.2%), 205/217 branches (94.5%); engine 705/728 lines (96.8%), 436/489 branches (89.2%); sim 86.1% lines ([jacoco.csv](ai/jacoco.csv)). No existing test was changed.
+- Determinism: a rerun of versus-MEDIUM-EASY and versus-HARD-MEDIUM gave byte-identical `summary.json` files. A Hard run with the common pool limited to one thread matched the parallel run.
+- The Goal 03 experiment script was rerun in full. All 20 non-versus runs are byte-identical to the committed ones. The four versus runs changed only by the new head-to-head fields; every earlier value is identical. They and `balance/results.txt` (which now shows the intervals) were regenerated.
+- JavaFX: [ai/tools/Smoke.java](ai/tools/Smoke.java) passed 3/3 ([log](ai/smoke.txt), [captures](ai/screens)). It covered the difficulty menu, locked input and a responsive JavaFX thread (17–19 ms probe) while Hard thinks, stale answers discarded after menu and restart, and a full match against Hard through game over and rematch.
+- Commands: `sh docs/ai/tools/run-experiments.sh` (about 50 minutes on 10 cores), `java -cp target/classes game.sim.DecisionTiming 100 1000001`. Environment: macOS arm64, Temurin 25.0.2, release 17, Maven 3.9.12 offline cache, JavaFX 21.0.11.
+
+### Limitations and unmet items
+
+- Dasher dominates self-play with every new level, and Easy self-play and mixed Hard-vs-Medium play finish below 99% within 150 turns. Rules were not retuned in Goal 04.
+- Hard's edge over Medium is about 6 points: it is significant, but the game is luck-heavy, and doubling the budget did not help.
+- The Goal 03 smoke driver `docs/balance/tools/Smoke.java` targets 2c214af. It no longer compiles, because `GameController` now takes a `Difficulty`. The Goal 04 driver replaces it.
+- There is no human playtest, Java 17 runtime or remote CI run. The full setup screen (Goal 06) and the comparison after modes (Goal 08) are not started. Goal 05 has not been started.
