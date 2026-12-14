@@ -1,0 +1,63 @@
+package game.gui.controller;
+
+import game.engine.GameEvent;
+import game.engine.Player;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Match-local record. The UI never infers a draw, power or door activation from a position. */
+public final class MatchRecord {
+    private final List<GameEvent> events = new ArrayList<>();
+    private long runningSince = System.nanoTime();
+    private long elapsed;
+
+    public void record(List<GameEvent> batch) {
+        events.addAll(batch);
+    }
+
+    public void stopClock() {
+        elapsed += System.nanoTime() - runningSince;
+    }
+
+    public void resumeClock() {
+        runningSince = System.nanoTime();
+    }
+
+    public Duration played() {
+        return Duration.ofNanos(elapsed);
+    }
+
+    public long count(Player player, GameEvent.Kind kind) {
+        return events.stream().filter(e -> e.kind() == kind && e.subject().equals(player.getName())).count();
+    }
+
+    public String history() {
+        StringBuilder lines = new StringBuilder("Turn 1\n");
+        for (GameEvent event : events) {
+            if (event.kind() == GameEvent.Kind.TURN) lines.append('\n');
+            lines.append(describe(event)).append('\n');
+        }
+        return lines.toString();
+    }
+
+    public static String describe(GameEvent e) {
+        String name = e.subject();
+        return switch (e.kind()) {
+            case TURN -> "Turn " + e.after() + "   ·   " + name;
+            case ROLL -> name + " rolled " + e.after();
+            case CHOICE -> "Move to " + e.before() + " or brake at " + e.after();
+            case REWARD, RECHARGE, PAYMENT, LOSS, TRANSFER ->
+                    name + " energy " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
+            case MOVE, SWAP, RESET, TRANSPORT ->
+                    name + " moved " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
+            case CONFUSION -> name + " · confusion turns left " + e.after();
+            case SPEED -> name + " · boosted moves left " + e.after();
+            case DRAW -> name + " drew " + e.detail();
+            case DOOR -> name + " opened " + e.detail();
+            case POWER -> name + " used a power (" + e.detail() + ")";
+            default -> e.kind() + "   " + name + " · " + e.detail();
+        };
+    }
+}

@@ -1,12 +1,8 @@
 package game.gui.view;
 
-import game.ai.Difficulty;
-import game.engine.Role;
 import game.engine.Rules;
 import game.engine.dataloader.DataLoader;
-import game.gui.controller.GameController;
-import game.gui.factory.CrewPicker;
-import game.gui.factory.Factory;
+import game.gui.controller.MatchOptions;
 import game.gui.factory.Symbol;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -15,115 +11,88 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class StartView {
-    private final Stage stage;
+import static game.gui.factory.Factory.*;
 
+public final class StartView {
     public StartView(Stage stage) {
-        this.stage = stage;
-        try {
-            buildUI();
-        } catch (IOException error) {
-            Label message = Factory.label("Cannot load monsters.csv\n" + error.getMessage(), "name");
-            message.setWrapText(true);
-            VBox errorBox = new VBox(16, message, Factory.button("Retry", "primary", () -> new StartView(stage)));
-            errorBox.getStyleClass().add("plate");
-            errorBox.setAlignment(Pos.CENTER);
-            stage.setScene(Factory.scene(errorBox, 640, 360, true));
-        }
-    }
-
-    private void buildUI() throws IOException {
-        CrewPicker crew = new CrewPicker(DataLoader.readMonsters());
-        ToggleGroup teams = new ToggleGroup();
-        RadioButton scarer = Factory.selector("Scarers", teams, Role.SCARER);
-        RadioButton laugher = Factory.selector("Laughers", teams, Role.LAUGHER);
-        scarer.setGraphic(Symbol.SCARER.draw(24));
-        laugher.setGraphic(Symbol.LAUGHER.draw(24));
-        teams.selectedToggleProperty().addListener((obs, old, team) -> {
-            if (team != null) crew.showTeam((Role) team.getUserData());
-        });
-        scarer.setSelected(true);
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        crew.randomSelector().setMinHeight(40);
-        HBox teamRow = new HBox(12, scarer, laugher, gap, crew.randomSelector());
-        teamRow.setAlignment(Pos.CENTER);
-
-        ToggleGroup modes = new ToggleGroup();
-        RadioButton computer = Factory.selector("Against computer", modes, true);
-        RadioButton local = Factory.selector("Local two-player", modes, false);
-        computer.setSelected(true);
-        ChoiceBox<Difficulty> difficulty = new ChoiceBox<>();
-        difficulty.getItems().addAll(Difficulty.values());
-        difficulty.setValue(Difficulty.MEDIUM);
-        difficulty.setAccessibleText("Computer difficulty");
-        difficulty.setTooltip(Factory.hint(Difficulty.MEDIUM.description()));
-        difficulty.valueProperty().addListener((obs, old, level) -> difficulty.getTooltip().setText(level.description()));
-        difficulty.disableProperty().bind(computer.selectedProperty().not());
-        HBox modeRow = new HBox(12, computer, difficulty, local);
-        modeRow.setAlignment(Pos.CENTER);
-
-        Button play = Factory.button("START GAME", "primary", () ->
-                GameController.start(stage, (Role) teams.getSelectedToggle().getUserData(),
-                        computer.isSelected() ? difficulty.getValue() : null, crew.choice()));
+        Button play = button("Play Classic", "play", () -> new SetupView(stage, MatchOptions.defaults()));
+        play.getStyleClass().add("primary");
+        play.setGraphic(Symbol.FINISH.draw(30));
         play.setDefaultButton(true);
-        Button help = Factory.button("How to play", "secondary-action", this::instructions);
-        HBox actions = new HBox(16, help, play);
-        actions.setAlignment(Pos.CENTER);
-        VBox plate = new VBox(12, teamRow, crew, modeRow, actions);
-        plate.setAlignment(Pos.CENTER);
-        plate.setMaxWidth(620);
-        plate.getStyleClass().add("plate");
-        VBox root = new VBox(4, Factory.logo(380), plate);
-        root.setAlignment(Pos.CENTER);
-        stage.setScene(Factory.scene(root, 1160, 660, false));
+        Button help = button("How to play", "secondary-action", () -> instructions(stage, () -> new StartView(stage)));
+        Button credits = button("Credits", "secondary-action", () -> credits(stage));
+        Button exit = button("Exit", "secondary-action", stage::close);
+        HBox crew = row(-10);
+        try {
+            var roster = DataLoader.readMonsters();
+            for (int i = 0; i < roster.size(); i++) {
+                double distance = i - (roster.size() - 1) / 2.0;
+                var face = portrait(roster.get(i), 112 - Math.abs(distance) * 9);
+                face.setTranslateY(3 * distance * distance);
+                face.setRotate(distance * 5);
+                crew.getChildren().add(face);
+            }
+        } catch (IOException error) {
+            crew.getChildren().add(wrapped(error.getMessage(), "name"));
+            play.setDisable(true);
+        }
+        var title = logo(560);
+        VBox menu = new VBox(20, title, crew, play, row(12, help, credits, exit));
+        menu.setAlignment(Pos.CENTER);
+        VBox.setMargin(play, new javafx.geometry.Insets(32, 0, 0, 0));
+        BorderPane root = new BorderPane(menu);
+        Button full = fullscreen(stage);
+        BorderPane.setAlignment(full, Pos.TOP_RIGHT);
+        root.setTop(full);
+        root.setPadding(new javafx.geometry.Insets(20, 24, 56, 24));
+        show(stage, root, false);
+        play.requestFocus();
     }
 
-    private void instructions() {
-        Rules r = Rules.CLASSIC;
-        String text =
-            "OBJECTIVE: Reach cell 99 with at least " + r.winningEnergy() + " energy to win!\n\n"
-          + "YOUR TURN: Optionally buy your power (" + r.powerupCost() + " energy), then roll [R].\n"
-          + "  When two cells are possible, choose: MOVE the full distance [M] or BRAKE one\n"
-          + "  cell short [B]. Braking lets you pick your own door and dodge the other team's.\n"
-          + "  Overshooting stops at 99. Short of energy at 99? You stay and recharge\n"
-          + "  +" + r.finishRecharge() + " each turn instead of rolling. Both monsters may wait there.\n\n"
-          + "CELL TYPES:\n"
-          + "  Normal (Blue)          - No effect\n"
-          + "  SCARER Door (Fangs)   - Boosts SCARER team, damages LAUGHER team (once per game)\n"
-          + "  LAUGHER Door (Smile)  - Boosts LAUGHER team, damages SCARER team (once per game)\n"
-          + "  Card Cell (Gold)       - Draw a special card\n"
-          + "  Conveyor Belt (Teal)   - Transport forward\n"
-          + "  Contamination Sock (Red) - Transport back, lose " + r.slipPenalty() + " energy\n"
-          + "  Monster portrait   - Ally: free power | Enemy: lose any energy above theirs\n\n"
-          + "MONSTER TYPES:\n"
-          + "  Dasher      - Moves " + r.dasherMoves() + " for rolls 1-6. Power: Momentum Rush,\n"
-          + "                " + r.dasherBoostMoves() + " for " + r.dasherBoostDuration() + " moves. Fast, but no energy bonus.\n"
-          + "  Dynamo      - Doors pay " + r.dynamoGainPercent() + "%. Power: Freeze, the rival skips a turn.\n"
-          + "  MultiTasker - Moves " + r.multitaskerMoves() + ", +" + r.multitaskerGainBonus() + " per rewarding door.\n"
-          + "                Power: Focus, plain die speed for " + r.multitaskerBoostDuration() + " moves.\n"
-          + "  Schemer     - +" + r.schemerGainBonus() + " per rewarding door. Power: Chain Steal, take " + r.schemerSteal() + "\n"
-          + "                from the rival and " + r.schemerStationSteal() + " from each stationed monster.\n\n"
-          + "CARDS:\n"
-          + "  Position Swap    - Swap places with opponent (if you're behind)\n"
-          + "  Energy Steal     - Steal energy from opponent\n"
-          + "  Shield           - Remove the rival’s shield and block the next loss or theft\n"
-          + "  Contamination Code - You slide back " + r.resetSetback() + " cells\n"
-          + "  Sludge Alert       - Opponent slides back " + r.resetSetback() + " cells\n"
-          + "  Mind Scramble    - Both roles swapped for 2 turns\n"
-          + "  Total Confusion  - Both roles swapped for 3 turns";
-
-        TextArea body = new TextArea(text);
-        body.setEditable(false);
-        body.setWrapText(true);
-        VBox.setVgrow(body, Priority.ALWAYS);
-        var previous = stage.getScene();
-        Button back = Factory.button("Back", "primary", () -> stage.setScene(previous));
+    private static void credits(Stage stage) {
+        Button back = button("Home", "primary", () -> new StartView(stage));
         back.setCancelButton(true);
-        VBox guide = new VBox(12, Factory.label("How to play", "name"), body, back);
-        guide.setMaxSize(720, 580);
-        guide.setAlignment(Pos.CENTER);
-        guide.getStyleClass().add("plate");
-        stage.setScene(Factory.scene(guide, 1160, 660, false));
+        VBox credits = plate(560, logo(340), label("Credits", "hero"),
+                label("DoorDasH  ·  Yassin Darwish", "name"),
+                label("Java, JavaFX and Maven", "secondary"),
+                wrapped("Original factory art, lettering and monsters created with OpenAI Imagegen. "
+                        + "JavaFX illustrations and development assistance by Codex.", "secondary"),
+                back);
+        show(stage, new StackPane(credits), false);
+        back.requestFocus();
+    }
+
+    public static void instructions(Stage stage, Runnable returnToPrevious) {
+        Rules r = Rules.CLASSIC;
+        Button back = button("Back", "primary", returnToPrevious);
+        back.setCancelButton(true);
+        var guide = plate(780, label("How to play Classic", "hero"),
+                label("Reach cell 99 with " + r.winningEnergy() + " energy. Follow the arrows from Start.", "name"),
+                rule(Symbol.ENERGY, "Before rolling, press P to spend " + r.powerupCost()
+                        + " energy on your power once. Press R to roll or skip a frozen turn."),
+                rule(Symbol.RUSH, "When two routes are available, M moves the full distance and B brakes one step early. "
+                        + "A blocked landing can cost you the move."),
+                rule(Symbol.SCARER, "Fangs mark Scarer doors. A fresh matching door gives energy. "
+                        + "The other team loses energy. An X marks a spent door."),
+                rule(Symbol.LAUGHER, "Smiles mark Laugher doors. A shield blocks one loss or theft. "
+                        + "Confusion temporarily reverses which doors help you."),
+                rule(Symbol.BELT, "Belts carry you forward. Red warning signs send you back and cost "
+                        + r.slipPenalty() + " energy. Inspect any cell for details."),
+                rule(Symbol.CARD, "Cards resolve immediately. They can swap positions, steal energy, grant a shield, "
+                        + "confuse both teams or send a racer back " + r.resetSetback() + " cells."),
+                rule(Symbol.FOCUS, "An allied monster grants a free power. At a rival station you lose any energy above the station’s balance."),
+                rule(Symbol.FINISH, "Overshoots stop at 99. If short of energy, press R to recharge "
+                        + r.finishRecharge() + " each turn. Both racers can wait there."),
+                label("Esc  Pause or back     ·     C  Cards     ·     H  History     ·     F11  Fullscreen", "detail"), back);
+        guide.setSpacing(12);
+        show(stage, new StackPane(guide), true);
+        back.requestFocus();
+    }
+
+    private static HBox rule(Symbol icon, String text) {
+        Label copy = wrapped(text, "explanation");
+        copy.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(copy, Priority.ALWAYS);
+        return row(16, icon.draw(28), copy);
     }
 }

@@ -4,6 +4,12 @@ import game.engine.Role;
 import game.engine.monsters.Monster;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.control.Button;
@@ -59,7 +65,8 @@ public final class Factory {
         return face;
     }
 
-    public static Scene scene(Region content, int width, int height, boolean dim) {
+    /** Keep a single window and scene so navigation preserves size and fullscreen. */
+    public static void show(Stage stage, Region content, boolean dim) {
         Region shade = new Region();
         shade.getStyleClass().add(dim ? "match-shade" : "vignette");
         shade.setMouseTransparent(true);
@@ -71,9 +78,19 @@ public final class Factory {
         hall.setBackground(new Background(new BackgroundImage(HALL, BackgroundRepeat.NO_REPEAT,
                 BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
                 new BackgroundSize(-1, -1, false, false, false, true))));
-        Scene scene = new Scene(world, width, height);
-        scene.getStylesheets().add(url("factory.css"));
-        return scene;
+        if (stage.getScene() == null) {
+            var bounds = Screen.getPrimary().getVisualBounds();
+            Scene scene = new Scene(world, Math.min(1366, bounds.getWidth() - 32),
+                    Math.min(840, bounds.getHeight() - 56));
+            scene.getStylesheets().add(url("factory.css"));
+            stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+            stage.setFullScreenExitHint("Press F11 to leave fullscreen");
+            scene.getAccelerators().put(new KeyCodeCombination(KeyCode.F11),
+                    () -> stage.setFullScreen(!stage.isFullScreen()));
+            stage.setScene(scene);
+        } else {
+            stage.getScene().setRoot(world);
+        }
     }
 
     /** Static foreground sparks keep the center clear, including for reduced-motion play. */
@@ -97,6 +114,34 @@ public final class Factory {
         Label label = new Label(text);
         label.getStyleClass().add(style);
         return label;
+    }
+
+    public static Label wrapped(String text, String style) {
+        Label label = label(text, style);
+        label.setWrapText(true);
+        label.setMinHeight(Region.USE_PREF_SIZE);
+        return label;
+    }
+
+    public static HBox row(double gap, Node... children) {
+        HBox row = new HBox(gap, children);
+        row.setAlignment(javafx.geometry.Pos.CENTER);
+        return row;
+    }
+
+    public static VBox plate(double width, Node... children) {
+        VBox box = new VBox(16, children);
+        box.setAlignment(javafx.geometry.Pos.CENTER);
+        box.setMaxSize(width, Region.USE_PREF_SIZE);
+        box.getStyleClass().add("plate");
+        return box;
+    }
+
+    public static Button fullscreen(Stage stage) {
+        Button toggle = button("", "small", () -> stage.setFullScreen(!stage.isFullScreen()));
+        toggle.textProperty().bind(javafx.beans.binding.Bindings.when(stage.fullScreenProperty())
+                .then("Window  F11").otherwise("Fullscreen  F11"));
+        return toggle;
     }
 
     public static Button button(String text, String style, Runnable action) {

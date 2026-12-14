@@ -9,6 +9,7 @@ import game.engine.monsters.MonsterClass;
 import game.gui.view.GameOverView;
 import game.gui.view.GameView;
 import game.gui.view.StartView;
+import game.gui.view.SetupView;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
@@ -20,7 +21,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
 
 import static game.engine.Game.Action.*;
 
@@ -45,7 +45,9 @@ public final class GameController {
     private final ComputerPlayer computer;
     private final PauseTransition computerDelay = new PauseTransition();
     private final Game game;
-    private final MonsterClass selectedClass;
+    private final MatchOptions options;
+    private final MatchRecord record = new MatchRecord();
+    private boolean paused;
     private final GameView view;
     private Decision thinking;
     private boolean closed;
@@ -56,12 +58,17 @@ public final class GameController {
     }
 
     public static void start(Stage stage, Role side, Difficulty difficulty, MonsterClass selectedClass) {
+        start(stage, new MatchOptions(side, selectedClass, null, difficulty, false));
+    }
+
+    public static boolean start(Stage stage, MatchOptions options) {
         try {
-            var setup = new Game.Setup(side, ThreadLocalRandom.current().nextLong(), Rules.CLASSIC, selectedClass, null);
-            new GameController(stage, new Game(Content.load(), setup), difficulty,
-                    ThreadLocalRandom.current().nextLong(), selectedClass);
+            var setup = options.setup(ThreadLocalRandom.current().nextLong());
+            new GameController(stage, new Game(Content.load(), setup), options, ThreadLocalRandom.current().nextLong());
+            return true;
         } catch (IOException | IllegalArgumentException ex) {
             showError(stage, "Failed to load game data:\n" + ex.getMessage());
+            return false;
         }
     }
 
@@ -71,47 +78,54 @@ public final class GameController {
 
     /** The computer's decision seed is independent of the match seed. */
     GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed) {
-        this(stage, game, difficulty, computerSeed, null);
+        this(stage, game, new MatchOptions(game.getPlayer().getOriginalRole(), null, null, difficulty, false), computerSeed);
     }
 
-    private GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed, MonsterClass selectedClass) {
-        this.selectedClass = selectedClass;
+    GameController(Stage stage, Game game, MatchOptions options, long computerSeed) {
+        this.options = options;
         this.stage = stage;
-        this.difficulty = difficulty;
+        this.difficulty = options.difficulty();
         this.computer = difficulty == null ? null : ComputerPlayer.create(difficulty, computerSeed, Budget.INTERACTIVE);
         this.game = game;
-        view = new GameView(this, game);
+        view = new GameView(this, game, record);
         view.show(stage);
-        view.updateAll("Game started! Good luck!\n--- " + game.getCurrent().getName() + "'s Turn ---");
         refresh();
     }
 
-    public boolean isComputerTurn() {
-        return computer != null && game.getCurrent() == game.getOpponent() && game.getWinner() == null;
+    public Player firstSeat() {
+        return options.rivalOpens() ? game.getOpponent() : game.getPlayer();
     }
 
-    /** The opponent's difficulty, or null in local two-player. */
+    public Player secondSeat() {
+        return options.rivalOpens() ? game.getPlayer() : game.getOpponent();
+    }
+
+    public boolean isComputerTurn() {
+        return computer != null && game.getCurrent() == secondSeat() && game.getWinner() == null;
+    }
+
+    /** The computer difficulty, or null in local two-player. */
     public Difficulty getDifficulty() { return difficulty; }
 
     /** True while this controller's match is the one on screen. */
-    private boolean current() { return !closed && stage.isShowing() && stage.getScene() == view.getScene(); }
+    private boolean current() { return !closed && stage.isShowing() && view.isShowing(); }
 
     /** Enables the human's legal actions, or starts the computer's next single command. */
     private void refresh() {
-        boolean human = !isComputerTurn();
-        view.setButtonStates(human && game.can(POWER), human && game.can(ROLL), human && game.can(MOVE));
-        if (!human) think();
+        view.refresh();
+        if (isComputerTurn()) think();
     }
 
     private void think() {
         Decision decision = computer.prepare(game);   // copies the visible state on the JavaFX thread
         Game.Command template = game.command(ROLL);
+        computerDelay.setOnFinished(null);
         thinking = decision;
         long started = System.nanoTime();
         CompletableFuture.supplyAsync(decision::decide, THINKER)
                 .exceptionally(failure -> null)
                 .thenAccept(action -> Platform.runLater(() -> {
-                    if (thinking != decision || decision.isCancelled() || !current()) return;
+                    if (thinking != decision || decision.isCancelled() || closed) return;
                     Game.Command command = new Game.Command(template.actor(), template.turn(),
                             action == null ? Decision.fallback(game) : action);
                     Duration left = STEP.subtract(Duration.millis((System.nanoTime() - started) / 1e6));
@@ -121,8 +135,23 @@ public final class GameController {
                         thinking = null;
                         apply(command);
                     });
-                    computerDelay.playFromStart();
+                    if (!paused) computerDelay.playFromStart();
                 }));
+    }
+
+    /** Retain an in-flight decision and its remaining presentation delay across a pause. */
+    public void pause() {
+        if (paused || !current()) return;
+        paused = true;
+        record.stopClock();
+        computerDelay.pause();
+    }
+
+    public void resume() {
+        if (!paused || !current()) return;
+        paused = false;
+        record.resumeClock();
+        if (thinking != null && computerDelay.getOnFinished() != null) computerDelay.play();
     }
 
     /** Stops any pending computer work for this match; its answer will be discarded. */
@@ -139,7 +168,7 @@ public final class GameController {
     public void handleBrake() { human(BRAKE); }
 
     private void human(Game.Action action) {
-        if (!isComputerTurn() && current()) apply(game.command(action));
+        if (!paused && !isComputerTurn() && current() && game.can(action)) apply(game.command(action));
     }
 
     private void apply(Game.Command command) {
@@ -148,35 +177,24 @@ public final class GameController {
             showError(stage, result.rejection().name().replace('_', ' '));
             return;
         }
-        if (result.drawn() != null) view.showCardDrawn(result.drawn());
-        else if (command.action() == ROLL) view.clearCardDrawn();
-        view.updateAll(result.events().stream().map(GameController::describe).collect(Collectors.joining("\n")));
+        record.record(result.events());
+        view.present(result);
         if (game.getWinner() != null) {
-            computerDelay.stop();
-            new GameOverView(stage, game, game.getWinner(), this);
+            record.stopClock();
+            close();
+            new GameOverView(stage, game, record, this);
             return;
         }
         refresh();
     }
 
-    private static String describe(GameEvent e) {
-        String name = e.subject();
-        return switch (e.kind()) {
-            case TURN -> "--- Turn " + e.after() + ": " + name + "'s Turn ---";
-            case ROLL -> name + " rolled " + e.after();
-            case CHOICE -> name + " may move to " + e.before() + " or brake at " + e.after();
-            case REWARD, RECHARGE, PAYMENT, LOSS, TRANSFER ->
-                    name + " energy " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
-            case MOVE, SWAP, RESET, TRANSPORT ->
-                    name + " moved " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
-            case CONFUSION, SPEED -> name + " " + e.detail() + " (" + e.after() + ")";
-            default -> "[" + e.kind() + "] " + name + " · " + e.detail();
-        };
+    public void restartGame() {
+        if (start(stage, options)) close();
     }
 
-    public void restartGame() {
+    public void changeSetup() {
         close();
-        start(stage, game.getPlayer().getOriginalRole(), difficulty, selectedClass);
+        new SetupView(stage, options);
     }
 
     public void returnToMenu() {

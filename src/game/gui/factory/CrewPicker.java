@@ -15,17 +15,18 @@ import java.util.List;
 /** One-team inspector. An empty selection leaves the choice to the engine's seeded shuffle. */
 public final class CrewPicker extends VBox {
     private final List<Monster> roster;
+    private Role team;
     private final HBox cards = new HBox(8);
     private final VBox guide = new VBox(4);
     private final ToggleGroup picks = new ToggleGroup();
-    private final RadioButton random = Factory.selector("Random monster", picks, null);
+    private final RadioButton random = Factory.selector("Random", picks, null);
 
     public CrewPicker(List<Monster> roster) {
         super(8);
         this.roster = roster;
         cards.setAlignment(Pos.CENTER);
         guide.setAlignment(Pos.CENTER);
-        guide.setMinHeight(84);
+        guide.setMinHeight(124);
         guide.getStyleClass().add("guide");
         setAlignment(Pos.CENTER);
         getChildren().addAll(cards, guide);
@@ -43,23 +44,29 @@ public final class CrewPicker extends VBox {
         return selected == null ? null : selected.type();
     }
 
-    public void showTeam(Role team) {
+    public void showTeam(Role team, MonsterClass chosen) {
+        this.team = team;
         picks.selectToggle(random);
+        if (chosen == null) inspect(null);
         cards.getChildren().clear();
         picks.getToggles().removeIf(t -> t != random);
         roster.stream().filter(m -> m.getRole() == team).sorted(Comparator.comparing(Monster::type))
-                .forEach(m -> cards.getChildren().add(card(m)));
+                .forEach(m -> {
+                    RadioButton button = card(m);
+                    cards.getChildren().add(button);
+                    if (m.type() == chosen) button.setSelected(true);
+                });
     }
 
     private RadioButton card(Monster m) {
         RadioButton pick = Factory.selector("", picks, m);
         pick.getStyleClass().add("crew-card");
-        pick.setId(m.type().name());
+        pick.setId(m.getRole() + "-" + m.type());
         pick.setAccessibleText(m.getName() + ", " + m.type().displayName() + ", " + m.getEnergy() + " energy");
         pick.setTooltip(Factory.hint(m.getDescription() + "  ·  " + m.getEnergy() + " starting energy"));
         Label title = Factory.label(m.getName(), "name");
         Label type = Factory.label(m.type().displayName(), "secondary");
-        VBox face = new VBox(2, Factory.portrait(m, 88), title, type);
+        VBox face = new VBox(2, Factory.portrait(m, 84), title, type);
         face.setAlignment(Pos.CENTER);
         pick.setGraphic(face);
         pick.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
@@ -69,15 +76,19 @@ public final class CrewPicker extends VBox {
     private void inspect(Monster m) {
         Rules rules = Rules.CLASSIC;
         if (m == null) {
-            guide.getChildren().setAll(Factory.label("Choose your monster", "name"),
-                    Factory.label("Select a portrait to see its powers or let the factory pick for you.", "secondary"),
-                    Factory.label("Reach cell 99 with " + rules.winningEnergy() + " energy to win.", "detail"));
+            boolean scarer = team == Role.SCARER;
+            guide.getChildren().setAll(
+                    Factory.status(scarer ? "Fanged doors reward Scarers" : "Smiling doors reward Laughers",
+                            scarer ? Symbol.SCARER : Symbol.LAUGHER),
+                    Factory.wrapped("Select a portrait for powers and tactics. Random draws a new monster each match.", "secondary"));
             return;
         }
         ClassGuide text = ClassGuide.of(m.type(), rules);
         Label start = Factory.status(m.getEnergy() + " energy   ·   " + text.passive(), Symbol.ENERGY);
         Label power = Factory.status(text.power() + " (" + rules.powerupCost() + ")   ·   " + text.effect(),
                 Symbol.ability(m.type()));
-        guide.getChildren().setAll(start, power, Factory.label(text.tip(), "secondary"));
+        start.setWrapText(true);
+        power.setWrapText(true);
+        guide.getChildren().setAll(start, power, Factory.wrapped(text.tip(), "secondary"));
     }
 }

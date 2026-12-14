@@ -8,8 +8,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        primaryStage.setTitle("DoorDasH: Scare vs Laugh Touchdown");
-        primaryStage.setResizable(false);
+        primaryStage.setTitle("DoorDasH · The night shift");
+        primaryStage.setMinWidth(1080);
+        primaryStage.setMinHeight(640);
         new StartView(primaryStage);
         primaryStage.show();
     }

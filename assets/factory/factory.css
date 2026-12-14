@@ -21,7 +21,7 @@
     -fx-padding: 20;
     -fx-effect: dropshadow(gaussian, rgba(5,2,29,.66),22,.12,0,7);
 }
-.guide, .bar { -fx-background-color: rgba(10,15,42,.93); -fx-background-radius: 12; }
+.guide { -fx-background-color: rgba(10,15,42,.93); -fx-background-radius: 12; }
 .guide { -fx-padding: 8; }
 .label, .radio-button, .button { -fx-text-fill: -foam; -fx-font-weight: bold; }
 .name { -fx-font-size: 16px; }
@@ -89,7 +89,6 @@
     -fx-background-insets: 2;
     -fx-padding: 6;
 }
-.board { -fx-background-color: #060b22; -fx-padding: 4; -fx-background-radius: 10; }
 .tile {
     -fx-background-color: #424968, #242b4a;
     -fx-background-insets: 0, 1 0 2 0;
@@ -102,10 +101,56 @@
 .tile.belt, .tile.launch { -fx-background-color: #318e99, #12515f; }
 .tile.spill { -fx-background-color: #cb4865, #702643; }
 .tile.station { -fx-background-color: #509889, #205053; }
-.tile.finish { -fx-background-color: -energy, #08607d; }
-.tile .number, .tile .value { -fx-font-size: 12px; -fx-text-fill: white; }
+.tile .number, .tile .value { -fx-text-fill: white; }
 .tile:move, .tile:brake { -fx-border-width: 3; -fx-border-insets: -3; -fx-border-radius: 6; }
 .tile:move { -fx-border-color: -energy; }
 .tile:brake { -fx-border-color: -gold; }
 .tile:hover { -fx-effect: innershadow(gaussian, #ebfcff,9,.1,0,0); }
 .chip { -fx-background-radius: 100; -fx-background-color: #fff5c5; -fx-effect: dropshadow(gaussian,#ffffdc,4,.72,0,0); }
+
+/* Classic navigation */
+.button.play {
+    -fx-font-size: 25px;
+    -fx-padding: 15 56;
+    -fx-background-radius: 24, 20;
+    -fx-graphic-text-gap: 12;
+}
+.button.small { -fx-padding: 8 16; -fx-font-size: 14px; }
+.setup { -fx-padding: 12; }
+.seat { -fx-padding: 16; -fx-spacing: 12; }
+.setup .radio-button.crew-card { -fx-min-width: 112; -fx-min-height: 144; }
+.setup .guide { -fx-padding: 10 12; }
+.setup .guide .label { -fx-text-alignment: center; }
+.explanation { -fx-font-weight: normal; -fx-text-fill: #e0ecff; -fx-font-size: 15px; }
+.inspection { -fx-font-size: 16px; -fx-text-alignment: center; -fx-line-spacing: 5; }
+.heading { -fx-font-size: 20px; }
+.match-header { -fx-padding: 4 22; -fx-background-color: rgba(9,12,35,.92); }
+.curtain { -fx-background-color: rgba(4,6,27,.76); }
+.scoreboard { -fx-padding: 16 28; -fx-background-color: #10152f; -fx-background-radius: 14; }
+.player, .console { -fx-padding: 14; }
+.player:active {
+    -fx-background-color: #0d0e27, #ffcf69, linear-gradient(#343660, #14182f);
+}
+.console { -fx-spacing: 10; }
+.console .turn { -fx-font-size: 17px; }
+.console .button { -fx-padding: 10 12; }
+.console .reason { -fx-text-alignment: center; -fx-text-fill: #d6e5ff; }
+.tile .number { -fx-font-size: 17px; }
+.tile .value { -fx-font-size: 15px; }
+.tile .endpoint { -fx-font-size: 13px; -fx-text-fill: #eaffff; }
+.tile { -fx-cursor: hand; }
+.tile:inspect { -fx-border-color: #fff6b5; -fx-border-width: 3; -fx-border-insets: -3; -fx-border-radius: 8; }
+.tile.finish { -fx-background-color: #acffff, #086889; }
+.tile.launch { -fx-background-color: #93ffcf, #146055; }
+
+/* Reserve space for effects and keep the actions stable as turns change. */
+.console .actions .button { -fx-min-width: 94; -fx-padding: 12 8; }
+.console .actions .button:focused { -fx-border-insets: -3; }
+.player .turn { -fx-font-size: 13px; }
+.player .eyebrow { -fx-font-size: 13px; }
+.player .status { -fx-text-alignment: center; }
+.player .hero { -fx-font-size: 20px; }
+:compact .player { -fx-spacing: 4; -fx-padding: 10 14; }
+:compact .console { -fx-spacing: 7; -fx-padding: 10 12; }
+:compact .console .button { -fx-padding: 7 10; }
+:compact .player .status { -fx-font-size: 13px; }
