@@ -1,0 +1,43 @@
+aafa5b0 Add a computer opponent and keyboard play to DoorDasH
+e3c9ce0 Make DoorDasH reproducible with Maven and engine tests
+98b9d75 Add StartView class for game initialization UI
+622e255 Add GameView class for game interface
+5402513 Add GameOverView class for game over screen
+0ee5c58 Implement GameController for game logic handling
+034e421 Create Main class for game GUI application
+87b94f8 Implement Schemer monster with energy stealing ability
+6f8eaaa Implement MultiTasker class with speed and energy features
+0b7c9f0 Add abstract Monster class with basic attributes
+02058c0 Add Dynamo monster class with powerup effect
+175c7ca Implement Dasher class with momentum mechanics
+3732fc0 Add CanisterModifier interface for energy modification
+fd5f1f5 Add OutOfEnergyException for energy-related errors
+cd037a2 Add InvalidTurnException class for game engine
+14710da Add InvalidMoveException class for game engine
+78af34b Add InvalidCSVFormat exception class
+7f9c739 Add GameActionException class for game engine
+ddc698e Implement DataLoader for cards, cells, and monsters
+7299525 Add TransportCell class for monster transportation
+61bc50c Implement MonsterCell with landing mechanics
+33adc5b Implement DoorCell class with energy modification
+14d96e7 Add ConveyorBelt class extending TransportCell
+b86a256 Add ContaminationSock class for monster transport
+99b9c3c Create Cell class to manage game cells and monsters
+1f330e3 Implement CardCell class with card drawing functionality
+f3d8c19 Implement SwapperCard class for position swapping
+af30f3c Add StartOverCard class to handle card actions
+906008e Add ShieldCard class for player protection
+b4966f5 Implement EnergyStealCard class for energy stealing
+ad2b284 Add ConfusionCard class for card game mechanics
+4678e6a Add abstract Card class with properties and methods
+884270b Add Role enum with SCARER and LAUGHER values
+dea9e05 Implement Game class with turn-based mechanics
+5bddc4d Add game constants for board and mechanics
+571663f Implement Board class for game engine
+da6f488 Add compile and run script for DoorDasH game
+8d3b5da Add monsters data to monsters.csv
+073da47 Add initial cells data to cells.csv
+bf5c28e Add new card effects to cards.csv
+d54a2fa Create publishing guide for JavaFX game
+bb89aa8 Add .gitignore to exclude build and IDE files
+5afead8 Initialize README with project details and instructions

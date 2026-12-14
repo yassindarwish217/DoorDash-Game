@@ -1,0 +1,499 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.glass.utils.NativeLibLoader in module javafx.graphics (file:/tmp/dd01audit/cache/org/openjfx/javafx-graphics/21.0.11/javafx-graphics-21.0.11-mac-aarch64.jar)
+WARNING: Use --enable-native-access=javafx.graphics to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+main_to_visible_ns 455765708
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by com.sun.marlin.OffHeapArray (file:/tmp/dd01audit/cache/org/openjfx/javafx-graphics/21.0.11/javafx-graphics-21.0.11-mac-aarch64.jar)
+WARNING: Please consider reporting this to the maintainers of class com.sun.marlin.OffHeapArray
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+menu 700x740
+instructions 700x740
+computer setup_ns 102601250
+computer setup_ns 49688291
+computer-fresh 960x840
+computer action 1 10237083
+waiting 960x840
+computer action 2 11960416
+computer action 3 9428291
+computer action 4 9522458
+computer action 5 8167375
+computer action 6 7862250
+computer action 7 8879042
+computer action 8 9871333
+computer action 9 7558166
+computer action 10 10832167
+computer action 11 10820583
+computer action 12 7137084
+computer action 13 7411708
+computer action 14 6191833
+computer action 15 8706542
+computer action 16 8814916
+computer action 17 9393209
+computer action 18 9495417
+card 960x840
+computer action 19 10510917
+computer action 20 10430375
+computer action 21 8887917
+computer action 22 9477166
+computer action 23 8759166
+computer action 24 8662667
+computer action 25 10562542
+computer-mid 960x840
+computer action 26 8524334
+computer action 27 8941958
+computer action 28 9246125
+computer action 29 8208792
+computer action 30 9821709
+computer action 31 9477791
+computer action 32 8274416
+computer action 33 9223083
+computer action 34 10244000
+computer action 35 7937583
+computer action 36 8721041
+computer action 37 8753166
+computer action 38 8182416
+computer action 39 10318375
+computer action 40 8657500
+computer action 41 8595042
+computer action 42 6815959
+computer action 43 10457584
+power 960x840
+computer action 44 4919417
+computer action 45 10305583
+computer action 46 7656750
+computer action 47 9901208
+computer action 48 9473750
+computer action 49 10979083
+computer action 50 7703709
+computer-late 960x840
+computer action 51 9725166
+computer action 52 5587583
+computer action 53 10009834
+computer action 54 10275709
+computer action 55 7757708
+computer action 56 10194000
+computer action 57 9856542
+computer action 58 8875416
+computer action 59 10392708
+computer action 60 9163000
+computer action 61 10474584
+computer action 62 9308958
+computer action 63 4509375
+computer action 64 10228917
+computer action 65 10318125
+computer action 66 9790791
+computer action 67 10151042
+computer action 68 9733750
+computer action 69 8961791
+computer action 70 9900333
+computer action 71 6274042
+computer action 72 9758917
+computer action 73 9328458
+computer action 74 10421958
+computer action 75 9810458
+computer action 76 9750459
+computer action 77 8931541
+computer action 78 9086625
+computer action 79 10077500
+computer action 80 9495542
+computer action 81 9654042
+computer action 82 6911333
+computer action 83 7896709
+computer action 84 12186375
+computer action 85 10103958
+computer action 86 7842875
+computer action 87 8007500
+computer action 88 7969334
+computer action 89 8839875
+computer action 90 9318834
+computer action 91 9668583
+computer action 92 9515084
+computer action 93 9136250
+computer-over 700x620
+returned 700x740
+local setup_ns 23201708
+local-fresh 960x840
+alert dismissed
+local action 1 52422666
+alert dismissed
+local action 2 23868334
+local action 3 4960500
+local action 4 4648167
+local action 5 4699958
+alert dismissed
+local action 6 526961291
+local action 7 11827125
+local action 8 6322417
+local action 9 5886083
+local action 10 5618834
+local action 11 5395125
+local action 12 5175416
+local action 13 5581667
+local action 14 5983041
+local action 15 6332334
+alert dismissed
+local action 16 28390208
+local action 17 5701875
+local action 18 6242584
+local action 19 6308167
+local action 20 6150708
+local action 21 5263458
+local action 22 5497041
+local action 23 4770542
+local action 24 5140666
+local action 25 5629750
+local-mid 960x840
+local action 26 5057625
+local action 27 5380292
+local action 28 5705792
+local action 29 6080750
+local action 30 6371083
+local action 31 6359041
+local action 32 6279292
+local action 33 6173208
+local action 34 6339000
+local action 35 6524417
+local action 36 6335833
+local action 37 6272334
+local action 38 6356542
+alert dismissed
+local action 39 37305291
+local action 40 5646875
+local action 41 5926042
+local action 42 6387667
+local action 43 4890792
+local action 44 4836334
+local action 45 5063833
+local action 46 5530625
+local action 47 5710209
+local action 48 6109833
+local action 49 5621334
+local action 50 5954208
+local-late 960x840
+local action 51 5352459
+local action 52 5532458
+local action 53 5935958
+local action 54 6068709
+local action 55 6322708
+local action 56 6365541
+local action 57 6952834
+local action 58 6763083
+local action 59 5564875
+local action 60 5722958
+local action 61 6105958
+local action 62 6176000
+local action 63 6307917
+local action 64 6351292
+local action 65 6387500
+local action 66 6895250
+local action 67 6982875
+local action 68 6922375
+local action 69 7068000
+local action 70 7193375
+local action 71 7099917
+local action 72 6693209
+local action 73 6875791
+local action 74 6723334
+local action 75 6615667
+local action 76 6442875
+local action 77 6653167
+local action 78 6695208
+local action 79 6969709
+local action 80 6320208
+local action 81 6610125
+local action 82 6826417
+local action 83 7030750
+local action 84 6852917
+local action 85 7083458
+local action 86 7151083
+local action 87 6660375
+local action 88 6680750
+local action 89 6576791
+local action 90 6150333
+local action 91 5710833
+local action 92 5808167
+local action 93 6002458
+local action 94 6125417
+alert dismissed
+local action 95 28677167
+alert dismissed
+local action 96 23744250
+alert dismissed
+local action 97 32147167
+local action 98 6005125
+alert dismissed
+local action 99 22308167
+local action 100 6010917
+local action 101 6212875
+alert dismissed
+local action 102 26954959
+local action 103 6027208
+local action 104 6119333
+alert dismissed
+local action 105 530504084
+local action 106 12056750
+alert dismissed
+local action 107 35390792
+local action 108 7117834
+local action 109 6867375
+alert dismissed
+local action 110 29624500
+local action 111 5753583
+local action 112 6160875
+local action 113 6456084
+local action 114 6436541
+local action 115 6692166
+local action 116 6544042
+local action 117 6870042
+local action 118 6713791
+local action 119 6000917
+alert dismissed
+local action 120 27035666
+alert dismissed
+local action 121 20246417
+local action 122 5390417
+local action 123 5555625
+local action 124 5851250
+local action 125 6086666
+local action 126 6270750
+local action 127 6291750
+local action 128 6318667
+local action 129 6346875
+local action 130 6507875
+local action 131 6537000
+local action 132 6531959
+local action 133 6512500
+local action 134 4940209
+local action 135 4913792
+local action 136 4398916
+local action 137 4678500
+local action 138 4922041
+local action 139 5409792
+local action 140 4844958
+local action 141 5333708
+local action 142 5505000
+local action 143 5844125
+local action 144 6087833
+local action 145 9878791
+local action 146 5832166
+local action 147 5831750
+local action 148 6068792
+local action 149 6393625
+local action 150 6263417
+local action 151 6619833
+local action 152 6327291
+local action 153 6329833
+local action 154 6675792
+local action 155 6596166
+local action 156 6577625
+local action 157 6709208
+local action 158 6764084
+local action 159 6889250
+local action 160 6716791
+local action 161 6695708
+local action 162 6393875
+local action 163 6443916
+local action 164 6520084
+local action 165 6558166
+local action 166 6338625
+local action 167 6099375
+local action 168 5947542
+local action 169 6226083
+local action 170 6307750
+alert dismissed
+local action 171 26898458
+alert dismissed
+local action 172 24073917
+local action 173 5912250
+local action 174 5941459
+local action 175 6264458
+local action 176 6405583
+local action 177 6364750
+local action 178 6303958
+local action 179 6389042
+local action 180 6270750
+alert dismissed
+local action 181 25744958
+local action 182 5556084
+alert dismissed
+local action 183 21186958
+local action 184 5735625
+local action 185 5527125
+local action 186 5930542
+local action 187 5980416
+local action 188 6271541
+local action 189 6622958
+local action 190 6411708
+local action 191 6416250
+local action 192 6328458
+local action 193 6365166
+local action 194 6090042
+local action 195 6183750
+local action 196 6265125
+local action 197 6374041
+local action 198 6385708
+local action 199 6408417
+local action 200 6649666
+local action 201 6437709
+local action 202 6440000
+local action 203 6362083
+local action 204 6580583
+local action 205 6448417
+local action 206 6749917
+local action 207 6516000
+local action 208 6612292
+local action 209 6580959
+local action 210 6719750
+local action 211 6569584
+local action 212 6271791
+local action 213 6334084
+local action 214 6373709
+local action 215 6367875
+local action 216 6281084
+local action 217 6354125
+local action 218 6427500
+local action 219 6493625
+local action 220 6424875
+local action 221 6606084
+local action 222 6657834
+local action 223 6622250
+local action 224 6372750
+local action 225 6321334
+alert dismissed
+local action 226 22170709
+local action 227 6121375
+local action 228 6373875
+local action 229 6324875
+local action 230 6298625
+local action 231 6404125
+local action 232 6416792
+local action 233 6737292
+local action 234 6362541
+local action 235 6463042
+local action 236 6713250
+local action 237 6365709
+local action 238 6478208
+local action 239 6636000
+local action 240 6453333
+local action 241 10000750
+local action 242 6158958
+local action 243 6330041
+local action 244 6369375
+local action 245 6476792
+local action 246 6352666
+local action 247 6711666
+local action 248 6503708
+local action 249 6445542
+local action 250 6362167
+local action 251 6607125
+local action 252 6389833
+local action 253 6724084
+local action 254 6796750
+local action 255 6774042
+local action 256 6837416
+local action 257 6317375
+local action 258 6723458
+local action 259 5631041
+local action 260 5894417
+local action 261 6215250
+local action 262 6074625
+local action 263 6276042
+local action 264 6504792
+local action 265 6394417
+local action 266 6494250
+local action 267 6622333
+local action 268 6588209
+local action 269 6895625
+local action 270 6752000
+local action 271 6874500
+local action 272 6217667
+local action 273 6056625
+local action 274 6012125
+local action 275 6187334
+local action 276 6359500
+local action 277 6445167
+local action 278 6314792
+local action 279 6482417
+local action 280 4924667
+local action 281 4867917
+local action 282 5011500
+local action 283 5393041
+local action 284 5638542
+local action 285 5904417
+local action 286 6089833
+local action 287 6204333
+local action 288 6407375
+local action 289 6451875
+local action 290 6460541
+local action 291 6866000
+local action 292 6494334
+local action 293 6449958
+local action 294 6466708
+local action 295 6676916
+local action 296 6448500
+local action 297 6467792
+local action 298 6412166
+local action 299 6465458
+local action 300 10265208
+local action 301 6310166
+local action 302 6362791
+local action 303 6238375
+local action 304 5973375
+local action 305 6103792
+local action 306 6256666
+local action 307 6395584
+local action 308 6557209
+local action 309 6469500
+local action 310 5692291
+local action 311 5358042
+local action 312 5591541
+local action 313 5759458
+local action 314 5973041
+local action 315 6157625
+local action 316 6161542
+local action 317 6206333
+local action 318 6401000
+local action 319 5963167
+local action 320 5973667
+local action 321 6230459
+local action 322 6366792
+local action 323 6395708
+local action 324 5952667
+local action 325 6298375
+local action 326 6404750
+local action 327 6492209
+local action 328 5630667
+local action 329 5856708
+local action 330 4668125
+local action 331 4424167
+local action 332 4458250
+local action 333 5011167
+local action 334 5188417
+local action 335 5551375
+local action 336 5849166
+local action 337 5853417
+local action 338 6134709
+local action 339 6424208
+local action 340 6159541
+local action 341 6351792
+local action 342 6023500
+local action 343 6268875
+local action 344 6107375
+local action 345 6131958
+local action 346 6385958
+local action 347 6455834
+local action 348 6272750
+local action 349 6118459
+local action 350 6197000
+local action 351 6242750
+local action 352 6310084
+local action 353 6363750
+local action 354 6448416
+local action 355 6102375
+local action 356 12879500
+local-over 700x620
+rematch 960x840
+forced-720 1280x692
+done
