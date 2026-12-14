@@ -5,6 +5,7 @@ import game.engine.monsters.Monster;
 /** Read-only to clients. The engine also uses this state for stationary monsters. */
 public final class Player {
     private final Monster monster;
+    private final Rules rules;
     private int energy;
     private int position;
     private boolean frozen;
@@ -12,13 +13,15 @@ public final class Player {
     int confusionTurns;
     int speedTurns;
 
-    Player(Monster monster) {
+    Player(Monster monster, Rules rules) {
         this.monster = monster;
+        this.rules = java.util.Objects.requireNonNull(rules);
         energy = monster.getEnergy();
     }
 
     Player(Player source) {
         monster = source.monster;
+        rules = source.rules;
         energy = source.energy;
         position = source.position;
         frozen = source.frozen;
@@ -38,7 +41,7 @@ public final class Player {
     public boolean isConfused() { return confusionTurns > 0; }
     public int getConfusionTurns() { return confusionTurns; }
     public int getSpeedTurns() { return speedTurns; }
-    public int energyNeeded() { return Math.max(0, Constants.WINNING_ENERGY - energy); }
+    public int energyNeeded() { return Math.max(0, rules.winningEnergy() - energy); }
     public boolean atFinish() { return position == Constants.WINNING_POSITION; }
     public boolean hasWon() { return atFinish() && energyNeeded() == 0; }
 

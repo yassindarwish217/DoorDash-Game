@@ -1,8 +1,8 @@
 package game.engine;
 
 import game.engine.cards.Card;
-import game.engine.dataloader.DataLoader;
 import game.engine.monsters.Monster;
+import game.engine.monsters.MonsterClass;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -14,8 +14,23 @@ import static game.engine.GameEvent.Kind.*;
 
 /** Single-writer match. UI, computer and headless callers use the same commands. */
 public final class Game {
-    public enum Action { POWER, ROLL }
-    public enum Rejection { GAME_OVER, WRONG_ACTOR, STALE_TURN, FROZEN, ALREADY_USED, INSUFFICIENT_ENERGY }
+    /** POWER is optional and comes first. MOVE or BRAKE answer a roll that left a movement choice. */
+    public enum Action { POWER, ROLL, MOVE, BRAKE }
+    public enum Rejection { GAME_OVER, WRONG_ACTOR, STALE_TURN, FROZEN, ALREADY_USED, INSUFFICIENT_ENERGY,
+        CHOICE_PENDING, NO_CHOICE }
+
+    /**
+     * A rolled die waiting for the mover's decision: the full distance or one cell short.
+     * Each route lists every stop, ending on the tile whose effect will resolve.
+     */
+    public record Choice(int die, int distance, List<Integer> moveRoute, List<Integer> brakeRoute) {
+        public Choice {
+            moveRoute = List.copyOf(moveRoute);
+            brakeRoute = List.copyOf(brakeRoute);
+        }
+        public int moveDestination() { return moveRoute.get(moveRoute.size() - 1); }
+        public int brakeDestination() { return brakeRoute.get(brakeRoute.size() - 1); }
+    }
 
     /** Capture actor identity and turn when scheduling input, including delayed computer actions. */
     public record Command(Player actor, int turn, Action action) {
@@ -30,7 +45,20 @@ public final class Game {
         public boolean accepted() { return rejection == null; }
     }
 
+    /**
+     * Match setup. Side is the first player's team. A null class picks the first monster of that team
+     * in the seeded shuffle, exactly like the desktop game; a class restricts that pick for experiments.
+     */
+    public record Setup(Role side, long seed, Rules rules, MonsterClass playerClass, MonsterClass opponentClass) {
+        public Setup {
+            Objects.requireNonNull(side);
+            Objects.requireNonNull(rules);
+        }
+        public Setup(Role side, long seed, Rules rules) { this(side, seed, rules, null, null); }
+    }
+
     private final long seed;
+    private final Rules rules;
     private final MatchRandom dice;
     private final Board board;
     private final Player player;
@@ -39,31 +67,47 @@ public final class Game {
     private int lastDiceRoll;
     private int turn = 1;
     private boolean powerUsed;
+    private Choice pending;
 
     public Game(Role side) throws IOException { this(side, new Random().nextLong()); }
 
-    public Game(Role side, long seed) throws IOException {
-        this.seed = seed;
-        MatchRandom setup = new MatchRandom(seed);
-        dice = new MatchRandom(setup.nextLong());
-        MatchRandom deck = new MatchRandom(setup.nextLong());
-        List<Monster> roster = DataLoader.readMonsters();
-        setup.shuffle(roster);
-        player = select(roster, Objects.requireNonNull(side));
-        opponent = select(roster, side.opposite());
-        current = player;
-        board = new Board(DataLoader.readCells(), DataLoader.readCards(),
-                roster.stream().map(Player::new).toList(), player, opponent, deck);
+    public Game(Role side, long seed) throws IOException { this(side, seed, Rules.CLASSIC); }
+
+    public Game(Role side, long seed, Rules rules) throws IOException {
+        this(Content.load(), new Setup(side, seed, rules));
     }
 
-    private static Player select(List<Monster> roster, Role side) {
-        Monster selected = roster.stream().filter(m -> m.getRole() == side).findFirst().orElseThrow();
+    public Game(Content content, Setup setup) {
+        seed = setup.seed();
+        rules = setup.rules();
+        MatchRandom random = new MatchRandom(seed);
+        dice = new MatchRandom(random.nextLong());
+        MatchRandom deck = new MatchRandom(random.nextLong());
+        List<Monster> roster = new ArrayList<>(content.roster());
+        random.shuffle(roster);
+        player = select(roster, setup.side(), setup.playerClass());
+        opponent = select(roster, setup.side().opposite(), setup.opponentClass());
+        if (rules.startingEnergy() >= 0) {
+            player.setEnergy(rules.startingEnergy());
+            opponent.setEnergy(rules.startingEnergy());
+        }
+        current = player;
+        board = new Board(content.cells(), content.cards(),
+                roster.stream().map(m -> new Player(m, rules)).toList(), player, opponent, deck);
+    }
+
+    private Player select(List<Monster> roster, Role side, MonsterClass type) {
+        Monster selected = roster.stream()
+                .filter(m -> m.getRole() == side && (type == null || m.type() == type))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException(
+                        "Roster has no " + side + (type == null ? "" : " " + type.displayName())));
         roster.remove(selected);
-        return new Player(selected);
+        return new Player(selected, rules);
     }
 
     private Game(Game source) {
         seed = source.seed;
+        rules = source.rules;
         dice = source.dice.copy();
         player = new Player(source.player);
         opponent = new Player(source.opponent);
@@ -72,6 +116,7 @@ public final class Game {
         turn = source.turn;
         lastDiceRoll = source.lastDiceRoll;
         powerUsed = source.powerUsed;
+        pending = source.pending;
     }
 
     /** Opaque in-memory checkpoint. Each restore is independent, even mid-turn. */
@@ -83,6 +128,7 @@ public final class Game {
 
     public Snapshot snapshot() { return new Snapshot(this); }
     public long getSeed() { return seed; }
+    public Rules getRules() { return rules; }
     public Board getBoard() { return board; }
     public Player getPlayer() { return player; }
     public Player getOpponent() { return opponent; }
@@ -90,10 +136,15 @@ public final class Game {
     public int getLastDiceRoll() { return lastDiceRoll; }
     public int getTurnNumber() { return turn; }
     public boolean isPowerUsed() { return powerUsed; }
+    /** The current roll's movement options, or null when no decision is waiting. */
+    public Choice getChoice() { return pending; }
     public Player getWinner() {
         if (player.hasWon()) return player;
         return opponent.hasWon() ? opponent : null;
     }
+
+    /** Under a recharge rule, an underfunded monster on the finish recharges instead of rolling. */
+    public boolean recharging(Player p) { return rules.finishRecharge() > 0 && p.atFinish() && !p.hasWon(); }
 
     public Command command(Action action) { return new Command(current, turn, action); }
 
@@ -102,10 +153,13 @@ public final class Game {
         if (getWinner() != null) return Rejection.GAME_OVER;
         if (command.turn() != turn) return Rejection.STALE_TURN;
         if (command.actor() != current) return Rejection.WRONG_ACTOR;
+        boolean answer = command.action() == Action.MOVE || command.action() == Action.BRAKE;
+        if (pending != null) return answer ? null : Rejection.CHOICE_PENDING;
+        if (answer) return Rejection.NO_CHOICE;
         if (command.action() == Action.POWER) {
             if (current.isFrozen()) return Rejection.FROZEN;
             if (powerUsed) return Rejection.ALREADY_USED;
-            if (current.getEnergy() < Constants.POWERUP_COST) return Rejection.INSUFFICIENT_ENERGY;
+            if (current.getEnergy() < rules.powerupCost()) return Rejection.INSUFFICIENT_ENERGY;
         }
         return null;
     }
@@ -118,18 +172,36 @@ public final class Game {
         if (rejected != null) return new Result(rejected, List.of(), null);
         List<GameEvent> events = new ArrayList<>();
         Player other = current == player ? opponent : player;
-        Effects effects = new Effects(board, current, other, events);
+        Effects effects = new Effects(rules, board, current, other, events);
         if (command.action() == Action.POWER) {
             effects.power(true);
             powerUsed = true;
         } else {
-            if (current.isFrozen()) {
+            if (command.action() != Action.ROLL) {
+                effects.advance(command.action() == Action.MOVE ? pending.distance() : pending.distance() - 1);
+                pending = null;
+            } else if (current.isFrozen()) {
                 current.setFrozen(false);
                 lastDiceRoll = 0;
                 events.add(new GameEvent(SKIP, current.getName(), 1, 0, "Thawed"));
+            } else if (recharging(current)) {
+                lastDiceRoll = 0;
+                effects.recharge();
             } else {
                 lastDiceRoll = dice.nextInt(6) + 1;
-                effects.roll(lastDiceRoll);
+                effects.rolled(lastDiceRoll);
+                int distance = effects.distance(lastDiceRoll);
+                List<Integer> move = board.legalRoute(rules, current, other, distance);
+                List<Integer> brake = rules.brakeChoice() && distance >= 2
+                        ? board.legalRoute(rules, current, other, distance - 1) : null;
+                if (move != null && brake != null && !move.equals(brake)) {
+                    // Two different legal destinations: wait for MOVE or BRAKE. Only one legal: take it.
+                    pending = new Choice(lastDiceRoll, distance, move, brake);
+                    events.add(new GameEvent(CHOICE, current.getName(), pending.moveDestination(),
+                            pending.brakeDestination(), "Move or brake"));
+                    return new Result(null, events, null);
+                }
+                effects.advance(move == null && brake != null ? distance - 1 : distance);
             }
             effects.finishTurn();
             if (getWinner() == null) {

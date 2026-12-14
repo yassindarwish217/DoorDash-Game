@@ -19,7 +19,7 @@ class BoardTest {
     private final List<GameEvent> events = new ArrayList<>();
 
     private Effects effects(Game game) {
-        return new Effects(game.getBoard(), game.getPlayer(), game.getOpponent(), events);
+        return new Effects(game.getRules(), game.getBoard(), game.getPlayer(), game.getOpponent(), events);
     }
 
     @Test void everyCoordinateAndTile() throws Exception {
@@ -55,7 +55,7 @@ class BoardTest {
         assertTrue(board.isActivated(1));
         for (int i = 0; i < stations.size(); i++) {
             Player station = stations.get(i);
-            long bonus = station.getRole() == SCARER ? station.getMonster().reward(120) : 0;
+            long bonus = station.getRole() == SCARER ? station.getMonster().reward(120, Rules.ORIGINAL) : 0;
             assertEquals(before.get(i) + bonus, station.getEnergy());
         }
         p.setPosition(0);
@@ -111,7 +111,7 @@ class BoardTest {
         cells.add(1, new ContaminationSock("Loop back", -26));
         Board board = new Board(cells, DataLoader.readCards(), game.getBoard().getStationedMonsters(),
                 game.getPlayer(), game.getOpponent(), new MatchRandom(0));
-        new Effects(board, game.getPlayer(), game.getOpponent(), events).roll(6);
+        new Effects(game.getRules(), board, game.getPlayer(), game.getOpponent(), events).roll(6);
         assertEquals(BLOCKED, events.get(1).kind());
         assertEquals(300, game.getPlayer().getEnergy());
         assertEquals(0, game.getPlayer().getPosition());
@@ -124,7 +124,7 @@ class BoardTest {
         tiles.set(51, new ContaminationSock("Sock to card", -4));
         Board board = new Board(tiles, DataLoader.readCards(), game.getBoard().getStationedMonsters(),
                 game.getPlayer(), game.getOpponent(), new MatchRandom(11));
-        new Effects(board, game.getPlayer(), game.getOpponent(), events).roll(6);
+        new Effects(game.getRules(), board, game.getPlayer(), game.getOpponent(), events).roll(6);
         assertEquals(List.of(ROLL, MOVE, TRANSPORT, TRANSPORT, LOSS, DRAW),
                 events.stream().limit(6).map(GameEvent::kind).toList());
         assertEquals(23, board.cardsRemaining());

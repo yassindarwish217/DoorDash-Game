@@ -7,9 +7,13 @@ public final class Dasher extends Monster {
         super(name, description, role, energy);
     }
 
-    @Override
-    public int distance(int dice, boolean powered) { return dice * (powered ? 3 : 2); }
+    @Override public MonsterClass type() { return MonsterClass.DASHER; }
 
     @Override
-    public void activate(Effects effects) { effects.speed(3); }
+    public int distance(int dice, boolean powered, Rules rules) {
+        return (powered ? rules.dasherBoostMoves() : rules.dasherMoves()).forDie(dice);
+    }
+
+    @Override
+    public void activate(Effects effects) { effects.speed(effects.rules().dasherBoostDuration()); }
 }

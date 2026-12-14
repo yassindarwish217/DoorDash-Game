@@ -99,13 +99,7 @@ public final class DataLoader {
             require(f.length == 5, "Expected five monster fields");
             Role role = Role.valueOf(f[3]);
             int energy = Integer.parseInt(f[4]);
-            return switch (f[0]) {
-                case "DASHER" -> new Dasher(f[1], f[2], role, energy);
-                case "DYNAMO" -> new Dynamo(f[1], f[2], role, energy);
-                case "MULTITASKER" -> new MultiTasker(f[1], f[2], role, energy);
-                case "SCHEMER" -> new Schemer(f[1], f[2], role, energy);
-                default -> throw new IllegalArgumentException("Unknown monster class");
-            };
+            return MonsterClass.valueOf(f[0]).create(f[1], f[2], role, energy);
         });
         if (roster.size() != MONSTER_CELL_INDICES.size() + 2 ||
                 roster.stream().map(Monster::getRole).distinct().count() != Role.values().length)

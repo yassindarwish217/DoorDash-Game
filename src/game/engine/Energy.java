@@ -7,8 +7,12 @@ import static game.engine.GameEvent.Kind.*;
 /** Nonnegative integer balances. Only generated rewards receive class bonuses. */
 final class Energy {
     private final List<GameEvent> events;
+    private final Rules rules;
 
-    Energy(List<GameEvent> events) { this.events = events; }
+    Energy(List<GameEvent> events, Rules rules) {
+        this.events = events;
+        this.rules = rules;
+    }
 
     private void change(Player player, int balance, GameEvent.Kind kind, String reason) {
         events.add(new GameEvent(kind, player.getName(), player.getEnergy(), balance, reason));
@@ -16,13 +20,18 @@ final class Energy {
     }
 
     void pay(Player player) {
-        change(player, player.getEnergy() - Constants.POWERUP_COST, PAYMENT, "Powerup");
+        change(player, player.getEnergy() - rules.powerupCost(), PAYMENT, "Powerup");
     }
 
     void reward(Player player, int base, String reason) {
         if (base <= 0) throw new IllegalArgumentException("Expected a positive reward");
-        long total = player.getEnergy() + player.getMonster().reward(base);
+        long total = player.getEnergy() + player.getMonster().reward(base, rules);
         change(player, (int) Math.min(Integer.MAX_VALUE, total), REWARD, reason);
+    }
+
+    void recharge(Player player, int amount) {
+        long total = (long) player.getEnergy() + amount;
+        change(player, (int) Math.min(Integer.MAX_VALUE, total), RECHARGE, "Finish recharge");
     }
 
     private boolean blocked(Player target, String reason) {

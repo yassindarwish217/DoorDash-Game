@@ -11,6 +11,7 @@ import static game.engine.GameEvent.Kind.*;
 
 /** One action's effect context. Only the engine can create it or advance a turn. */
 public final class Effects {
+    private final Rules rules;
     private final Board board;
     private final Player actor;
     private final Player other;
@@ -19,15 +20,17 @@ public final class Effects {
     private boolean confusedThisTurn;
     private Card drawn;
 
-    Effects(Board board, Player actor, Player other, List<GameEvent> events) {
+    Effects(Rules rules, Board board, Player actor, Player other, List<GameEvent> events) {
+        this.rules = rules;
         this.board = board;
         this.actor = actor;
         this.other = other;
         this.events = events;
-        energy = new Energy(events);
+        energy = new Energy(events, rules);
     }
 
     Card drawn() { return drawn; }
+    public Rules rules() { return rules; }
 
     void power(boolean paid) {
         if (paid) energy.pay(actor);
@@ -35,11 +38,25 @@ public final class Effects {
         actor.getMonster().activate(this);
     }
 
+    /** Roll and move the full distance, without a choice. */
     void roll(int dice) {
+        rolled(dice);
+        advance(distance(dice));
+    }
+
+    void rolled(int dice) {
+        if (dice < 1 || dice > 6) throw new IllegalArgumentException("Expected a six-sided die");
         events.add(new GameEvent(ROLL, actor.getName(), 0, dice, "Die"));
+    }
+
+    /** Cells the actor would move for this die, using a speed charge if one is active. */
+    int distance(int dice) { return actor.getMonster().distance(dice, actor.getSpeedTurns() > 0, rules); }
+
+    /** Move a validated distance, then resolve transports and the final tile. */
+    void advance(int distance) {
         List<Integer> stops;
         try {
-            stops = board.route(actor, other, dice);
+            stops = board.route(rules, actor, other, distance);
         } catch (InvalidMoveException ex) {
             events.add(new GameEvent(BLOCKED, actor.getName(), actor.getPosition(), actor.getPosition(), ex.getMessage()));
             return;
@@ -53,7 +70,7 @@ public final class Effects {
         for (int i = 1; i < stops.size(); i++) {
             Cell tile = board.getCellByIndex(actor.getPosition());
             move(actor, stops.get(i), TRANSPORT, tile.getName());
-            if (tile instanceof ContaminationSock) energy.lose(actor, SLIP_PENALTY, tile.getName());
+            if (tile instanceof ContaminationSock) energy.lose(actor, rules.slipPenalty(), tile.getName());
         }
         Cell tile = board.getCellByIndex(actor.getPosition());
         if (tile instanceof DoorCell door) door(door);
@@ -70,12 +87,13 @@ public final class Effects {
         int index = actor.getPosition();
         if (board.isActivated(index)) return;
         boolean positive = actor.getRole() == door.getRole();
+        int penalty = door.getEnergy() * rules.opposingDoorPenaltyPercent() / 100;
         if (positive) energy.reward(actor, door.getEnergy(), door.getName());
-        else if (!energy.lose(actor, door.getEnergy(), door.getName())) return;
+        else if (penalty > 0 && !energy.lose(actor, penalty, door.getName())) return;
         for (Player station : board.getStationedMonsters()) {
             if (station.getRole() != actor.getRole()) continue;
             if (positive) energy.reward(station, door.getEnergy(), door.getName());
-            else energy.lose(station, door.getEnergy(), door.getName());
+            else if (penalty > 0) energy.lose(station, penalty, door.getName());
         }
         board.activate(index);
         events.add(new GameEvent(DOOR, actor.getName(), index, index, door.getName()));
@@ -97,6 +115,11 @@ public final class Effects {
         drawn.performAction(this);
     }
 
+    /** Waiting on the finish below the target: flat energy, no class bonus, instead of a roll. */
+    void recharge() {
+        energy.recharge(actor, rules.finishRecharge());
+    }
+
     public void speed(int turns) {
         events.add(new GameEvent(SPEED, actor.getName(), actor.speedTurns, turns, "Modified moves left"));
         actor.speedTurns = turns;
@@ -108,14 +131,20 @@ public final class Effects {
     }
 
     public void chainSteal() {
-        steal(SCHEMER_STEAL);
-        for (Player station : board.getStationedMonsters()) energy.transfer(station, actor, SCHEMER_STEAL);
+        steal(rules.schemerSteal());
+        for (Player station : board.getStationedMonsters()) energy.transfer(station, actor, rules.schemerStationSteal());
     }
 
     public void steal(int amount) { energy.transfer(other, actor, amount); }
 
+    /** Reset cards send a token to the start, or back by a fixed setback when the ruleset sets one. */
     public void reset(boolean lucky) {
-        move(lucky ? other : actor, STARTING_POSITION, RESET, "Back to start");
+        Player target = lucky ? other : actor;
+        int setback = rules.resetSetback();
+        int destination = setback == 0 ? STARTING_POSITION : Math.max(STARTING_POSITION, target.getPosition() - setback);
+        Player blocker = lucky ? actor : other;
+        if (destination != STARTING_POSITION && blocker.getPosition() == destination) destination--;
+        move(target, destination, RESET, setback == 0 ? "Back to start" : "Back " + (target.getPosition() - destination));
     }
 
     public void swapIfBehind() {

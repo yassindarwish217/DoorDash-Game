@@ -50,6 +50,8 @@ public class GameView {
     // Actions
     private Button powerupBtn;
     private Button rollBtn;
+    private Button moveBtn;
+    private Button brakeBtn;
     private Label frozenWarningLabel;
 
     // Card area
@@ -78,6 +80,8 @@ public class GameView {
         scene = new Scene(root, 960, 840);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.R), rollBtn::fire);
         scene.getAccelerators().put(new KeyCodeCombination(KeyCode.P), powerupBtn::fire);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.M), moveBtn::fire);
+        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.B), brakeBtn::fire);
         stage.setScene(scene);
     }
 
@@ -94,11 +98,20 @@ public class GameView {
         appendLog(logMessage);
     }
 
-    public void setButtonStates(boolean powerupEnabled, boolean rollEnabled) {
+    public void setButtonStates(boolean powerupEnabled, boolean rollEnabled, boolean choiceEnabled) {
         powerupBtn.setDisable(!powerupEnabled);
         rollBtn.setDisable(!rollEnabled);
+        moveBtn.setDisable(!choiceEnabled);
+        brakeBtn.setDisable(!choiceEnabled);
         powerupBtn.setStyle(actionBtnStyle(powerupEnabled ? "#8e44ad" : "#555555"));
         rollBtn.setStyle(actionBtnStyle(rollEnabled ? "#27ae60" : "#555555"));
+        moveBtn.setStyle(actionBtnStyle(choiceEnabled ? "#2471a3" : "#555555"));
+        brakeBtn.setStyle(actionBtnStyle(choiceEnabled ? "#b9770e" : "#555555"));
+        Game.Choice choice = game.getChoice();
+        rollBtn.setText(game.recharging(game.getCurrent()) && !game.getCurrent().isFrozen()
+                ? "Recharge +" + game.getRules().finishRecharge() + " [R]" : "Roll dice [R]");
+        moveBtn.setText(choice == null ? "Move [M]" : "Move to " + choice.moveDestination() + " [M]");
+        brakeBtn.setText(choice == null ? "Brake [B]" : "Brake at " + choice.brakeDestination() + " [B]");
         updateFrozenWarning();
     }
 
@@ -208,7 +221,7 @@ public class GameView {
 
         int energy = m.getEnergy();
         String eColor = m.energyNeeded() == 0 ? "#2ecc71"
-                      : energy >= Constants.POWERUP_COST ? "#f1c40f"
+                      : energy >= game.getRules().powerupCost() ? "#f1c40f"
                       : energy >= 200 ? "#e67e22" : "#e74c3c";
         setLbl(lbs[4], "Energy: " + energy, eColor, 15, true);
         setLbl(lbs[5], "Position: Cell " + m.getPosition(), "#cccccc", 12, false);
@@ -232,11 +245,13 @@ public class GameView {
         boolean enoughE = m.energyNeeded() == 0;
         setLbl(lbs[12],
                m.hasWon() ? "*** WINNER! ***"
-             : atWin ? "At cell " + Constants.WINNING_POSITION + "! Need " + m.energyNeeded() + " more energy"
-             : enoughE ? "Has " + Constants.WINNING_ENERGY + "+ energy! Reach cell " + Constants.WINNING_POSITION + "!"
+             : atWin ? "At cell " + Constants.WINNING_POSITION + "! Need " + m.energyNeeded()
+                     + " more energy" + (game.getRules().finishRecharge() > 0
+                     ? " (+" + game.getRules().finishRecharge() + " per turn)" : "")
+             : enoughE ? "Has " + game.getRules().winningEnergy() + "+ energy! Reach cell " + Constants.WINNING_POSITION + "!"
              : "", "#2ecc71", 11, true);
 
-        setLbl(lbs[13], "Powerup cost: " + Constants.POWERUP_COST, "#555555", 10, false);
+        setLbl(lbs[13], "Powerup cost: " + game.getRules().powerupCost(), "#555555", 10, false);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -281,6 +296,11 @@ public class GameView {
         bg.setFill(Color.web(cellBg(cell, index)));
         bg.setStroke(Color.web("#1a1a1a"));
         bg.setStrokeWidth(0.5);
+        Game.Choice choice = game.getChoice();
+        if (choice != null && (index == choice.moveDestination() || index == choice.brakeDestination())) {
+            bg.setStroke(Color.web(index == choice.moveDestination() ? "#5dade2" : "#f5b041"));
+            bg.setStrokeWidth(3);
+        }
         pane.getChildren().add(bg);
 
         VBox content = new VBox(0);
@@ -381,7 +401,7 @@ public class GameView {
             sb.append("Effect: +").append(((ConveyorBelt) cell).getEffect()).append(" cells");
         } else if (cell instanceof ContaminationSock) {
             sb.append("Name: ").append(cell.getName()).append("\n");
-            sb.append("Effect: ").append(((ContaminationSock) cell).getEffect()).append(" cells, -" + Constants.SLIP_PENALTY + " energy");
+            sb.append("Effect: ").append(((ContaminationSock) cell).getEffect()).append(" cells, -" + game.getRules().slipPenalty() + " energy");
         } else if (cell instanceof MonsterCell) {
             Player m = ((MonsterCell) cell).getCellMonster();
             sb.append("Monster: ").append(m.getName()).append("\n");
@@ -409,7 +429,7 @@ public class GameView {
         frozenWarningLabel.setMaxWidth(Double.MAX_VALUE);
         frozenWarningLabel.setAlignment(Pos.CENTER);
 
-        powerupBtn = new Button("Powerup · " + Constants.POWERUP_COST + " energy [P]");
+        powerupBtn = new Button("Powerup · " + game.getRules().powerupCost() + " energy [P]");
         powerupBtn.setStyle(actionBtnStyle("#8e44ad"));
         powerupBtn.setOnMouseEntered(e -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#6c3483")); });
         powerupBtn.setOnMouseExited(e  -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#8e44ad")); });
@@ -421,7 +441,12 @@ public class GameView {
         rollBtn.setOnMouseExited(e  -> { if (!rollBtn.isDisabled()) rollBtn.setStyle(actionBtnStyle("#27ae60")); });
         rollBtn.setOnAction(e -> controller.handleRollDice());
 
-        HBox btnRow = new HBox(16, powerupBtn, rollBtn);
+        moveBtn = new Button("Move [M]");
+        moveBtn.setOnAction(e -> controller.handleMove());
+        brakeBtn = new Button("Brake [B]");
+        brakeBtn.setOnAction(e -> controller.handleBrake());
+
+        HBox btnRow = new HBox(10, powerupBtn, rollBtn, moveBtn, brakeBtn);
         btnRow.setAlignment(Pos.CENTER);
 
         VBox panel = new VBox(4, frozenWarningLabel, btnRow);
@@ -489,7 +514,9 @@ public class GameView {
         if (controller.isComputerTurn()) {
             frozenWarningLabel.setText(cur.isFrozen() ? "Computer is frozen and will skip its turn…" : "Computer is taking its turn…");
         } else {
-            frozenWarningLabel.setText(cur.isFrozen() ? cur.getName() + " is frozen. Roll to skip the turn." : "");
+            frozenWarningLabel.setText(cur.isFrozen() ? cur.getName() + " is frozen. Roll to skip the turn."
+                    : game.getChoice() != null ? "Choose: move the full distance or brake one cell short."
+                    : game.recharging(cur) ? cur.getName() + " is charging at the finish." : "");
         }
     }
 
@@ -500,11 +527,7 @@ public class GameView {
     }
 
     private String monsterTypeName(Player m) {
-        if (m.getMonster() instanceof Dasher)      return "Dasher";
-        if (m.getMonster() instanceof Dynamo)      return "Dynamo";
-        if (m.getMonster() instanceof MultiTasker) return "MultiTasker";
-        if (m.getMonster() instanceof Schemer)     return "Schemer";
-        return "?";
+        return m.getMonster().type().displayName();
     }
 
     private Label styledLabel(String text, String color, int size, boolean bold) {

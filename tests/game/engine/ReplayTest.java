@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ReplayTest {
     private static Game game(int seed) throws Exception {
-        return new Game(Role.values()[seed % 2], seed);
+        return new Game(Role.values()[seed % 2], seed, Rules.ORIGINAL);
     }
 
     private static List<Object> state(Game game) {
@@ -81,7 +81,7 @@ class ReplayTest {
         assertEquals(game.playTurn().events(), copy.playTurn().events());
         assertEquals(game.playTurn().events(), copy.playTurn().events());
         assertEquals(expected, state(saved.restore()));
-        Game fresh = new Game(game.getPlayer().getOriginalRole(), game.getSeed());
+        Game fresh = new Game(game.getPlayer().getOriginalRole(), game.getSeed(), game.getRules());
         assertFalse(fresh.getBoard().isActivated(7));
         assertEquals(24, fresh.getBoard().cardsRemaining());
         assertFalse(fresh.isPowerUsed());

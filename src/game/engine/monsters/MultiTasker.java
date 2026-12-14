@@ -7,12 +7,14 @@ public final class MultiTasker extends Monster {
         super(name, description, role, energy);
     }
 
-    @Override
-    public int distance(int dice, boolean powered) { return powered ? dice : dice / 2; }
+    @Override public MonsterClass type() { return MonsterClass.MULTITASKER; }
 
     @Override
-    public long reward(int base) { return (long) base + Constants.MULTITASKER_BONUS; }
+    public int distance(int dice, boolean powered, Rules rules) { return powered ? dice : rules.multitaskerMoves().forDie(dice); }
 
     @Override
-    public void activate(Effects effects) { effects.speed(2); }
+    public long reward(int base, Rules rules) { return (long) base + rules.multitaskerGainBonus(); }
+
+    @Override
+    public void activate(Effects effects) { effects.speed(effects.rules().multitaskerBoostDuration()); }
 }

@@ -102,10 +102,21 @@ public final class Board {
         return deck.remove(deck.size() - 1);
     }
 
-    /** Validate all stops before spending movement charges or applying any tile effect. */
-    List<Integer> route(Player actor, Player opponent, int roll) throws InvalidMoveException {
-        if (roll < 1 || roll > 6) throw new IllegalArgumentException("Expected a six-sided die");
-        int distance = actor.getMonster().distance(roll, actor.getSpeedTurns() > 0);
+    /** Same as route, or null when the move is blocked. */
+    List<Integer> legalRoute(Rules rules, Player actor, Player opponent, int distance) {
+        try {
+            return route(rules, actor, opponent, distance);
+        } catch (InvalidMoveException blocked) {
+            return null;
+        }
+    }
+
+    /**
+     * Every stop of a move of the given length, ending with the final tile after transports.
+     * Validates all stops before spending movement charges or applying any tile effect.
+     */
+    List<Integer> route(Rules rules, Player actor, Player opponent, int distance) throws InvalidMoveException {
+        if (distance < 0) throw new IllegalArgumentException("Negative distance");
         if (distance == 0) return List.of();
         int raw = actor.getPosition() + distance;
         int stop = actor.atFinish() ? raw % BOARD_SIZE : Math.min(raw, WINNING_POSITION);
@@ -113,7 +124,8 @@ public final class Board {
         while (true) {
             if (stop < 0 || stop >= BOARD_SIZE || route.contains(stop))
                 throw new InvalidMoveException("Invalid transport route");
-            if (stop != STARTING_POSITION && stop == opponent.getPosition())
+            if (stop != STARTING_POSITION && stop == opponent.getPosition()
+                    && !(stop == WINNING_POSITION && rules.finishRecharge() > 0))
                 throw new InvalidMoveException("Occupied cell " + stop);
             route.add(stop);
             if (!(cells[stop] instanceof TransportCell transport)) return route;

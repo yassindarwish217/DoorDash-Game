@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RegressionTest {
     static Game with(Class<? extends Monster> type) throws Exception {
         for (int seed = 0; seed < 100; seed++) {
-            Game game = new Game(type == Dasher.class ? LAUGHER : SCARER, seed);
+            Game game = new Game(type == Dasher.class ? LAUGHER : SCARER, seed, Rules.ORIGINAL);
             if (type.isInstance(game.getPlayer().getMonster())) return game;
         }
         throw new AssertionError("Missing class " + type);
@@ -27,7 +27,7 @@ class RegressionTest {
         other.setPosition(1);
         Board board = game.getBoard();
         var events = new ArrayList<GameEvent>();
-        new Effects(board, mover, other, events).roll(1);
+        new Effects(game.getRules(), board, mover, other, events).roll(1);
         assertEquals(GameEvent.Kind.BLOCKED, events.get(1).kind());
         assertEquals(100, mover.getEnergy());
         assertFalse(board.isActivated(1));
@@ -47,9 +47,9 @@ class RegressionTest {
     }
 
     @Test void theftConservesEnergy() {
-        Player a = new Player(new Dynamo("A", "", SCARER, 100));
-        Player b = new Player(new MultiTasker("B", "", LAUGHER, 100));
-        new EnergyStealCard("Test", "", 1, 50).performAction(new Effects(null, a, b, new ArrayList<>()));
+        Player a = new Player(new Dynamo("A", "", SCARER, 100), Rules.ORIGINAL);
+        Player b = new Player(new MultiTasker("B", "", LAUGHER, 100), Rules.ORIGINAL);
+        new EnergyStealCard("Test", "", 1, 50).performAction(new Effects(Rules.ORIGINAL, null, a, b, new ArrayList<>()));
         assertEquals(150, a.getEnergy());
         assertEquals(50, b.getEnergy());
     }

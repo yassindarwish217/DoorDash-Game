@@ -7,8 +7,10 @@ public final class Dynamo extends Monster {
         super(name, description, role, energy);
     }
 
+    @Override public MonsterClass type() { return MonsterClass.DYNAMO; }
+
     @Override
-    public long reward(int base) { return 2L * base; }
+    public long reward(int base, Rules rules) { return (long) base * rules.dynamoGainPercent() / 100; }
 
     @Override
     public void activate(Effects effects) { effects.freeze(); }

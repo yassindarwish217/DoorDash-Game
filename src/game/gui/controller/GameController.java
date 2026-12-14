@@ -43,14 +43,15 @@ public final class GameController {
         return computerOpponent && game.getCurrent() == game.getOpponent();
     }
 
+    /** Enables the human's legal actions, or schedules the computer's next single command. */
     private void refresh() {
         boolean human = !isComputerTurn();
-        view.setButtonStates(human && game.can(POWER), human && game.can(ROLL));
+        view.setButtonStates(human && game.can(POWER), human && game.can(ROLL), human && game.can(MOVE));
         if (!human) {
             Game.Command command = game.command(ComputerPolicy.choose(game));
             computerDelay.setOnFinished(event -> {
                 if (!stage.isShowing() || stage.getScene() != view.getScene()) return;
-                if (apply(command) && command.action() == POWER) apply(game.command(ROLL));
+                apply(command);
             });
             computerDelay.playFromStart();
         }
@@ -58,26 +59,27 @@ public final class GameController {
 
     public void handleUsePowerup() { human(POWER); }
     public void handleRollDice() { human(ROLL); }
+    public void handleMove() { human(MOVE); }
+    public void handleBrake() { human(BRAKE); }
 
     private void human(Game.Action action) {
         if (!isComputerTurn() && stage.getScene() == view.getScene()) apply(game.command(action));
     }
 
-    private boolean apply(Game.Command command) {
+    private void apply(Game.Command command) {
         Game.Result result = game.submit(command);
         if (!result.accepted()) {
             showError(stage, result.rejection().name().replace('_', ' '));
-            return false;
+            return;
         }
         if (result.drawn() != null) view.showCardDrawn(result.drawn());
         else if (command.action() == ROLL) view.clearCardDrawn();
         view.updateAll(result.events().stream().map(GameController::describe).collect(Collectors.joining("\n")));
         if (game.getWinner() != null) {
             new GameOverView(stage, game, game.getWinner(), this);
-            return false;
+            return;
         }
-        if (!isComputerTurn() || command.action() == ROLL) refresh();
-        return true;
+        refresh();
     }
 
     private static String describe(GameEvent e) {
@@ -85,7 +87,8 @@ public final class GameController {
         return switch (e.kind()) {
             case TURN -> "--- Turn " + e.after() + ": " + name + "'s Turn ---";
             case ROLL -> name + " rolled " + e.after();
-            case REWARD, PAYMENT, LOSS, TRANSFER ->
+            case CHOICE -> name + " may move to " + e.before() + " or brake at " + e.after();
+            case REWARD, RECHARGE, PAYMENT, LOSS, TRANSFER ->
                     name + " energy " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
             case MOVE, SWAP, RESET, TRANSPORT ->
                     name + " moved " + e.before() + " → " + e.after() + " (" + e.detail() + ")";

@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EffectsTest {
     private final List<GameEvent> events = new ArrayList<>();
-    private final Energy energy = new Energy(events);
+    private final Energy energy = new Energy(events, Rules.ORIGINAL);
 
     private Effects effects(Game game) {
-        return new Effects(game.getBoard(), game.getPlayer(), game.getOpponent(), events);
+        return new Effects(game.getRules(), game.getBoard(), game.getPlayer(), game.getOpponent(), events);
     }
 
     @Test void exactPaymentsAreNotShieldedAndFailedPurchasesAreAtomic() throws Exception {
@@ -53,7 +53,7 @@ class EffectsTest {
             assertEquals(type == Dynamo.class ? 100 : type == MultiTasker.class ? 250 :
                     type == Schemer.class ? 60 : 50, p.getEnergy());
             energy.lose(p, 10, "test");
-            assertEquals(p.getMonster().reward(50) - 10, p.getEnergy());
+            assertEquals(p.getMonster().reward(50, Rules.ORIGINAL) - 10, p.getEnergy());
             energy.reward(p, Integer.MAX_VALUE, "test");
             assertEquals(Integer.MAX_VALUE, p.getEnergy());
             assertThrows(IllegalArgumentException.class, () -> p.setEnergy(-1));
@@ -93,7 +93,7 @@ class EffectsTest {
                 assertEquals(type == Dasher.class ? 13 : 11, p.getPosition());
             }
             assertEquals(0, p.getSpeedTurns());
-            assertEquals(type == Dasher.class ? 6 : 1, p.getMonster().distance(3, false));
+            assertEquals(type == Dasher.class ? 6 : 1, p.getMonster().distance(3, false, Rules.ORIGINAL));
         }
     }
 

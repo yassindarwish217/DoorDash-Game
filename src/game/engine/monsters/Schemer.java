@@ -7,8 +7,10 @@ public final class Schemer extends Monster {
         super(name, description, role, energy);
     }
 
+    @Override public MonsterClass type() { return MonsterClass.SCHEMER; }
+
     @Override
-    public long reward(int base) { return (long) base + Constants.SCHEMER_STEAL; }
+    public long reward(int base, Rules rules) { return (long) base + rules.schemerGainBonus(); }
 
     @Override
     public void activate(Effects effects) { effects.chainSteal(); }

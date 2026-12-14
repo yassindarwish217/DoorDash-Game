@@ -1,6 +1,7 @@
 package game.gui.view;
 
 import game.engine.Role;
+import game.engine.Rules;
 import game.gui.controller.GameController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -90,30 +91,36 @@ public class StartView {
     }
 
     private TitledPane buildInstructionsPane() {
+        Rules r = Rules.CLASSIC;
         String text =
-            "OBJECTIVE: Reach cell 99 with at least 1000 energy to win!\n\n"
-          + "GAMEPLAY: Take turns rolling a 6-sided dice to move. Optionally activate your\n"
-          + "  one powerup (500 energy) before rolling. A blocked roll ends your turn.\n"
-          + "  Overshooting stops at 99. If short on energy, roll again next turn to loop.\n\n"
+            "OBJECTIVE: Reach cell 99 with at least " + r.winningEnergy() + " energy to win!\n\n"
+          + "YOUR TURN: Optionally buy your power (" + r.powerupCost() + " energy), then roll [R].\n"
+          + "  When two cells are possible, choose: MOVE the full distance [M] or BRAKE one\n"
+          + "  cell short [B]. Braking lets you pick your own door and dodge the other team's.\n"
+          + "  Overshooting stops at 99. Short of energy at 99? You stay and recharge\n"
+          + "  +" + r.finishRecharge() + " each turn instead of rolling. Both monsters may wait there.\n\n"
           + "CELL TYPES:\n"
           + "  Normal (Gray)          - No effect\n"
-          + "  SCARER Door (Purple)   - Boosts SCARER team, damages LAUGHER team\n"
-          + "  LAUGHER Door (Orange)  - Boosts LAUGHER team, damages SCARER team\n"
+          + "  SCARER Door (Purple)   - Boosts SCARER team, damages LAUGHER team (once per game)\n"
+          + "  LAUGHER Door (Orange)  - Boosts LAUGHER team, damages SCARER team (once per game)\n"
           + "  Card Cell (Gold)       - Draw a special card\n"
           + "  Conveyor Belt (Teal)   - Transport forward\n"
-          + "  Contamination Sock (Red) - Transport back, lose 100 energy\n"
+          + "  Contamination Sock (Red) - Transport back, lose " + r.slipPenalty() + " energy\n"
           + "  Monster Cell (Green)   - Ally: free power | Enemy: swap if richer\n\n"
           + "MONSTER TYPES:\n"
-          + "  Dasher     - Moves 2x dice; Powerup = Momentum Rush (3x for 3 moves)\n"
-          + "  Dynamo     - Gains 2x energy; Powerup = Freeze opponent 1 turn\n"
-          + "  MultiTasker- Half roll rounded down, +200 per gain; normal speed for 2 moves\n"
-          + "  Schemer    - +10 energy bonus per gain; Powerup = Chain steal energy from all\n\n"
+          + "  Dasher      - Moves " + r.dasherMoves() + " for rolls 1-6. Power: Momentum Rush,\n"
+          + "                " + r.dasherBoostMoves() + " for " + r.dasherBoostDuration() + " moves. Fast, but no energy bonus.\n"
+          + "  Dynamo      - Doors pay " + r.dynamoGainPercent() + "%. Power: Freeze, the rival skips a turn.\n"
+          + "  MultiTasker - Moves " + r.multitaskerMoves() + ", +" + r.multitaskerGainBonus() + " per rewarding door.\n"
+          + "                Power: Focus, plain die speed for " + r.multitaskerBoostDuration() + " moves.\n"
+          + "  Schemer     - +" + r.schemerGainBonus() + " per rewarding door. Power: Chain Steal, take " + r.schemerSteal() + "\n"
+          + "                from the rival and " + r.schemerStationSteal() + " from each stationed monster.\n\n"
           + "CARDS:\n"
           + "  Position Swap    - Swap places with opponent (if you're behind)\n"
           + "  Energy Steal     - Steal energy from opponent\n"
           + "  Shield           - Block the next energy loss or theft\n"
-          + "  Contamination Code - You return to cell 0\n"
-          + "  2319 Alert       - Opponent returns to cell 0\n"
+          + "  Contamination Code - You slide back " + r.resetSetback() + " cells\n"
+          + "  2319 Alert       - Opponent slides back " + r.resetSetback() + " cells\n"
           + "  Mind Scramble    - Both roles swapped for 2 turns\n"
           + "  Total Confusion  - Both roles swapped for 3 turns";
 
