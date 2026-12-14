@@ -1,9 +1,6 @@
 package game.gui.controller;
 
 import game.engine.*;
-import game.engine.cards.*;
-import game.engine.exceptions.*;
-import game.engine.monsters.*;
 import game.gui.view.GameOverView;
 import game.gui.view.GameView;
 import game.gui.view.StartView;
@@ -13,209 +10,93 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.stream.Collectors;
 
-public class GameController {
+import static game.engine.Game.Action.*;
 
-    private Game game;
+public final class GameController {
     private final Stage stage;
     private final boolean computerOpponent;
     private final PauseTransition computerDelay = new PauseTransition(Duration.millis(650));
-    private GameView gameView;
-    private boolean powerupUsedThisTurn = false;
-    private boolean rolledThisTurn = false;
-    private int turnNumber = 1;
+    private final Game game;
+    private final GameView view;
 
-    public GameController(Stage stage, Role playerRole, boolean computerOpponent) {
+    public static void start(Stage stage, Role side, boolean computerOpponent) {
+        try {
+            new GameController(stage, new Game(side), computerOpponent);
+        } catch (IOException ex) {
+            showError(stage, "Failed to load game data:\n" + ex.getMessage());
+        }
+    }
+
+    GameController(Stage stage, Game game, boolean computerOpponent) {
         this.stage = stage;
         this.computerOpponent = computerOpponent;
-        computerDelay.setOnFinished(event -> playComputerTurn());
-        try {
-            game = new Game(playerRole);
-        } catch (IOException e) {
-            showError("Failed to load game data:\n" + e.getMessage());
-            return;
-        }
-        gameView = new GameView(this, game);
-        gameView.show(stage);
-        gameView.updateAll("Game started! Good luck!\n--- " + game.getCurrent().getName() + "'s Turn ---");
-        refreshTurnControls();
+        this.game = game;
+        view = new GameView(this, game);
+        view.show(stage);
+        view.updateAll("Game started! Good luck!\n--- " + game.getCurrent().getName() + "'s Turn ---");
+        refresh();
     }
 
     public boolean isComputerTurn() {
         return computerOpponent && game.getCurrent() == game.getOpponent();
     }
 
-    private void refreshTurnControls() {
-        boolean computerTurn = isComputerTurn();
-        boolean canUsePowerup = !powerupUsedThisTurn && !game.getCurrent().isFrozen()
-                && game.getCurrent().getEnergy() >= Constants.POWERUP_COST;
-        gameView.setButtonStates(!computerTurn && canUsePowerup, !computerTurn);
-        if (computerTurn) computerDelay.playFromStart();
-    }
-
-    private void playComputerTurn() {
-        if (!isComputerTurn() || stage.getScene() != gameView.getScene()) return;
-        Monster current = game.getCurrent();
-        if (!current.isFrozen() && !powerupUsedThisTurn
-                && current.getEnergy() >= Constants.POWERUP_COST + Constants.WINNING_ENERGY) {
-            usePowerup();
-        }
-        rollDice();
-    }
-
-    public void handleUsePowerup() {
-        if (!isComputerTurn()) usePowerup();
-    }
-
-    private void usePowerup() {
-        if (rolledThisTurn) {
-            showError("You already rolled the dice.\nYou cannot use your powerup after rolling.");
-            return;
-        }
-        if (powerupUsedThisTurn) {
-            showError("You already used your powerup this turn.");
-            return;
-        }
-
-        Monster current = game.getCurrent();
-        int energyBefore = current.getEnergy();
-
-        try {
-            game.usePowerup();
-            powerupUsedThisTurn = true;
-
-            String effect;
-            if (current instanceof Dasher)
-                effect = "Momentum Rush activated! 3x speed for 3 turns.";
-            else if (current instanceof Dynamo)
-                effect = "Opponent will be FROZEN next turn!";
-            else if (current instanceof MultiTasker)
-                effect = "Focus Mode activated! Normal speed for 2 turns.";
-            else if (current instanceof Schemer)
-                effect = "Chain Attack! Stole energy from all enemies.";
-            else
-                effect = "Powerup activated!";
-
-            String msg = current.getName() + " used powerup! Energy: " + energyBefore
-                    + " -> " + current.getEnergy() + " (-" + Constants.POWERUP_COST + ")\n" + effect;
-
-            gameView.updateAll(msg);
-            gameView.setButtonStates(false, !isComputerTurn());
-
-        } catch (OutOfEnergyException e) {
-            showError("Cannot use powerup!\n" + e.getMessage()
-                    + "\nCurrent energy: " + current.getEnergy()
-                    + " / Required: " + Constants.POWERUP_COST);
+    private void refresh() {
+        boolean human = !isComputerTurn();
+        view.setButtonStates(human && game.can(POWER), human && game.can(ROLL));
+        if (!human) {
+            Game.Command command = game.command(ComputerPolicy.choose(game));
+            computerDelay.setOnFinished(event -> {
+                if (!stage.isShowing() || stage.getScene() != view.getScene()) return;
+                if (apply(command) && command.action() == POWER) apply(game.command(ROLL));
+            });
+            computerDelay.playFromStart();
         }
     }
 
-    public void handleRollDice() {
-        if (!isComputerTurn()) rollDice();
+    public void handleUsePowerup() { human(POWER); }
+    public void handleRollDice() { human(ROLL); }
+
+    private void human(Game.Action action) {
+        if (!isComputerTurn() && stage.getScene() == view.getScene()) apply(game.command(action));
     }
 
-    private void rollDice() {
-        if (rolledThisTurn) {
-            showError("You already rolled the dice this turn!");
-            return;
+    private boolean apply(Game.Command command) {
+        Game.Result result = game.submit(command);
+        if (!result.accepted()) {
+            showError(stage, result.rejection().name().replace('_', ' '));
+            return false;
         }
-
-        Monster currentBefore = game.getCurrent();
-        Monster opponentBefore = (currentBefore == game.getPlayer()) ? game.getOpponent() : game.getPlayer();
-
-        boolean wasFrozen = currentBefore.isFrozen();
-
-        // Snapshot
-        int posCurrentBefore     = currentBefore.getPosition();
-        int energyCurrentBefore  = currentBefore.getEnergy();
-        int posOpponentBefore    = opponentBefore.getPosition();
-        int energyOpponentBefore = opponentBefore.getEnergy();
-        Role roleCurrentBefore   = currentBefore.getRole();
-        Role roleOpponentBefore  = opponentBefore.getRole();
-        boolean opponentFrozenBefore = opponentBefore.isFrozen();
-
-        currentBefore.shieldBlockedLastHit  = false;
-        opponentBefore.shieldBlockedLastHit = false;
-        Board.setLastDrawnCard(null);
-
-        try {
-            game.playTurn();
-        } catch (InvalidMoveException e) {
-            gameView.updateAll(currentBefore.getName() + " stays at cell " + currentBefore.getPosition()
-                    + ". " + e.getMessage() + " Rolling again is allowed.");
-            if (!isComputerTurn()) showError(e.getMessage() + " Roll again.");
-            refreshTurnControls();
-            return;
+        if (result.drawn() != null) view.showCardDrawn(result.drawn());
+        else if (command.action() == ROLL) view.clearCardDrawn();
+        view.updateAll(result.events().stream().map(GameController::describe).collect(Collectors.joining("\n")));
+        if (game.getWinner() != null) {
+            new GameOverView(stage, game, game.getWinner(), this);
+            return false;
         }
+        if (!isComputerTurn() || command.action() == ROLL) refresh();
+        return true;
+    }
 
-        rolledThisTurn = true;
-        StringBuilder log = new StringBuilder();
-
-        if (wasFrozen) {
-            log.append("*** FROZEN! *** ").append(currentBefore.getName())
-               .append(" was frozen and their turn was SKIPPED!\n");
-        } else {
-            int roll = game.getLastDiceRoll();
-            log.append(currentBefore.getName()).append(" rolled a ").append(roll).append("!\n");
-
-            if (currentBefore.getPosition() != posCurrentBefore)
-                log.append("  Moved: Cell ").append(posCurrentBefore).append(" -> Cell ").append(currentBefore.getPosition()).append("\n");
-
-            if (opponentBefore.getPosition() != posOpponentBefore)
-                log.append("  ").append(opponentBefore.getName()).append(" moved: Cell ").append(posOpponentBefore)
-                   .append(" -> Cell ").append(opponentBefore.getPosition()).append("\n");
-
-            if (currentBefore.shieldBlockedLastHit)
-                log.append("  SHIELD blocked damage for ").append(currentBefore.getName()).append("!\n");
-            if (opponentBefore.shieldBlockedLastHit)
-                log.append("  SHIELD blocked damage for ").append(opponentBefore.getName()).append("!\n");
-
-            if (currentBefore.getEnergy() != energyCurrentBefore) {
-                int diff = currentBefore.getEnergy() - energyCurrentBefore;
-                log.append("  ").append(currentBefore.getName()).append(" energy: ")
-                   .append(energyCurrentBefore).append(" -> ").append(currentBefore.getEnergy())
-                   .append(" (").append(diff > 0 ? "+" : "").append(diff).append(")\n");
-            }
-            if (opponentBefore.getEnergy() != energyOpponentBefore) {
-                int diff = opponentBefore.getEnergy() - energyOpponentBefore;
-                log.append("  ").append(opponentBefore.getName()).append(" energy: ")
-                   .append(energyOpponentBefore).append(" -> ").append(opponentBefore.getEnergy())
-                   .append(" (").append(diff > 0 ? "+" : "").append(diff).append(")\n");
-            }
-
-            Card card = Board.getLastDrawnCard();
-            if (card != null) {
-                gameView.showCardDrawn(card);
-                log.append("  [CARD] ").append(card.getName()).append(": ").append(card.getDescription()).append("\n");
-            } else {
-                gameView.clearCardDrawn();
-            }
-
-            if (currentBefore.getRole() != roleCurrentBefore || opponentBefore.getRole() != roleOpponentBefore)
-                log.append("  CONFUSION! Roles swapped!\n");
-
-            if (opponentBefore.isFrozen() && !opponentFrozenBefore)
-                log.append("  *** ").append(opponentBefore.getName()).append(" is now FROZEN! ***\n");
-        }
-
-        Monster winner = game.getWinner();
-        if (winner != null) {
-            gameView.updateAll(log.toString().trim());
-            new GameOverView(stage, game, winner, this);
-            return;
-        }
-
-        powerupUsedThisTurn = false;
-        rolledThisTurn = false;
-        turnNumber++;
-
-        log.append("--- Turn ").append(turnNumber).append(": ").append(game.getCurrent().getName()).append("'s Turn ---");
-        gameView.updateAll(log.toString().trim());
-        refreshTurnControls();
+    private static String describe(GameEvent e) {
+        String name = e.subject();
+        return switch (e.kind()) {
+            case TURN -> "--- Turn " + e.after() + ": " + name + "'s Turn ---";
+            case ROLL -> name + " rolled " + e.after();
+            case REWARD, PAYMENT, LOSS, TRANSFER ->
+                    name + " energy " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
+            case MOVE, SWAP, RESET, TRANSPORT ->
+                    name + " moved " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
+            case CONFUSION, SPEED -> name + " " + e.detail() + " (" + e.after() + ")";
+            default -> "[" + e.kind() + "] " + name + " · " + e.detail();
+        };
     }
 
     public void restartGame() {
         computerDelay.stop();
-        new GameController(stage, game.getPlayer().getOriginalRole(), computerOpponent);
+        start(stage, game.getPlayer().getOriginalRole(), computerOpponent);
     }
 
     public void returnToMenu() {
@@ -223,19 +104,7 @@ public class GameController {
         new StartView(stage);
     }
 
-    public int getTurnNumber() {
-        return turnNumber;
-    }
-
-    public boolean isPowerupUsedThisTurn() {
-        return powerupUsedThisTurn;
-    }
-
-    public Game getGame() {
-        return game;
-    }
-
-    private void showError(String message) {
+    private static void showError(Stage stage, String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Action Not Allowed");
         alert.setHeaderText(null);

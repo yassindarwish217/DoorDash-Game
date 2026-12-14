@@ -1,7 +1,7 @@
 package game.gui.view;
 
 import game.engine.Game;
-import game.engine.monsters.Monster;
+import game.engine.Player;
 import game.gui.controller.GameController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,11 +13,11 @@ import javafx.stage.Stage;
 
 public class GameOverView {
 
-    public GameOverView(Stage stage, Game game, Monster winner, GameController controller) {
+    public GameOverView(Stage stage, Game game, Player winner, GameController controller) {
         buildUI(stage, game, winner, controller);
     }
 
-    private void buildUI(Stage stage, Game game, Monster winner, GameController controller) {
+    private void buildUI(Stage stage, Game game, Player winner, GameController controller) {
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(50));
@@ -41,8 +41,8 @@ public class GameOverView {
         winnerRole.setStyle("-fx-fill: " + (winner.getOriginalRole().name().equals("SCARER") ? "#bb86fc" : "#ffb347") + ";");
 
         // Final energies
-        Monster player   = game.getPlayer();
-        Monster opponent = game.getOpponent();
+        Player player   = game.getPlayer();
+        Player opponent = game.getOpponent();
 
         GridPane energyGrid = new GridPane();
         energyGrid.setHgap(30);

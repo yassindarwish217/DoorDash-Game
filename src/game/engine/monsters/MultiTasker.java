@@ -1,45 +1,18 @@
 package game.engine.monsters;
 
-import game.engine.Constants;
-import game.engine.Role;
+import game.engine.*;
 
-public class MultiTasker extends Monster {
-	private int normalSpeedTurns;
-	
-	public MultiTasker(String name, String description, Role role, int energy) {
-		super(name, description, role, energy);
-		this.normalSpeedTurns = 0;
-	}
-	
-	public int getNormalSpeedTurns() {
-		return normalSpeedTurns;
-	}
-	
-	public void setNormalSpeedTurns(int normalSpeedTurns) {
-		this.normalSpeedTurns = normalSpeedTurns;
-	}
+public final class MultiTasker extends Monster {
+    public MultiTasker(String name, String description, Role role, int energy) {
+        super(name, description, role, energy);
+    }
 
-	@Override
-	public void executePowerupEffect(Monster opponentMonster) {
-		this.setNormalSpeedTurns(2);
-		System.out.println(getName() + " activated Focus Mode! Normal speed for 2 turns!");
-	}
-	
-	@Override
-	public void setEnergy(int energy) {
-		super.setEnergy(energy + Constants.MULTITASKER_BONUS);
-	}
+    @Override
+    public int distance(int dice, boolean powered) { return powered ? dice : dice / 2; }
 
-	@Override
-	public void move(int distance) {
-		if (getNormalSpeedTurns() > 0) {
-			System.out.println(getName() + " using Focus Mode! (" + normalSpeedTurns + " turns left)");
-            setNormalSpeedTurns(getNormalSpeedTurns()-1);
-	    } 
-		
-		else 
-	        distance /= 2;
-	    
-	    super.move(distance);
-	}
+    @Override
+    public long reward(int base) { return (long) base + Constants.MULTITASKER_BONUS; }
+
+    @Override
+    public void activate(Effects effects) { effects.speed(2); }
 }

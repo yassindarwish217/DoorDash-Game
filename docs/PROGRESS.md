@@ -45,7 +45,7 @@ Each row covers every item in the indicated inclusive lines of the original loca
 ## Milestone checklist and closeout
 
 - [x] 01 Audit, reproducible baseline and prioritized [findings](baseline/README.md)
-- [ ] 02 Engine correctness and isolation
+- [x] 02 Engine correctness and isolation
 - [ ] 03 Balance and deterministic simulation
 - [ ] 04 Fair AI and difficulty
 - [ ] 05 Original artwork and components
@@ -60,3 +60,29 @@ Each row covers every item in the indicated inclusive lines of the original loca
 Goal 01 closed locally. Desktop captured 16 scenes in baseline/screens. Both modes reached game over via JavaFX controls. Startup to showing stage 456 ms from driver, local roll median 6.35 ms and CPU-mode human median 9.33 ms. See [trace](baseline/raw/desktop.txt) for native warnings and timings. UI sessions selected for MultiTasker presence only. Forced 720-height check clipped history. No human, FPS, leak or full display matrix claims. Missing future screens, unseeded RNG and unavailable original run details are recorded limitations.
 
 Ran `CACHE=/tmp/dd01audit/cache bash docs/baseline/tools/check.sh` for independent restore and recheck. Both Maven passes, probe diff, archived replay and fresh replay passed. [Recheck](baseline/raw/recheck/summary.txt) retained separately. No diagnostic regression outstanding. Both Git diffs empty, original 48 files matched hashes and HEAD unchanged. Changes confined to this file and baseline/. No game, test, asset or build edits. No Goal 02 work started.
+
+## Goal 02 · 14 December 2026 · engine reliability
+
+Authorized only Goal 02. Rechecked status and all 48 baseline hashes on main aafa5b0. No tracked changes, baseline and supplied files intact. No suspicious invisible controls or hidden markup in Markdown or zipped prompts. Master unchanged since full read in Goal 01. Revisited §§4–5, 18 and 20 and the ZIP's Goal 02 text. No guidance from concealed material.
+
+- [x] Fail regression tests on untouched implementation before production edits.
+- [x] One engine action boundary, structured events, no illegal mutation, isolated seeded games and repeatable restore.
+- [x] Check 100 coordinates, exact energy, collisions, bounded effects, all cards, deck, turns, CSV errors and class paths.
+- [x] Maven verify, coverage, headless full games, randomized invariants and trace equivalence, JavaFX smoke. Record decisions and remaining risks. Leave pricing, class tuning and strategy for later goals.
+
+### Red to green
+
+`mvn -B -o -Dmaven.repo.local=/tmp/dd01audit/cache test` on unchanged sources passed the four originals and failed all eight new cases ([red](engine/verification.txt), [initial fixtures](engine/RegressionTest.java.before)). Replaced mutable definitions with engine-owned Player state, instance deck/occupancy and copyable randomness. Migrated fixtures from unrestricted object replacement and exceptions to real actors and explicit rejections. Preserved original GameTest. Same Maven command with `clean test` now passes 12/12 ([green](engine/verification.txt)). Thresholds and CPU spending unchanged. A collision consumes a legal roll with no landing effects. Malformed commands and wrong-turn input cannot consume RNG.
+
+### Goal 02 closeout
+
+- [Rules, changed contracts and exact reproduction steps](engine/README.md). Commands bind actor and turn. A rejected command leaves all state intact. A legal collision consumes one turn with no landing effects. Transport chains resolve through the destination, swaps/resets only relocate, and overshoots stop at 99 with a new lap available if underfunded. Gain bonuses apply to door generation only. Prices remain 500/1,000 and CPU threshold 1,500. UI instructions and the shield description in cards.csv reflect the implemented effects. No other CSV changes.
+- Removed obsolete CanisterModifier, InvalidTurnException and OutOfEnergyException after migrating callers to Energy and Game.Rejection. Updated GameController and existing views for read-only Player state and engine events. All tests and production code compile with release 17. No POM or Actions edits.
+- [Plain clean verify](engine/verification.txt), [JaCoCo verify](engine/verification.txt) and [Java 21 Surefire](engine/verification.txt) passed 69/69. Engine [coverage](engine/jacoco.csv) 500/513 lines and 261/284 branches. Corrected a zsh plugin-coordinate expansion during verification. The interleaving test initially requested a turn from a completed secondary game and correctly got Game over. Fixed the fixture to start an independent rematch after victory.
+- Seeded CPU fixtures 5/17/33/26/203/28 completed naturally with all four classes represented. Repeated event traces and turn-20 restore matched exactly. Also checked independent games, mid-power snapshots and 32,000 randomized turns. No early finishes before 500 in that randomized sweep. It uses random optional purchases, distinct from the baseline CPU policy. Balance and longevity remain open for Goal 03. These are correctness fixtures, not balance estimates.
+- Two real JavaFX smoke passes via [driver](engine/tools/Smoke.java). [Seed 5](engine/smoke-seed5.txt) finished without buying. [Seed 28](engine/smoke.txt) exercised double P (1,580 → 1,080 once), game over and rematch. Reviewed six [captures](engine/screens). JDK 25 JavaFX warnings, fixed layout, small labels, untested physical input, unavailable Java 17 runtime and unrun remote CI remain limitations. Snapshots are in memory only. No unresolved Goal 02 test blocker.
+- Final git diff --check and git diff --cached --exit-code passed. HEAD remains aafa5b0, all changes local and unstaged. Goal 01 archive and supplied documents preserved. Stop after Goal 02. Goal 03 not started.
+
+### Local Git checkpoints
+
+The user authorized separate commits for verified goals after Goal 02. Goal 01 is e37aff9 on `codex/doordash-overhaul`. Verified the baseline script using both the private snapshot and a fallback from local Git history. The fallback checks the 45 original tracked files and replays fresh observations. Supplied prompts, private archive, full match tables and machine-specific logs remain local and ignored. Goal 02 follows in a separate commit. Future verified goals each get a separate local commit. Never push without explicit permission.

@@ -93,7 +93,8 @@ public class StartView {
         String text =
             "OBJECTIVE: Reach cell 99 with at least 1000 energy to win!\n\n"
           + "GAMEPLAY: Take turns rolling a 6-sided dice to move. Optionally activate your\n"
-          + "  powerup (costs 500 energy) before rolling each turn.\n\n"
+          + "  one powerup (500 energy) before rolling. A blocked roll ends your turn.\n"
+          + "  Overshooting stops at 99. If short on energy, roll again next turn to loop.\n\n"
           + "CELL TYPES:\n"
           + "  Normal (Gray)          - No effect\n"
           + "  SCARER Door (Purple)   - Boosts SCARER team, damages LAUGHER team\n"
@@ -101,16 +102,16 @@ public class StartView {
           + "  Card Cell (Gold)       - Draw a special card\n"
           + "  Conveyor Belt (Teal)   - Transport forward\n"
           + "  Contamination Sock (Red) - Transport back, lose 100 energy\n"
-          + "  Monster Cell (Green)   - Ally: use powerup | Enemy: swap energy\n\n"
+          + "  Monster Cell (Green)   - Ally: free power | Enemy: swap if richer\n\n"
           + "MONSTER TYPES:\n"
-          + "  Dasher     - Moves 2x dice; Powerup = Momentum Rush (3x for 3 turns)\n"
+          + "  Dasher     - Moves 2x dice; Powerup = Momentum Rush (3x for 3 moves)\n"
           + "  Dynamo     - Gains 2x energy; Powerup = Freeze opponent 1 turn\n"
-          + "  MultiTasker- Moves 0.5x; +200 energy bonus; Powerup = Focus Mode (normal speed 2 turns)\n"
+          + "  MultiTasker- Half roll rounded down, +200 per gain; normal speed for 2 moves\n"
           + "  Schemer    - +10 energy bonus per gain; Powerup = Chain steal energy from all\n\n"
           + "CARDS:\n"
           + "  Position Swap    - Swap places with opponent (if you're behind)\n"
           + "  Energy Steal     - Steal energy from opponent\n"
-          + "  Shield           - Block the next negative effect\n"
+          + "  Shield           - Block the next energy loss or theft\n"
           + "  Contamination Code - You return to cell 0\n"
           + "  2319 Alert       - Opponent returns to cell 0\n"
           + "  Mind Scramble    - Both roles swapped for 2 turns\n"
@@ -130,6 +131,6 @@ public class StartView {
 
     private void startGame() {
         Role role = (Role) roleGroup.getSelectedToggle().getUserData();
-        new GameController(stage, role, computerMode.isSelected());
+        GameController.start(stage, role, computerMode.isSelected());
     }
 }

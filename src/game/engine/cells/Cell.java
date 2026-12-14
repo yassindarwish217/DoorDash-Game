@@ -1,33 +1,9 @@
 package game.engine.cells;
 
-import game.engine.monsters.Monster;
-
+/** Immutable tile. Active token occupancy is derived from the two player positions. */
 public class Cell {
-	private String name;
-	private Monster monster; 
-	
-	public Cell(String name) {
-		this.name = name;
-		this.monster = null;
-	}
+    private final String name;
 
-	public String getName() {
-		return name;
-	}
-	
-	public Monster getMonster() {
-		return monster;
-	}
-
-	public void setMonster(Monster monster) {
-		this.monster = monster;
-	}
-
-	public boolean isOccupied() {
-		return monster != null;
-	}
-	
-	public void onLand(Monster landingMonster, Monster opponentMonster) {
-		this.setMonster(landingMonster);
-	}
+    public Cell(String name) { this.name = name; }
+    public String getName() { return name; }
 }

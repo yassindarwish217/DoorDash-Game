@@ -36,9 +36,9 @@ public class GameView {
     private Scene scene;
 
     // Board cells
-    private final StackPane[] cellNodes = new StackPane[100];
+    private final StackPane[] cellNodes = new StackPane[Constants.BOARD_SIZE];
 
-    // Monster panel labels  [0=name, 1=type, 2=origRole, 3=currRole, 4=energy, 5=pos, 6=statusHdr, 7=shield, 8=frozen, 9=confusion, 10=momentum, 11=focus, 12=progress, 13=powerupCost]
+    // Player panel labels  [0=name, 1=type, 2=origRole, 3=currRole, 4=energy, 5=pos, 6=statusHdr, 7=shield, 8=frozen, 9=confusion, 10=momentum, 11=focus, 12=progress, 13=powerupCost]
     private Label[] playerLabels;
     private Label[] opponentLabels;
 
@@ -90,7 +90,7 @@ public class GameView {
         refreshPanel(game.getPlayer(),   playerLabels);
         refreshPanel(game.getOpponent(), opponentLabels);
         updateTurnIndicator();
-        deckLabel.setText("Deck: " + Board.getCards().size() + " cards");
+        deckLabel.setText("Deck: " + game.getBoard().cardsRemaining() + " cards");
         appendLog(logMessage);
     }
 
@@ -103,8 +103,8 @@ public class GameView {
     }
 
     public void updateTurnIndicator() {
-        Monster cur = game.getCurrent();
-        turnLabel.setText("Turn: " + controller.getTurnNumber());
+        Player cur = game.getCurrent();
+        turnLabel.setText("Turn: " + game.getTurnNumber());
         currentTurnLabel.setText(cur.getName() + "'s Turn"
                 + (cur.getRole() != cur.getOriginalRole() ? "  [CONFUSED]" : ""));
         int roll = game.getLastDiceRoll();
@@ -118,6 +118,7 @@ public class GameView {
     }
 
     public void clearCardDrawn() {
+        cardNameLabel.setText("Last Card: none");
         cardEffectLabel.setText("");
     }
 
@@ -163,7 +164,7 @@ public class GameView {
         return center;
     }
 
-    // Monster panel fields (reused by both panels)
+    // Player panel fields (reused by both panels)
     private VBox playerPanel;
     private VBox opponentPanel;
 
@@ -193,7 +194,7 @@ public class GameView {
         return box;
     }
 
-    private void refreshPanel(Monster m, Label[] lbs) {
+    private void refreshPanel(Player m, Label[] lbs) {
         boolean confused = m.isConfused();
 
         setLbl(lbs[0], "Name: " + m.getName(), "#ffffff", 12, true);
@@ -206,8 +207,8 @@ public class GameView {
                currColor, 12, confused);
 
         int energy = m.getEnergy();
-        String eColor = energy >= Constants.WINNING_ENERGY ? "#2ecc71"
-                      : energy >= 500 ? "#f1c40f"
+        String eColor = m.energyNeeded() == 0 ? "#2ecc71"
+                      : energy >= Constants.POWERUP_COST ? "#f1c40f"
                       : energy >= 200 ? "#e67e22" : "#e74c3c";
         setLbl(lbs[4], "Energy: " + energy, eColor, 15, true);
         setLbl(lbs[5], "Position: Cell " + m.getPosition(), "#cccccc", 12, false);
@@ -218,21 +219,21 @@ public class GameView {
         setLbl(lbs[9],  confused        ? "[CONFUSED] " + m.getConfusionTurns() + " turn(s)" : "", "#e74c3c", 11, false);
 
         String momentum = "";
-        if (m instanceof Dasher && ((Dasher)m).getMomentumTurns() > 0)
-            momentum = "[MOMENTUM] " + ((Dasher)m).getMomentumTurns() + " turn(s)";
+        if (m.getMonster() instanceof Dasher && m.getSpeedTurns() > 0)
+            momentum = "[MOMENTUM] " + m.getSpeedTurns() + " move(s)";
         setLbl(lbs[10], momentum, "#f1c40f", 11, false);
 
         String focus = "";
-        if (m instanceof MultiTasker && ((MultiTasker)m).getNormalSpeedTurns() > 0)
-            focus = "[FOCUS] " + ((MultiTasker)m).getNormalSpeedTurns() + " turn(s)";
+        if (m.getMonster() instanceof MultiTasker && m.getSpeedTurns() > 0)
+            focus = "[FOCUS] " + m.getSpeedTurns() + " move(s)";
         setLbl(lbs[11], focus, "#f1c40f", 11, false);
 
-        boolean atWin = m.getPosition() == Constants.WINNING_POSITION;
-        boolean enoughE = energy >= Constants.WINNING_ENERGY;
+        boolean atWin = m.atFinish();
+        boolean enoughE = m.energyNeeded() == 0;
         setLbl(lbs[12],
-               atWin && enoughE ? "*** WINNER! ***"
-             : atWin ? "At cell 99! Need " + (Constants.WINNING_ENERGY - energy) + " more energy"
-             : enoughE ? "Has 1000+ energy! Reach cell 99!"
+               m.hasWon() ? "*** WINNER! ***"
+             : atWin ? "At cell " + Constants.WINNING_POSITION + "! Need " + m.energyNeeded() + " more energy"
+             : enoughE ? "Has " + Constants.WINNING_ENERGY + "+ energy! Reach cell " + Constants.WINNING_POSITION + "!"
              : "", "#2ecc71", 11, true);
 
         setLbl(lbs[13], "Powerup cost: " + Constants.POWERUP_COST, "#555555", 10, false);
@@ -248,7 +249,7 @@ public class GameView {
         grid.setVgap(1);
         grid.setStyle("-fx-background-color: #111111; -fx-border-color: #555; -fx-border-width: 1;");
 
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < Constants.BOARD_SIZE; i++) {
             cellNodes[i] = makeCellPane(i);
             int[] vp = toVisual(i);
             grid.add(cellNodes[i], vp[1], vp[0]);
@@ -257,9 +258,9 @@ public class GameView {
     }
 
     private void refreshBoard() {
-        Monster player   = game.getPlayer();
-        Monster opponent = game.getOpponent();
-        for (int i = 0; i < 100; i++)
+        Player player   = game.getPlayer();
+        Player opponent = game.getOpponent();
+        for (int i = 0; i < Constants.BOARD_SIZE; i++)
             fillCell(cellNodes[i], i, player, opponent);
     }
 
@@ -272,7 +273,7 @@ public class GameView {
         return sp;
     }
 
-    private void fillCell(StackPane pane, int index, Monster player, Monster opponent) {
+    private void fillCell(StackPane pane, int index, Player player, Player opponent) {
         pane.getChildren().clear();
         game.engine.cells.Cell cell = game.getBoard().getCellByIndex(index);
 
@@ -292,7 +293,7 @@ public class GameView {
         idxTxt.setFill(Color.web(index == 99 ? "#ffff00" : "#ffffff99"));
         content.getChildren().add(idxTxt);
 
-        String info = cellInfoText(cell);
+        String info = cellInfoText(cell, index);
         if (!info.isEmpty()) {
             Text infoTxt = new Text(info);
             infoTxt.setFont(Font.font("Arial", 7));
@@ -320,7 +321,7 @@ public class GameView {
         Tooltip.install(pane, tp);
     }
 
-    private StackPane makeToken(Monster m, String color) {
+    private StackPane makeToken(Player m, String color) {
         Circle c = new Circle(9);
         c.setFill(Color.web(color));
         c.setStroke(Color.WHITE);
@@ -335,9 +336,9 @@ public class GameView {
         if (cell instanceof DoorCell) {
             DoorCell d = (DoorCell) cell;
             if (d.getRole() == Role.SCARER)
-                return d.isActivated() ? "#4a1060" : "#8e44ad";
+                return game.getBoard().isActivated(index) ? "#4a1060" : "#8e44ad";
             else
-                return d.isActivated() ? "#7e3200" : "#d35400";
+                return game.getBoard().isActivated(index) ? "#7e3200" : "#d35400";
         }
         if (cell instanceof CardCell)          return "#b7950b";
         if (cell instanceof ConveyorBelt)      return "#148f77";
@@ -348,11 +349,11 @@ public class GameView {
         return "#2c3e50";
     }
 
-    private String cellInfoText(game.engine.cells.Cell cell) {
+    private String cellInfoText(game.engine.cells.Cell cell, int index) {
         if (cell instanceof DoorCell) {
             DoorCell d = (DoorCell) cell;
             String tag = d.getRole() == Role.SCARER ? "S" : "L";
-            return tag + ":" + (d.isActivated() ? "USED" : d.getEnergy());
+            return tag + ":" + (game.getBoard().isActivated(index) ? "USED" : d.getEnergy());
         }
         if (cell instanceof ConveyorBelt)
             return "+" + ((ConveyorBelt) cell).getEffect();
@@ -374,15 +375,15 @@ public class GameView {
             sb.append("Name: ").append(cell.getName()).append("\n");
             sb.append("Role: ").append(d.getRole()).append("\n");
             sb.append("Energy: ").append(d.getEnergy()).append("\n");
-            sb.append("Activated: ").append(d.isActivated());
+            sb.append("Activated: ").append(game.getBoard().isActivated(index));
         } else if (cell instanceof ConveyorBelt) {
             sb.append("Name: ").append(cell.getName()).append("\n");
             sb.append("Effect: +").append(((ConveyorBelt) cell).getEffect()).append(" cells");
         } else if (cell instanceof ContaminationSock) {
             sb.append("Name: ").append(cell.getName()).append("\n");
-            sb.append("Effect: ").append(((ContaminationSock) cell).getEffect()).append(" cells + -100 energy");
+            sb.append("Effect: ").append(((ContaminationSock) cell).getEffect()).append(" cells, -" + Constants.SLIP_PENALTY + " energy");
         } else if (cell instanceof MonsterCell) {
-            Monster m = ((MonsterCell) cell).getCellMonster();
+            Player m = ((MonsterCell) cell).getCellMonster();
             sb.append("Monster: ").append(m.getName()).append("\n");
             sb.append("Role: ").append(m.getRole()).append("\n");
             sb.append("Energy: ").append(m.getEnergy());
@@ -441,7 +442,7 @@ public class GameView {
     private HBox buildCardPanel() {
         cardNameLabel   = styledLabel("Last Card: none", "#f1c40f", 12, true);
         cardEffectLabel = styledLabel("", "#cccccc", 11, false);
-        deckLabel       = styledLabel("Deck: " + Board.getCards().size() + " cards", "#aaaaaa", 11, false);
+        deckLabel       = styledLabel("Deck: " + game.getBoard().cardsRemaining() + " cards", "#aaaaaa", 11, false);
 
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
@@ -484,7 +485,7 @@ public class GameView {
     }
 
     private void updateFrozenWarning() {
-        Monster cur = game.getCurrent();
+        Player cur = game.getCurrent();
         if (controller.isComputerTurn()) {
             frozenWarningLabel.setText(cur.isFrozen() ? "Computer is frozen and will skip its turn…" : "Computer is taking its turn…");
         } else {
@@ -494,16 +495,15 @@ public class GameView {
 
     /** Convert board index to GridPane (row, col) with cell 0 at bottom-left. */
     private int[] toVisual(int index) {
-        int engineRow = index / 10;
-        int engineCol = (engineRow % 2 == 0) ? (index % 10) : (9 - index % 10);
-        return new int[]{9 - engineRow, engineCol};
+        Board.Coordinate point = Board.coordinate(index);
+        return new int[]{Constants.BOARD_ROWS - 1 - point.row(), point.column()};
     }
 
-    private String monsterTypeName(Monster m) {
-        if (m instanceof Dasher)      return "Dasher";
-        if (m instanceof Dynamo)      return "Dynamo";
-        if (m instanceof MultiTasker) return "MultiTasker";
-        if (m instanceof Schemer)     return "Schemer";
+    private String monsterTypeName(Player m) {
+        if (m.getMonster() instanceof Dasher)      return "Dasher";
+        if (m.getMonster() instanceof Dynamo)      return "Dynamo";
+        if (m.getMonster() instanceof MultiTasker) return "MultiTasker";
+        if (m.getMonster() instanceof Schemer)     return "Schemer";
         return "?";
     }
 

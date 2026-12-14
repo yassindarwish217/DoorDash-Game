@@ -1,0 +1,53 @@
+package game.engine;
+
+import game.engine.monsters.Monster;
+
+/** Read-only to clients. The engine also uses this state for stationary monsters. */
+public final class Player {
+    private final Monster monster;
+    private int energy;
+    private int position;
+    private boolean frozen;
+    boolean shielded;
+    int confusionTurns;
+    int speedTurns;
+
+    Player(Monster monster) {
+        this.monster = monster;
+        energy = monster.getEnergy();
+    }
+
+    Player(Player source) {
+        monster = source.monster;
+        energy = source.energy;
+        position = source.position;
+        frozen = source.frozen;
+        shielded = source.shielded;
+        confusionTurns = source.confusionTurns;
+        speedTurns = source.speedTurns;
+    }
+
+    public Monster getMonster() { return monster; }
+    public String getName() { return monster.getName(); }
+    public Role getOriginalRole() { return monster.getRole(); }
+    public Role getRole() { return isConfused() ? getOriginalRole().opposite() : getOriginalRole(); }
+    public int getEnergy() { return energy; }
+    public int getPosition() { return position; }
+    public boolean isFrozen() { return frozen; }
+    public boolean isShielded() { return shielded; }
+    public boolean isConfused() { return confusionTurns > 0; }
+    public int getConfusionTurns() { return confusionTurns; }
+    public int getSpeedTurns() { return speedTurns; }
+    public int energyNeeded() { return Math.max(0, Constants.WINNING_ENERGY - energy); }
+    public boolean atFinish() { return position == Constants.WINNING_POSITION; }
+    public boolean hasWon() { return atFinish() && energyNeeded() == 0; }
+
+    void setFrozen(boolean frozen) { this.frozen = frozen; }
+    void setEnergy(int energy) {
+        if (energy < 0) throw new IllegalArgumentException("Negative energy");
+        this.energy = energy;
+    }
+    void setPosition(int position) {
+        this.position = java.util.Objects.checkIndex(position, Constants.BOARD_SIZE);
+    }
+}

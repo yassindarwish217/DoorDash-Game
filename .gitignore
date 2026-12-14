@@ -33,3 +33,10 @@ temp/
 /docs/baseline/raw/build.txt
 /docs/baseline/raw/coverage.txt
 /docs/baseline/raw/recheck/check.txt
+
+# Local Maven output with absolute machine paths
+/docs/engine/red.txt
+/docs/engine/green.txt
+/docs/engine/verify.txt
+/docs/engine/plain-verify.txt
+/docs/engine/java21.txt
