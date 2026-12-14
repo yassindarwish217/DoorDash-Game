@@ -37,8 +37,8 @@ class SimulatorTest {
     @Test void matrixPlaysEveryRosterPairingFromBothSeatsWithOneSeedPerBlock() throws Exception {
         var schedule = experiment(Rules.CLASSIC, Experiment.Design.MATRIX, Experiment.Roster.BOTH, 2, 50,
                 Strategy.CPU, null, 150).schedule(content());
-        // The standard roster fields 3 Scarer and 3 Laugher classes, so 9 pairings per roster.
-        assertEquals(2 * 2 * 9 * 2, schedule.size());
+        // Each team fields every class, including same-class matches.
+        assertEquals(2 * 2 * 16 * 2, schedule.size());
         for (int i = 0; i < schedule.size(); i += 2) {
             var a = schedule.get(i).setup();
             var b = schedule.get(i + 1).setup();
@@ -52,7 +52,7 @@ class SimulatorTest {
         assertTrue(schedule.stream().anyMatch(s -> s.rosterName().equals("mirrored")
                 && s.setup().side() == Role.SCARER && s.setup().playerClass() == MonsterClass.DASHER),
                 "the mirrored roster puts a Dasher on the Scarer team");
-        assertFalse(schedule.stream().anyMatch(s -> s.rosterName().equals("standard")
+        assertTrue(schedule.stream().anyMatch(s -> s.rosterName().equals("standard")
                 && s.setup().side() == Role.SCARER && s.setup().playerClass() == MonsterClass.DASHER));
     }
 
@@ -114,7 +114,7 @@ class SimulatorTest {
                 Strategy.CPU, null, 12);
         var matches = e.run(content());
         Report report = new Report(e, matches);
-        assertEquals(36, report.size());
+        assertEquals(64, report.size());
         for (MatchRecord m : matches) {
             assertEquals("", m.anomaly());
             assertEquals(0, m.winnerSeat(), "no Classic match ends within 12 turns");

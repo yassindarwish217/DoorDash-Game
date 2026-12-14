@@ -24,9 +24,24 @@ class ClassicRulesTest {
         return new Game(Content.load(), new Game.Setup(side, seed, CLASSIC, player, opponent));
     }
 
+    @Test void everyFactoryMonsterCanPlayOnItsOwnTeam() throws Exception {
+        Content data = Content.load();
+        for (Role team : Role.values()) {
+            for (MonsterClass type : MonsterClass.values()) {
+                var candidates = data.roster().stream()
+                        .filter(m -> m.getRole() == team && m.type() == type).toList();
+                assertEquals(1, candidates.size(), team + " " + type);
+                Game game = new Game(data, new Game.Setup(team, 17, CLASSIC, type, type));
+                assertSame(candidates.get(0), game.getPlayer().getMonster());
+                assertEquals(candidates.get(0).getEnergy(), game.getPlayer().getEnergy());
+                assertEquals(type, game.getOpponent().getMonster().type());
+                assertEquals(team.opposite(), game.getOpponent().getRole());
+            }
+        }
+    }
+
     /** First seed whose opening die is at least two, so a brake option can exist. */
     static Game withOpeningDie(MonsterClass player, int atLeast) throws Exception {
-        // The standard roster has a Dasher only on the LAUGHER side.
         Role side = player == MonsterClass.DASHER ? LAUGHER : SCARER;
         for (long seed = 0; seed < 500; seed++) {
             Game game = classic(player, MonsterClass.DYNAMO, side, seed);

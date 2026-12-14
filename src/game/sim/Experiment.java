@@ -20,8 +20,8 @@ import java.util.stream.IntStream;
  *   <li>MATRIX: each block plays every team pairing of classes the roster allows, both seat orders.</li>
  *   <li>SAMPLED: each block picks monsters exactly like the desktop game, both seat orders.</li>
  * </ul>
- * Roster STANDARD uses monsters.csv. MIRRORED moves every monster to the other team, which lets a
- * class be measured on the team the CSV never gives it. BOTH runs the two rosters side by side.
+ * Roster STANDARD uses monsters.csv. MIRRORED moves every monster to the other team, so the same
+ * starting energies can be measured on both teams. BOTH runs the two rosters side by side.
  */
 public record Experiment(String label, Rules rules, Design design, Roster roster, int blocks, long seedBase,
                          Strategy strategy, Strategy versus, int maxTurns) {

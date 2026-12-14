@@ -1,0 +1,111 @@
+/* Shared 4px rhythm. Midnight shell, cold energy, amber action. */
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-base: #22274a;
+    -fx-accent: #16819e;
+    -fx-focus-color: #fff2a2;
+    -fx-faint-focus-color: transparent;
+    -ink: #10132d;
+    -foam: #f6faff;
+    -mist: #c2d2ed;
+    -energy: #65f3ff;
+    -gold: #ffcf69;
+}
+.vignette { -fx-background-color: radial-gradient(radius 75%, transparent 45%, rgba(8,7,34,.48)); }
+.match-shade { -fx-background-color: rgba(7,9,34,.60); }
+.plate {
+    -fx-background-color: #090b24, linear-gradient(#838ab3,#3e4071 40%,#4e4479), linear-gradient(#262950,#11162f);
+    -fx-background-insets: 0 0 -4 0, 0, 2;
+    -fx-background-radius: 24, 24, 22;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(5,2,29,.66),22,.12,0,7);
+}
+.guide, .bar { -fx-background-color: rgba(10,15,42,.93); -fx-background-radius: 12; }
+.guide { -fx-padding: 8; }
+.label, .radio-button, .button { -fx-text-fill: -foam; -fx-font-weight: bold; }
+.name { -fx-font-size: 16px; }
+.hero { -fx-font-size: 25px; }
+.detail, .eyebrow { -fx-text-fill: -energy; }
+.secondary { -fx-text-fill: -mist; -fx-font-weight: normal; -fx-text-alignment: center; }
+.turn { -fx-text-fill: -gold; }
+.status { -fx-graphic-text-gap: 6; }
+.button, .choice-box, .radio-button {
+    -fx-padding: 8 14;
+    -fx-background-radius: 12, 10;
+    -fx-background-color: #11122b, linear-gradient(#414b7b, #30365e);
+    -fx-background-insets: 0 0 -3 0, 0;
+    -fx-cursor: hand;
+}
+.radio-button .radio { -fx-background-color: #8994bf, #151933; -fx-background-insets: 0, 2; }
+.radio-button:selected { -fx-background-color: -energy, #184664; -fx-background-insets: 0, 2; }
+.radio-button:selected .dot { -fx-background-color: -energy; }
+.radio-button.crew-card {
+    -fx-min-width: 136;
+    -fx-min-height: 150;
+    -fx-padding: 8 4;
+    -fx-background-radius: 16, 14;
+    -fx-background-color: #131633, radial-gradient(center 50% 36%, radius 72%, #545797, #282c59 75%);
+}
+.crew-card .radio, .crew-card .dot { -fx-padding: 0; -fx-opacity: 0; }
+.radio-button.crew-card:selected {
+    -fx-background-color: -energy, radial-gradient(center 50% 36%, radius 70%, #4388ad, #154063);
+    -fx-background-insets: 0, 3;
+}
+.crew-card:selected .name { -fx-text-fill: -energy; -fx-underline: true; }
+.button { -fx-padding: 12 24; -fx-font-size: 16px; }
+.button.primary, .button.brake {
+    -fx-background-color: #a7481d, linear-gradient(#ffe07d, #ff9c2c);
+    -fx-text-fill: #261635;
+}
+.button.power { -fx-background-color: #432677, linear-gradient(#9755d6, #663eb6); }
+.button.move { -fx-background-color: #20669a, linear-gradient(#7dfafa, #49cde9); -fx-text-fill: -ink; }
+.actions .button { -fx-font-size: 14px; -fx-padding: 8 12; }
+.choice-box .arrow { -fx-background-color: -energy; }
+.context-menu { -fx-background-color: #242847; -fx-padding: 6; }
+.menu-item:focused { -fx-background-color: #26618a; }
+.button:hover, .radio-button:hover, .choice-box:hover { -fx-effect: innershadow(gaussian, #a5efff,12,.15,0,0); }
+.button:armed, .radio-button:armed { -fx-translate-y: 2; }
+.actions .button:disabled, .choice-box:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #161b33, #313652;
+    -fx-text-fill: #bbc4de;
+    -fx-cursor: default;
+}
+.choice-box:disabled .label { -fx-text-fill: #aab7d5; }
+.button:focused, .radio-button:focused, .choice-box:focused {
+    -fx-border-width: 2; -fx-border-radius: 14; -fx-border-insets: -4;
+    -fx-border-color: #fff3ab;
+}
+.actions .button:disabled { -fx-border-color: transparent; }
+.text-area:focused { -fx-border-color: #fff3ab; -fx-border-insets: -2; }
+.tooltip { -fx-background-color: #0c1333; -fx-text-fill: white; -fx-padding: 10 14; -fx-font-size: 14px; }
+.text-area { -fx-text-fill: -foam; -fx-control-inner-background: #10162f; -fx-background-color: #1b2141; }
+.text-area .content { -fx-background-color: #10162f; }
+.progress-bar .track { -fx-background-color: #4d557e, #0b1029; -fx-background-insets: 0, 1; -fx-background-radius: 8; }
+.progress-bar .bar {
+    -fx-background-color: linear-gradient(#a3ffff, #17dcfe 52%, #0ba6d8);
+    -fx-background-radius: 6;
+    -fx-background-insets: 2;
+    -fx-padding: 6;
+}
+.board { -fx-background-color: #060b22; -fx-padding: 4; -fx-background-radius: 10; }
+.tile {
+    -fx-background-color: #424968, #242b4a;
+    -fx-background-insets: 0, 1 0 2 0;
+    -fx-background-radius: 6;
+}
+.tile.scarer { -fx-background-color: #8158b8, #492f75; }
+.tile.laugher { -fx-background-color: #b46b42, #683924; }
+.tile.spent { -fx-background-color: #474b66, #292f45; }
+.tile.draw { -fx-background-color: #a37e40, #614926; }
+.tile.belt, .tile.launch { -fx-background-color: #318e99, #12515f; }
+.tile.spill { -fx-background-color: #cb4865, #702643; }
+.tile.station { -fx-background-color: #509889, #205053; }
+.tile.finish { -fx-background-color: -energy, #08607d; }
+.tile .number, .tile .value { -fx-font-size: 12px; -fx-text-fill: white; }
+.tile:move, .tile:brake { -fx-border-width: 3; -fx-border-insets: -3; -fx-border-radius: 6; }
+.tile:move { -fx-border-color: -energy; }
+.tile:brake { -fx-border-color: -gold; }
+.tile:hover { -fx-effect: innershadow(gaussian, #ebfcff,9,.1,0,0); }
+.chip { -fx-background-radius: 100; -fx-background-color: #fff5c5; -fx-effect: dropshadow(gaussian,#ffffdc,4,.72,0,0); }

@@ -91,7 +91,17 @@ class ReplayTest {
     @ParameterizedTest
     @CsvSource({"5,Dynamo", "17,Schemer", "33,Schemer", "26,MultiTasker", "203,Dasher", "28,MultiTasker"})
     void completeMatchesReplayExactly(int seed, String winner) throws Exception {
-        Game original = game(seed), repeated = game(seed);
+        // These winner fixtures predate the expanded teams. Restore their class distribution
+        // explicitly so the same six seeds still exercise the original long matches.
+        Content data = Content.load();
+        var legacyRoster = data.roster().stream().map(monster -> switch (monster.type()) {
+            case DASHER -> monster.withRole(Role.LAUGHER);
+            case SCHEMER -> monster.withRole(Role.SCARER);
+            default -> monster;
+        }).toList();
+        Content legacy = new Content(data.cells(), data.cards(), legacyRoster);
+        Game.Setup setup = new Game.Setup(Role.values()[seed % 2], seed, Rules.ORIGINAL);
+        Game original = new Game(legacy, setup), repeated = new Game(legacy, setup);
         Game restored = null;
         List<GameEvent> trace = new ArrayList<>();
         while (original.getWinner() == null && original.getTurnNumber() <= 500) {

@@ -49,5 +49,5 @@ cd "$PROJ"
 java \
     --module-path "$JAVAFX_HOME/lib" \
     --add-modules javafx.controls,javafx.graphics,javafx.base \
-    -cp "$OUT" \
+    -cp "$OUT:$PROJ" \
     game.gui.Main

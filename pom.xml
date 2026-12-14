@@ -34,6 +34,7 @@
             <resource>
                 <directory>.</directory>
                 <includes>
+                    <include>assets/factory/**</include>
                     <include>cards.csv</include>
                     <include>cells.csv</include>
                     <include>monsters.csv</include>

@@ -1,0 +1,130 @@
+package game.gui.factory;
+
+import game.engine.Role;
+import game.engine.monsters.Monster;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Scene;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.util.Duration;
+
+import java.util.Objects;
+
+/** Shared foundry artwork and controls. Load only on the JavaFX application thread. */
+public final class Factory {
+    private Factory() {}
+
+    private static String url(String file) {
+        return Objects.requireNonNull(Factory.class.getResource("/assets/factory/" + file), file).toExternalForm();
+    }
+
+    private static final Image HALL = new Image(url("foundry.png"));
+    private static final Image LOGO = new Image(url("wordmark.png"), 900, 0, true, true);
+    private static final Image CREW = new Image(url("crew.png"), 1024, 512, false, true);
+    private static final Image TOKENS = new Image(url("crew.png"), 256, 128, false, true);
+
+    public static ImageView logo(double width) {
+        ImageView image = new ImageView(LOGO);
+        image.setPreserveRatio(true);
+        image.setFitWidth(width);
+        image.setAccessibleText("DoorDasH");
+        return image;
+    }
+
+    /** The atlas follows the two original teams. Confusion only changes the displayed status. */
+    public static ImageView portrait(Monster monster, double size) {
+        Image sheet = size <= 40 ? TOKENS : CREW;
+        int column = switch (monster.type()) {
+            case DASHER -> 0;
+            case DYNAMO -> 1;
+            case MULTITASKER -> 2;
+            case SCHEMER -> 3;
+        };
+        int row = monster.getRole() == Role.SCARER ? 0 : 1;
+        double side = sheet.getHeight() / 2;
+        ImageView face = new ImageView(sheet);
+        face.setViewport(new Rectangle2D(column * side, row * side, side, side));
+        face.setFitHeight(size);
+        face.setFitWidth(size);
+        face.setAccessibleText(monster.getName() + ", " + monster.type().displayName());
+        face.getStyleClass().add(size <= 40 ? "token" : "portrait");
+        return face;
+    }
+
+    public static Scene scene(Region content, int width, int height, boolean dim) {
+        Region shade = new Region();
+        shade.getStyleClass().add(dim ? "match-shade" : "vignette");
+        shade.setMouseTransparent(true);
+        Region hall = new Region();
+        hall.setMouseTransparent(true);
+        StackPane world = new StackPane(hall, shade);
+        if (!dim) world.getChildren().add(embers());
+        world.getChildren().add(content);
+        hall.setBackground(new Background(new BackgroundImage(HALL, BackgroundRepeat.NO_REPEAT,
+                BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER,
+                new BackgroundSize(-1, -1, false, false, false, true))));
+        Scene scene = new Scene(world, width, height);
+        scene.getStylesheets().add(url("factory.css"));
+        return scene;
+    }
+
+    /** Static foreground sparks keep the center clear, including for reduced-motion play. */
+    private static Pane embers() {
+        Pane layer = new Pane();
+        layer.setMouseTransparent(true);
+        var random = new java.util.SplittableRandom(741);
+        for (int i = 0; i < 42; i++) {
+            double x = random.nextDouble(.02, .22);
+            double y = random.nextDouble(.35, .97);
+            Circle spark = new Circle(random.nextDouble(.7, 2), Color.web("#ffe091", random.nextDouble(.45, 1)));
+            spark.centerXProperty().bind(layer.widthProperty().multiply(i % 2 == 0 ? x : 1 - x));
+            spark.centerYProperty().bind(layer.heightProperty().multiply(y));
+            spark.setManaged(false);
+            layer.getChildren().add(spark);
+        }
+        return layer;
+    }
+
+    public static Label label(String text, String style) {
+        Label label = new Label(text);
+        label.getStyleClass().add(style);
+        return label;
+    }
+
+    public static Button button(String text, String style, Runnable action) {
+        Button button = new Button(text);
+        button.getStyleClass().add(style);
+        button.setOnAction(e -> action.run());
+        return button;
+    }
+
+    public static RadioButton selector(String text, ToggleGroup group, Object value) {
+        RadioButton button = new RadioButton(text);
+        button.setToggleGroup(group);
+        button.setUserData(value);
+        return button;
+    }
+
+    public static Tooltip hint(String text) {
+        Tooltip tip = new Tooltip(text);
+        tip.setShowDelay(Duration.millis(240));
+        tip.setShowDuration(Duration.seconds(20));
+        tip.setMaxWidth(360);
+        tip.setWrapText(true);
+        return tip;
+    }
+
+    public static Label status(String text, Symbol icon) {
+        Label label = label(text, "status");
+        label.setGraphic(icon.draw(18));
+        return label;
+    }
+}

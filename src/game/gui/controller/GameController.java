@@ -5,6 +5,7 @@ import game.ai.ComputerPlayer;
 import game.ai.Decision;
 import game.ai.Difficulty;
 import game.engine.*;
+import game.engine.monsters.MonsterClass;
 import game.gui.view.GameOverView;
 import game.gui.view.GameView;
 import game.gui.view.StartView;
@@ -44,15 +45,22 @@ public final class GameController {
     private final ComputerPlayer computer;
     private final PauseTransition computerDelay = new PauseTransition();
     private final Game game;
+    private final MonsterClass selectedClass;
     private final GameView view;
     private Decision thinking;
     private boolean closed;
 
     /** A null difficulty means local two-player. */
     public static void start(Stage stage, Role side, Difficulty difficulty) {
+        start(stage, side, difficulty, null);
+    }
+
+    public static void start(Stage stage, Role side, Difficulty difficulty, MonsterClass selectedClass) {
         try {
-            new GameController(stage, new Game(side), difficulty);
-        } catch (IOException ex) {
+            var setup = new Game.Setup(side, ThreadLocalRandom.current().nextLong(), Rules.CLASSIC, selectedClass, null);
+            new GameController(stage, new Game(Content.load(), setup), difficulty,
+                    ThreadLocalRandom.current().nextLong(), selectedClass);
+        } catch (IOException | IllegalArgumentException ex) {
             showError(stage, "Failed to load game data:\n" + ex.getMessage());
         }
     }
@@ -63,6 +71,11 @@ public final class GameController {
 
     /** The computer's decision seed is independent of the match seed. */
     GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed) {
+        this(stage, game, difficulty, computerSeed, null);
+    }
+
+    private GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed, MonsterClass selectedClass) {
+        this.selectedClass = selectedClass;
         this.stage = stage;
         this.difficulty = difficulty;
         this.computer = difficulty == null ? null : ComputerPlayer.create(difficulty, computerSeed, Budget.INTERACTIVE);
@@ -163,7 +176,7 @@ public final class GameController {
 
     public void restartGame() {
         close();
-        start(stage, game.getPlayer().getOriginalRole(), difficulty);
+        start(stage, game.getPlayer().getOriginalRole(), difficulty, selectedClass);
     }
 
     public void returnToMenu() {
