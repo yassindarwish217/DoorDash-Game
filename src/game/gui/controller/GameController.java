@@ -234,7 +234,11 @@ public final class GameController {
         thinking = decision;
         long started = System.nanoTime();
         CompletableFuture.supplyAsync(decision::decide, THINKER)
-                .exceptionally(failure -> null)
+                .exceptionally(failure -> {
+                    // A failed decision must not stall the match: report it and fall back to a legal move.
+                    System.err.println("Computer decision failed, using the fallback move: " + failure);
+                    return null;
+                })
                 .thenAccept(action -> Platform.runLater(() -> {
                     if (thinking != decision || decision.isCancelled() || closed) return;
                     Game.Command command = new Game.Command(template.actor(), template.turn(),

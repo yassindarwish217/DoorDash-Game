@@ -235,7 +235,8 @@ public final class BoardCheck extends Application {
             var scores = (javafx.scene.layout.GridPane) root().lookup(".scoreboard");
             String totals = scores.getChildren().stream().map(n -> ((Label) n).getText())
                     .collect(java.util.stream.Collectors.joining("|"));
-            check(totals.contains("Cards drawn|1|3|Powers used|1|1|Doors opened|8|12"), totals);
+            // Goal 10 retuned the Classic Dasher, so seed 64 now ends on turn 47 (it was 1|3, 1|1, 8|12 on turn 45).
+            check(totals.contains("Cards drawn|1|1|Powers used|1|1|Doors opened|9|10"), totals);
             click("Play again");
             check(root().lookupAll(".tile").size() == 100, "rematch");
             key(KeyCode.ESCAPE);

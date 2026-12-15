@@ -1,0 +1,2137 @@
+{
+  "description": "Goal 10 final assessment. Fresh seeds, never used for tuning. Self-play runs use the full class matrix on both rosters with paired seat swaps; head-to-head runs also swap which team each strategy plays. Rates exclude mirror matches; unfinished matches are never wins.",
+  "totalMatches": 46080,
+  "totalUnfinished": 0,
+  "totalAnomalies": 0,
+  "pooledSelfPlay": {
+    "CLASSIC": {
+      "runs": [
+        "CLASSIC-self-EASY",
+        "CLASSIC-self-HARD",
+        "CLASSIC-self-MEDIUM"
+      ],
+      "matches": 9216,
+      "finished": 9216,
+      "within150Percent": 98.67,
+      "classDecisivePercent": {
+        "Dasher": 58.91,
+        "Dynamo": 46.24,
+        "MultiTasker": 42.07,
+        "Schemer": 52.78
+      },
+      "classCi95": {
+        "Dasher": [
+          0.5726,
+          0.6054
+        ],
+        "Dynamo": [
+          0.4458,
+          0.479
+        ],
+        "MultiTasker": [
+          0.4044,
+          0.4373
+        ],
+        "Schemer": [
+          0.5111,
+          0.5444
+        ]
+      },
+      "scarerPercent": 48.99,
+      "firstSeatPercent": 49.82,
+      "firstSeatCi95": [
+        0.488,
+        0.5084
+      ]
+    },
+    "STRATEGY": {
+      "runs": [
+        "STRATEGY-self-EASY",
+        "STRATEGY-self-HARD",
+        "STRATEGY-self-MEDIUM"
+      ],
+      "matches": 9216,
+      "finished": 9216,
+      "within150Percent": 99.57,
+      "classDecisivePercent": {
+        "Dasher": 55.44,
+        "Dynamo": 48.93,
+        "MultiTasker": 44.27,
+        "Schemer": 51.36
+      },
+      "classCi95": {
+        "Dasher": [
+          0.5378,
+          0.5709
+        ],
+        "Dynamo": [
+          0.4726,
+          0.506
+        ],
+        "MultiTasker": [
+          0.4262,
+          0.4593
+        ],
+        "Schemer": [
+          0.4969,
+          0.5302
+        ]
+      },
+      "scarerPercent": 47.15,
+      "firstSeatPercent": 51.64,
+      "firstSeatCi95": [
+        0.5062,
+        0.5266
+      ]
+    },
+    "QUICK": {
+      "runs": [
+        "QUICK-self-EASY",
+        "QUICK-self-HARD",
+        "QUICK-self-MEDIUM"
+      ],
+      "matches": 9216,
+      "finished": 9216,
+      "within150Percent": 100.0,
+      "classDecisivePercent": {
+        "Dasher": 54.28,
+        "Dynamo": 49.39,
+        "MultiTasker": 47.4,
+        "Schemer": 48.93
+      },
+      "classCi95": {
+        "Dasher": [
+          0.5262,
+          0.5594
+        ],
+        "Dynamo": [
+          0.4773,
+          0.5106
+        ],
+        "MultiTasker": [
+          0.4573,
+          0.4906
+        ],
+        "Schemer": [
+          0.4726,
+          0.506
+        ]
+      },
+      "scarerPercent": 46.23,
+      "firstSeatPercent": 55.61,
+      "firstSeatCi95": [
+        0.5459,
+        0.5662
+      ]
+    }
+  },
+  "runs": [
+    {
+      "run": "CLASSIC-HARD-vs-EASY",
+      "mode": "CLASSIC",
+      "strategy": "HARD",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2046,
+      "within150Percent": 99.9,
+      "meanTurns": 68.3608,
+      "medianTurns": 65,
+      "p95Turns": 103,
+      "maxTurns": 163,
+      "classDecisivePercent": {
+        "Dasher": 55.6,
+        "Dynamo": 49.48,
+        "MultiTasker": 45.57,
+        "Schemer": 49.35
+      },
+      "classSpreadPoints": 10.03,
+      "scarerPercent": 48.58,
+      "firstSeatPercent": 50.05,
+      "firstSeatCi95": [
+        0.4789,
+        0.5221
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.1563,
+        "Dynamo": 1.2051,
+        "MultiTasker": 2.3506,
+        "Schemer": 1.4375
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1240,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -25.6056,
+          "drawerDecisivePercent": 42.42
+        },
+        "Mind Scramble": {
+          "uses": 2117,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.43
+        },
+        "Position Swap": {
+          "uses": 2452,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 21.8148,
+          "drawerDecisivePercent": 55.59
+        },
+        "Sludge Alert": {
+          "uses": 1627,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 27.8482,
+          "drawerDecisivePercent": 54.82
+        },
+        "Small Snatcher": {
+          "uses": 1041,
+          "meanEnergySwing": 88.928,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.92
+        },
+        "Sneaky Thief": {
+          "uses": 1306,
+          "meanEnergySwing": 169.4487,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 49.31
+        },
+        "Super Shield": {
+          "uses": 2726,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.38
+        },
+        "Total Confusion": {
+          "uses": 1132,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.23
+        }
+      },
+      "energyProgression": {
+        "turn10": 281.9053,
+        "turn20": 427.8538,
+        "turn30": 545.3333,
+        "turn40": 705.178,
+        "turn50": 864.5501,
+        "turn60": 943.8267,
+        "turn80": 1054.9287,
+        "turn100": 1076.8374,
+        "turn125": 1038.9615,
+        "turn150": 1092.1667
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.5382,
+        "energyTrailerWonFromTurn40": 0.3338,
+        "energyTrailerWonFromTurn60": 0.2395
+      },
+      "focusPercent": 79.15,
+      "focusCi95": [
+        0.7734,
+        0.8085
+      ]
+    },
+    {
+      "run": "CLASSIC-HARD-vs-MEDIUM",
+      "mode": "CLASSIC",
+      "strategy": "HARD",
+      "versus": "MEDIUM",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2010,
+      "within150Percent": 98.14,
+      "meanTurns": 73.1694,
+      "medianTurns": 67,
+      "p95Turns": 124,
+      "maxTurns": 264,
+      "classDecisivePercent": {
+        "Dasher": 51.04,
+        "Dynamo": 47.92,
+        "MultiTasker": 43.62,
+        "Schemer": 57.42
+      },
+      "classSpreadPoints": 13.8,
+      "scarerPercent": 50.15,
+      "firstSeatPercent": 49.85,
+      "firstSeatCi95": [
+        0.4769,
+        0.5202
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.1494,
+        "Dynamo": 2.8906,
+        "MultiTasker": 2.3174,
+        "Schemer": 3.166
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1470,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -25.4082,
+          "drawerDecisivePercent": 31.43
+        },
+        "Mind Scramble": {
+          "uses": 2467,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.85
+        },
+        "Position Swap": {
+          "uses": 2967,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 26.1887,
+          "drawerDecisivePercent": 55.14
+        },
+        "Sludge Alert": {
+          "uses": 1906,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 28.3515,
+          "drawerDecisivePercent": 53.41
+        },
+        "Small Snatcher": {
+          "uses": 1382,
+          "meanEnergySwing": 85.9045,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.13
+        },
+        "Sneaky Thief": {
+          "uses": 1544,
+          "meanEnergySwing": 161.6386,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.95
+        },
+        "Super Shield": {
+          "uses": 3276,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.17
+        },
+        "Total Confusion": {
+          "uses": 1450,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 35.45
+        }
+      },
+      "energyProgression": {
+        "turn10": 240.6655,
+        "turn20": 355.7314,
+        "turn30": 526.6118,
+        "turn40": 756.4417,
+        "turn50": 970.1382,
+        "turn60": 1096.7175,
+        "turn80": 1159.4817,
+        "turn100": 1105.2157,
+        "turn125": 1096.83,
+        "turn150": 1057.8077
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4536,
+        "energyTrailerWonFromTurn40": 0.3381,
+        "energyTrailerWonFromTurn60": 0.2293
+      },
+      "focusPercent": 56.88,
+      "focusCi95": [
+        0.5473,
+        0.5901
+      ]
+    },
+    {
+      "run": "CLASSIC-MEDIUM-vs-EASY",
+      "mode": "CLASSIC",
+      "strategy": "MEDIUM",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 1990,
+      "within150Percent": 97.17,
+      "meanTurns": 79.1313,
+      "medianTurns": 72,
+      "p95Turns": 134,
+      "maxTurns": 325,
+      "classDecisivePercent": {
+        "Dasher": 57.94,
+        "Dynamo": 50.13,
+        "MultiTasker": 44.53,
+        "Schemer": 47.4
+      },
+      "classSpreadPoints": 13.41,
+      "scarerPercent": 49.17,
+      "firstSeatPercent": 50.34,
+      "firstSeatCi95": [
+        0.4818,
+        0.525
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.4668,
+        "Dynamo": 3.1211,
+        "MultiTasker": 3.2773,
+        "Schemer": 3.3936
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1305,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -25.833,
+          "drawerDecisivePercent": 40.46
+        },
+        "Mind Scramble": {
+          "uses": 2224,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.32
+        },
+        "Position Swap": {
+          "uses": 2611,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 22.717,
+          "drawerDecisivePercent": 54.81
+        },
+        "Sludge Alert": {
+          "uses": 1766,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 27.9955,
+          "drawerDecisivePercent": 52.72
+        },
+        "Small Snatcher": {
+          "uses": 1197,
+          "meanEnergySwing": 89.1429,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.44
+        },
+        "Sneaky Thief": {
+          "uses": 1351,
+          "meanEnergySwing": 170.2887,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 49.74
+        },
+        "Super Shield": {
+          "uses": 2917,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.16
+        },
+        "Total Confusion": {
+          "uses": 1277,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 41.5
+        }
+      },
+      "energyProgression": {
+        "turn10": 281.4148,
+        "turn20": 425.8606,
+        "turn30": 546.9319,
+        "turn40": 712.19,
+        "turn50": 887.5013,
+        "turn60": 973.8848,
+        "turn80": 1041.8291,
+        "turn100": 1033.6438,
+        "turn125": 989.035,
+        "turn150": 958.4138
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.539,
+        "energyTrailerWonFromTurn40": 0.3517,
+        "energyTrailerWonFromTurn60": 0.226
+      },
+      "focusPercent": 74.76,
+      "focusCi95": [
+        0.7283,
+        0.7659
+      ]
+    },
+    {
+      "run": "CLASSIC-self-EASY",
+      "mode": "CLASSIC",
+      "strategy": "EASY",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 3985,
+      "within150Percent": 97.29,
+      "meanTurns": 83.4717,
+      "medianTurns": 78,
+      "p95Turns": 135,
+      "maxTurns": 263,
+      "classDecisivePercent": {
+        "Dasher": 66.15,
+        "Dynamo": 42.58,
+        "MultiTasker": 40.63,
+        "Schemer": 50.65
+      },
+      "classSpreadPoints": 25.52,
+      "scarerPercent": 47.36,
+      "firstSeatPercent": 49.85,
+      "firstSeatCi95": [
+        0.4832,
+        0.5138
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.8325,
+        "Dynamo": 2.1523,
+        "MultiTasker": 3.6274,
+        "Schemer": 2.313
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 2642,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -26.0507,
+          "drawerDecisivePercent": 37.21
+        },
+        "Mind Scramble": {
+          "uses": 4124,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.51
+        },
+        "Position Swap": {
+          "uses": 4700,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 21.7349,
+          "drawerDecisivePercent": 60.66
+        },
+        "Sludge Alert": {
+          "uses": 3696,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 26.6066,
+          "drawerDecisivePercent": 57.63
+        },
+        "Small Snatcher": {
+          "uses": 3958,
+          "meanEnergySwing": 89.3502,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.2
+        },
+        "Sneaky Thief": {
+          "uses": 2658,
+          "meanEnergySwing": 174.1181,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.74
+        },
+        "Super Shield": {
+          "uses": 5577,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.54
+        },
+        "Total Confusion": {
+          "uses": 2560,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.44
+        }
+      },
+      "energyProgression": {
+        "turn10": 311.8033,
+        "turn20": 474.6772,
+        "turn30": 557.5211,
+        "turn40": 637.6592,
+        "turn50": 738.0319,
+        "turn60": 797.0725,
+        "turn80": 830.3809,
+        "turn100": 823.9237,
+        "turn125": 734.5481,
+        "turn150": 672.4174
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.5172,
+        "energyTrailerWonFromTurn40": 0.4493,
+        "energyTrailerWonFromTurn60": 0.3535
+      }
+    },
+    {
+      "run": "CLASSIC-self-HARD",
+      "mode": "CLASSIC",
+      "strategy": "HARD",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 1024,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 1024,
+      "unfinishedAtCap": 0,
+      "within150": 1023,
+      "within150Percent": 99.9,
+      "meanTurns": 67.4893,
+      "medianTurns": 64,
+      "p95Turns": 101,
+      "maxTurns": 151,
+      "classDecisivePercent": {
+        "Dasher": 48.96,
+        "Dynamo": 47.14,
+        "MultiTasker": 46.88,
+        "Schemer": 57.03
+      },
+      "classSpreadPoints": 10.15,
+      "scarerPercent": 50.29,
+      "firstSeatPercent": 49.51,
+      "firstSeatCi95": [
+        0.4646,
+        0.5257
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.1172,
+        "Dynamo": 1.6992,
+        "MultiTasker": 1.8574,
+        "Schemer": 1.9648
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 705,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -25.1759,
+          "drawerDecisivePercent": 29.65
+        },
+        "Mind Scramble": {
+          "uses": 1197,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.19
+        },
+        "Position Swap": {
+          "uses": 1432,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 26.7277,
+          "drawerDecisivePercent": 55.8
+        },
+        "Sludge Alert": {
+          "uses": 938,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 28.3102,
+          "drawerDecisivePercent": 55.01
+        },
+        "Small Snatcher": {
+          "uses": 660,
+          "meanEnergySwing": 86.197,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.03
+        },
+        "Sneaky Thief": {
+          "uses": 745,
+          "meanEnergySwing": 160.8054,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.17
+        },
+        "Super Shield": {
+          "uses": 1568,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.78
+        },
+        "Total Confusion": {
+          "uses": 706,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 34.42
+        }
+      },
+      "energyProgression": {
+        "turn10": 240.248,
+        "turn20": 357.1313,
+        "turn30": 527.0093,
+        "turn40": 750.8577,
+        "turn50": 956.0474,
+        "turn60": 1097.7209,
+        "turn80": 1193.872,
+        "turn100": 1171.2931,
+        "turn125": 1317.625,
+        "turn150": 919.0
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.452,
+        "energyTrailerWonFromTurn40": 0.3281,
+        "energyTrailerWonFromTurn60": 0.2169
+      }
+    },
+    {
+      "run": "CLASSIC-self-MEDIUM",
+      "mode": "CLASSIC",
+      "strategy": "MEDIUM",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 4085,
+      "within150Percent": 99.73,
+      "meanTurns": 71.1309,
+      "medianTurns": 68,
+      "p95Turns": 109,
+      "maxTurns": 193,
+      "classDecisivePercent": {
+        "Dasher": 54.17,
+        "Dynamo": 49.67,
+        "MultiTasker": 42.32,
+        "Schemer": 53.84
+      },
+      "classSpreadPoints": 11.85,
+      "scarerPercent": 50.29,
+      "firstSeatPercent": 49.85,
+      "firstSeatCi95": [
+        0.4832,
+        0.5138
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.1333,
+        "Dynamo": 2.8452,
+        "MultiTasker": 1.9282,
+        "Schemer": 2.8057
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 2696,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -25.7148,
+          "drawerDecisivePercent": 33.49
+        },
+        "Mind Scramble": {
+          "uses": 4323,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.02
+        },
+        "Position Swap": {
+          "uses": 5028,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 28.1778,
+          "drawerDecisivePercent": 56.86
+        },
+        "Sludge Alert": {
+          "uses": 3821,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 27.6388,
+          "drawerDecisivePercent": 55.61
+        },
+        "Small Snatcher": {
+          "uses": 4250,
+          "meanEnergySwing": 84.4042,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 41.65
+        },
+        "Sneaky Thief": {
+          "uses": 2782,
+          "meanEnergySwing": 165.7189,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.18
+        },
+        "Super Shield": {
+          "uses": 5858,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.94
+        },
+        "Total Confusion": {
+          "uses": 2638,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.25
+        }
+      },
+      "energyProgression": {
+        "turn10": 230.1737,
+        "turn20": 345.5337,
+        "turn30": 504.0875,
+        "turn40": 735.9294,
+        "turn50": 954.2397,
+        "turn60": 1080.8069,
+        "turn80": 1156.5186,
+        "turn100": 1126.9596,
+        "turn125": 1067.881,
+        "turn150": 1057.3462
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4417,
+        "energyTrailerWonFromTurn40": 0.3229,
+        "energyTrailerWonFromTurn60": 0.2062
+      }
+    },
+    {
+      "run": "QUICK-HARD-vs-EASY",
+      "mode": "QUICK",
+      "strategy": "HARD",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2048,
+      "within150Percent": 100.0,
+      "meanTurns": 35.7407,
+      "medianTurns": 35,
+      "p95Turns": 47,
+      "maxTurns": 71,
+      "classDecisivePercent": {
+        "Dasher": 51.43,
+        "Dynamo": 50.13,
+        "MultiTasker": 49.35,
+        "Schemer": 49.09
+      },
+      "classSpreadPoints": 2.34,
+      "scarerPercent": 47.02,
+      "firstSeatPercent": 54.54,
+      "firstSeatCi95": [
+        0.5238,
+        0.5669
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.1787,
+        "Dynamo": 0.7354,
+        "MultiTasker": 1.0361,
+        "Schemer": 0.835
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 627,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.8022,
+          "drawerDecisivePercent": 38.76
+        },
+        "Mind Scramble": {
+          "uses": 1279,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 49.02
+        },
+        "Position Swap": {
+          "uses": 1484,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 16.2938,
+          "drawerDecisivePercent": 59.64
+        },
+        "Sludge Alert": {
+          "uses": 844,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.8957,
+          "drawerDecisivePercent": 54.03
+        },
+        "Small Snatcher": {
+          "uses": 331,
+          "meanEnergySwing": 92.1571,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 33.84
+        },
+        "Sneaky Thief": {
+          "uses": 749,
+          "meanEnergySwing": 173.4499,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 50.2
+        },
+        "Super Shield": {
+          "uses": 1478,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.86
+        },
+        "Total Confusion": {
+          "uses": 396,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.2
+        }
+      },
+      "energyProgression": {
+        "turn10": 331.5002,
+        "turn20": 546.6594,
+        "turn30": 707.9362,
+        "turn40": 789.7142,
+        "turn50": 813.7188,
+        "turn60": 675.4,
+        "turn80": null,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.3735,
+        "energyTrailerWonFromTurn40": 0.2026,
+        "energyTrailerWonFromTurn60": 0.0
+      },
+      "focusPercent": 80.52,
+      "focusCi95": [
+        0.7875,
+        0.8218
+      ]
+    },
+    {
+      "run": "QUICK-HARD-vs-MEDIUM",
+      "mode": "QUICK",
+      "strategy": "HARD",
+      "versus": "MEDIUM",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2048,
+      "within150Percent": 100.0,
+      "meanTurns": 35.501,
+      "medianTurns": 35,
+      "p95Turns": 47,
+      "maxTurns": 80,
+      "classDecisivePercent": {
+        "Dasher": 46.88,
+        "Dynamo": 52.73,
+        "MultiTasker": 53.26,
+        "Schemer": 47.14
+      },
+      "classSpreadPoints": 6.38,
+      "scarerPercent": 46.58,
+      "firstSeatPercent": 56.74,
+      "firstSeatCi95": [
+        0.5458,
+        0.5887
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.0059,
+        "Dynamo": 1.0889,
+        "MultiTasker": 0.0898,
+        "Schemer": 1.3438
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 730,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.7151,
+          "drawerDecisivePercent": 26.71
+        },
+        "Mind Scramble": {
+          "uses": 1477,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 37.44
+        },
+        "Position Swap": {
+          "uses": 1741,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 20.4859,
+          "drawerDecisivePercent": 57.55
+        },
+        "Sludge Alert": {
+          "uses": 980,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.8224,
+          "drawerDecisivePercent": 47.04
+        },
+        "Small Snatcher": {
+          "uses": 447,
+          "meanEnergySwing": 89.2394,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 33.33
+        },
+        "Sneaky Thief": {
+          "uses": 858,
+          "meanEnergySwing": 167.9231,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 52.91
+        },
+        "Super Shield": {
+          "uses": 1698,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 39.28
+        },
+        "Total Confusion": {
+          "uses": 518,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 37.84
+        }
+      },
+      "energyProgression": {
+        "turn10": 302.0916,
+        "turn20": 528.4395,
+        "turn30": 756.9619,
+        "turn40": 815.1944,
+        "turn50": 806.2,
+        "turn60": 836.375,
+        "turn80": 1000.0,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.369,
+        "energyTrailerWonFromTurn40": 0.1412,
+        "energyTrailerWonFromTurn60": 0.5
+      },
+      "focusPercent": 54.59,
+      "focusCi95": [
+        0.5243,
+        0.5674
+      ]
+    },
+    {
+      "run": "QUICK-MEDIUM-vs-EASY",
+      "mode": "QUICK",
+      "strategy": "MEDIUM",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2048,
+      "within150Percent": 100.0,
+      "meanTurns": 36.1704,
+      "medianTurns": 35,
+      "p95Turns": 47,
+      "maxTurns": 79,
+      "classDecisivePercent": {
+        "Dasher": 52.34,
+        "Dynamo": 48.83,
+        "MultiTasker": 50.39,
+        "Schemer": 48.44
+      },
+      "classSpreadPoints": 3.9,
+      "scarerPercent": 46.92,
+      "firstSeatPercent": 54.64,
+      "firstSeatCi95": [
+        0.5248,
+        0.5678
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.1875,
+        "Dynamo": 0.8818,
+        "MultiTasker": 1.0166,
+        "Schemer": 0.8701
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 643,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.8072,
+          "drawerDecisivePercent": 41.37
+        },
+        "Mind Scramble": {
+          "uses": 1287,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 50.82
+        },
+        "Position Swap": {
+          "uses": 1484,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 15.6873,
+          "drawerDecisivePercent": 59.91
+        },
+        "Sludge Alert": {
+          "uses": 841,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.887,
+          "drawerDecisivePercent": 55.29
+        },
+        "Small Snatcher": {
+          "uses": 338,
+          "meanEnergySwing": 91.1243,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 37.28
+        },
+        "Sneaky Thief": {
+          "uses": 762,
+          "meanEnergySwing": 174.7034,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 50.79
+        },
+        "Super Shield": {
+          "uses": 1472,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.01
+        },
+        "Total Confusion": {
+          "uses": 392,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.7
+        }
+      },
+      "energyProgression": {
+        "turn10": 326.0806,
+        "turn20": 531.5884,
+        "turn30": 690.2516,
+        "turn40": 767.9083,
+        "turn50": 786.3727,
+        "turn60": 652.3125,
+        "turn80": null,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.3837,
+        "energyTrailerWonFromTurn40": 0.1768,
+        "energyTrailerWonFromTurn60": 0.0
+      },
+      "focusPercent": 79.64,
+      "focusCi95": [
+        0.7784,
+        0.8133
+      ]
+    },
+    {
+      "run": "QUICK-self-EASY",
+      "mode": "QUICK",
+      "strategy": "EASY",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 4096,
+      "within150Percent": 100.0,
+      "meanTurns": 40.6252,
+      "medianTurns": 39,
+      "p95Turns": 56,
+      "maxTurns": 90,
+      "classDecisivePercent": {
+        "Dasher": 63.28,
+        "Dynamo": 46.55,
+        "MultiTasker": 42.19,
+        "Schemer": 47.98
+      },
+      "classSpreadPoints": 21.09,
+      "scarerPercent": 45.34,
+      "firstSeatPercent": 53.59,
+      "firstSeatCi95": [
+        0.5206,
+        0.5511
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.3994,
+        "Dynamo": 1.2373,
+        "MultiTasker": 2.481,
+        "Schemer": 1.0894
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1260,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.427,
+          "drawerDecisivePercent": 37.54
+        },
+        "Mind Scramble": {
+          "uses": 2317,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.44
+        },
+        "Position Swap": {
+          "uses": 1989,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 16.4193,
+          "drawerDecisivePercent": 62.44
+        },
+        "Sludge Alert": {
+          "uses": 1752,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.387,
+          "drawerDecisivePercent": 52.57
+        },
+        "Small Snatcher": {
+          "uses": 1853,
+          "meanEnergySwing": 90.9973,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.33
+        },
+        "Sneaky Thief": {
+          "uses": 1239,
+          "meanEnergySwing": 179.9516,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 48.51
+        },
+        "Super Shield": {
+          "uses": 2565,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 48.77
+        },
+        "Total Confusion": {
+          "uses": 1151,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.57
+        }
+      },
+      "energyProgression": {
+        "turn10": 361.6377,
+        "turn20": 547.5995,
+        "turn30": 679.5858,
+        "turn40": 742.2936,
+        "turn50": 727.8133,
+        "turn60": 743.9746,
+        "turn80": 873.0,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4567,
+        "energyTrailerWonFromTurn40": 0.2946,
+        "energyTrailerWonFromTurn60": 0.2609
+      }
+    },
+    {
+      "run": "QUICK-self-HARD",
+      "mode": "QUICK",
+      "strategy": "HARD",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 1024,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 1024,
+      "unfinishedAtCap": 0,
+      "within150": 1024,
+      "within150Percent": 100.0,
+      "meanTurns": 35.4346,
+      "medianTurns": 35,
+      "p95Turns": 47,
+      "maxTurns": 72,
+      "classDecisivePercent": {
+        "Dasher": 44.79,
+        "Dynamo": 52.08,
+        "MultiTasker": 57.55,
+        "Schemer": 45.57
+      },
+      "classSpreadPoints": 12.76,
+      "scarerPercent": 46.39,
+      "firstSeatPercent": 54.79,
+      "firstSeatCi95": [
+        0.5172,
+        0.5781
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.0098,
+        "Dynamo": 0.8789,
+        "MultiTasker": 0.1523,
+        "Schemer": 1.375
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 371,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.7197,
+          "drawerDecisivePercent": 23.45
+        },
+        "Mind Scramble": {
+          "uses": 754,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 37.93
+        },
+        "Position Swap": {
+          "uses": 888,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 21.7883,
+          "drawerDecisivePercent": 56.87
+        },
+        "Sludge Alert": {
+          "uses": 540,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.8463,
+          "drawerDecisivePercent": 46.3
+        },
+        "Small Snatcher": {
+          "uses": 238,
+          "meanEnergySwing": 89.7059,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 32.77
+        },
+        "Sneaky Thief": {
+          "uses": 431,
+          "meanEnergySwing": 170.5197,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 51.74
+        },
+        "Super Shield": {
+          "uses": 884,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.91
+        },
+        "Total Confusion": {
+          "uses": 282,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.65
+        }
+      },
+      "energyProgression": {
+        "turn10": 308.418,
+        "turn20": 541.3394,
+        "turn30": 767.4517,
+        "turn40": 819.6142,
+        "turn50": 833.9348,
+        "turn60": 930.0,
+        "turn80": null,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.3648,
+        "energyTrailerWonFromTurn40": 0.1457,
+        "energyTrailerWonFromTurn60": 0.3333
+      }
+    },
+    {
+      "run": "QUICK-self-MEDIUM",
+      "mode": "QUICK",
+      "strategy": "MEDIUM",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 4096,
+      "within150Percent": 100.0,
+      "meanTurns": 35.7571,
+      "medianTurns": 35,
+      "p95Turns": 47,
+      "maxTurns": 91,
+      "classDecisivePercent": {
+        "Dasher": 47.66,
+        "Dynamo": 51.56,
+        "MultiTasker": 50.07,
+        "Schemer": 50.72
+      },
+      "classSpreadPoints": 3.9,
+      "scarerPercent": 47.09,
+      "firstSeatPercent": 57.84,
+      "firstSeatCi95": [
+        0.5632,
+        0.5934
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.0015,
+        "Dynamo": 1.1929,
+        "MultiTasker": 0.0469,
+        "Schemer": 1.4771
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1431,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": -11.5157,
+          "drawerDecisivePercent": 29.84
+        },
+        "Mind Scramble": {
+          "uses": 2626,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 38.19
+        },
+        "Position Swap": {
+          "uses": 2374,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 22.9739,
+          "drawerDecisivePercent": 62.38
+        },
+        "Sludge Alert": {
+          "uses": 2004,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 11.5329,
+          "drawerDecisivePercent": 47.85
+        },
+        "Small Snatcher": {
+          "uses": 2200,
+          "meanEnergySwing": 86.0491,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.05
+        },
+        "Sneaky Thief": {
+          "uses": 1471,
+          "meanEnergySwing": 175.3746,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.94
+        },
+        "Super Shield": {
+          "uses": 2911,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.16
+        },
+        "Total Confusion": {
+          "uses": 1322,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.09
+        }
+      },
+      "energyProgression": {
+        "turn10": 297.7502,
+        "turn20": 516.2104,
+        "turn30": 750.7112,
+        "turn40": 807.1176,
+        "turn50": 829.3448,
+        "turn60": 914.15,
+        "turn80": 940.0,
+        "turn100": null,
+        "turn125": null,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.343,
+        "energyTrailerWonFromTurn40": 0.1227,
+        "energyTrailerWonFromTurn60": 0.2
+      }
+    },
+    {
+      "run": "STRATEGY-HARD-vs-EASY",
+      "mode": "STRATEGY",
+      "strategy": "HARD",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2048,
+      "within150Percent": 100.0,
+      "meanTurns": 64.0576,
+      "medianTurns": 61,
+      "p95Turns": 93,
+      "maxTurns": 140,
+      "classDecisivePercent": {
+        "Dasher": 47.79,
+        "Dynamo": 48.31,
+        "MultiTasker": 51.43,
+        "Schemer": 52.47
+      },
+      "classSpreadPoints": 4.68,
+      "scarerPercent": 48.05,
+      "firstSeatPercent": 48.14,
+      "firstSeatCi95": [
+        0.4599,
+        0.5031
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.0586,
+        "Dynamo": 1.1738,
+        "MultiTasker": 2.0967,
+        "Schemer": 1.6553
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1117,
+          "meanEnergySwing": 70.4745,
+          "meanPositionSwing": -3.5452,
+          "drawerDecisivePercent": 53.36
+        },
+        "Mind Scramble": {
+          "uses": 1949,
+          "meanEnergySwing": 75.1154,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 49.1
+        },
+        "Position Swap": {
+          "uses": 2272,
+          "meanEnergySwing": 10.7042,
+          "meanPositionSwing": 32.9225,
+          "drawerDecisivePercent": 58.89
+        },
+        "Sludge Alert": {
+          "uses": 1471,
+          "meanEnergySwing": 4.6771,
+          "meanPositionSwing": 27.0911,
+          "drawerDecisivePercent": 54.25
+        },
+        "Small Snatcher": {
+          "uses": 867,
+          "meanEnergySwing": 92.1223,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.25
+        },
+        "Sneaky Thief": {
+          "uses": 1191,
+          "meanEnergySwing": 174.5861,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 51.89
+        },
+        "Super Shield": {
+          "uses": 2431,
+          "meanEnergySwing": 4.3439,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 48.58
+        },
+        "Total Confusion": {
+          "uses": 1016,
+          "meanEnergySwing": 73.622,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.91
+        }
+      },
+      "energyProgression": {
+        "turn10": 297.1965,
+        "turn20": 451.0105,
+        "turn30": 586.195,
+        "turn40": 765.3827,
+        "turn50": 940.7111,
+        "turn60": 1019.7952,
+        "turn80": 1105.878,
+        "turn100": 1096.7549,
+        "turn125": 990.3125,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.5066,
+        "energyTrailerWonFromTurn40": 0.2932,
+        "energyTrailerWonFromTurn60": 0.1832
+      },
+      "focusPercent": 84.08,
+      "focusCi95": [
+        0.8243,
+        0.856
+      ]
+    },
+    {
+      "run": "STRATEGY-HARD-vs-MEDIUM",
+      "mode": "STRATEGY",
+      "strategy": "HARD",
+      "versus": "MEDIUM",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2031,
+      "within150Percent": 99.17,
+      "meanTurns": 65.2925,
+      "medianTurns": 61,
+      "p95Turns": 102,
+      "maxTurns": 258,
+      "classDecisivePercent": {
+        "Dasher": 45.7,
+        "Dynamo": 49.74,
+        "MultiTasker": 51.3,
+        "Schemer": 53.26
+      },
+      "classSpreadPoints": 7.56,
+      "scarerPercent": 47.31,
+      "firstSeatPercent": 51.51,
+      "firstSeatCi95": [
+        0.4935,
+        0.5367
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.9512,
+        "Dynamo": 2.6865,
+        "MultiTasker": 2.0918,
+        "Schemer": 2.7236
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1169,
+          "meanEnergySwing": 65.4919,
+          "meanPositionSwing": -5.3328,
+          "drawerDecisivePercent": 44.31
+        },
+        "Mind Scramble": {
+          "uses": 2054,
+          "meanEnergySwing": 76.2999,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.49
+        },
+        "Position Swap": {
+          "uses": 2437,
+          "meanEnergySwing": 11.6865,
+          "meanPositionSwing": 37.3845,
+          "drawerDecisivePercent": 61.59
+        },
+        "Sludge Alert": {
+          "uses": 1568,
+          "meanEnergySwing": 1.7347,
+          "meanPositionSwing": 28.6473,
+          "drawerDecisivePercent": 57.14
+        },
+        "Small Snatcher": {
+          "uses": 934,
+          "meanEnergySwing": 97.2377,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 36.08
+        },
+        "Sneaky Thief": {
+          "uses": 1220,
+          "meanEnergySwing": 180.0852,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.67
+        },
+        "Super Shield": {
+          "uses": 2559,
+          "meanEnergySwing": 6.8777,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.14
+        },
+        "Total Confusion": {
+          "uses": 1088,
+          "meanEnergySwing": 74.0441,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.72
+        }
+      },
+      "energyProgression": {
+        "turn10": 257.509,
+        "turn20": 396.2693,
+        "turn30": 589.7128,
+        "turn40": 849.5554,
+        "turn50": 1080.6118,
+        "turn60": 1201.2664,
+        "turn80": 1182.8494,
+        "turn100": 1084.1752,
+        "turn125": 1061.1196,
+        "turn150": 1037.7778
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4541,
+        "energyTrailerWonFromTurn40": 0.3042,
+        "energyTrailerWonFromTurn60": 0.2084
+      },
+      "focusPercent": 61.67,
+      "focusCi95": [
+        0.5954,
+        0.6375
+      ]
+    },
+    {
+      "run": "STRATEGY-MEDIUM-vs-EASY",
+      "mode": "STRATEGY",
+      "strategy": "MEDIUM",
+      "versus": "EASY",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 2048,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 2048,
+      "unfinishedAtCap": 0,
+      "within150": 2016,
+      "within150Percent": 98.44,
+      "meanTurns": 71.3521,
+      "medianTurns": 66,
+      "p95Turns": 114,
+      "maxTurns": 264,
+      "classDecisivePercent": {
+        "Dasher": 49.48,
+        "Dynamo": 49.09,
+        "MultiTasker": 49.87,
+        "Schemer": 51.56
+      },
+      "classSpreadPoints": 2.47,
+      "scarerPercent": 47.41,
+      "firstSeatPercent": 48.19,
+      "firstSeatCi95": [
+        0.4603,
+        0.5036
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 1.1484,
+        "Dynamo": 2.7959,
+        "MultiTasker": 2.7744,
+        "Schemer": 2.8125
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 1124,
+          "meanEnergySwing": 74.306,
+          "meanPositionSwing": -2.1308,
+          "drawerDecisivePercent": 50.36
+        },
+        "Mind Scramble": {
+          "uses": 1944,
+          "meanEnergySwing": 77.1605,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.43
+        },
+        "Position Swap": {
+          "uses": 2264,
+          "meanEnergySwing": 10.8481,
+          "meanPositionSwing": 32.9399,
+          "drawerDecisivePercent": 57.6
+        },
+        "Sludge Alert": {
+          "uses": 1486,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 28.6817,
+          "drawerDecisivePercent": 54.1
+        },
+        "Small Snatcher": {
+          "uses": 861,
+          "meanEnergySwing": 91.2079,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.44
+        },
+        "Sneaky Thief": {
+          "uses": 1187,
+          "meanEnergySwing": 176.1955,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 49.03
+        },
+        "Super Shield": {
+          "uses": 2453,
+          "meanEnergySwing": 1.5002,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.7
+        },
+        "Total Confusion": {
+          "uses": 1031,
+          "meanEnergySwing": 76.1979,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.25
+        }
+      },
+      "energyProgression": {
+        "turn10": 297.677,
+        "turn20": 446.1982,
+        "turn30": 582.6804,
+        "turn40": 766.357,
+        "turn50": 948.2035,
+        "turn60": 1036.5412,
+        "turn80": 1071.6817,
+        "turn100": 1027.7365,
+        "turn125": 1011.1736,
+        "turn150": 1011.3636
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4968,
+        "energyTrailerWonFromTurn40": 0.3185,
+        "energyTrailerWonFromTurn60": 0.1769
+      },
+      "focusPercent": 77.78,
+      "focusCi95": [
+        0.7593,
+        0.7953
+      ]
+    },
+    {
+      "run": "STRATEGY-self-EASY",
+      "mode": "STRATEGY",
+      "strategy": "EASY",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 4058,
+      "within150Percent": 99.07,
+      "meanTurns": 78.3186,
+      "medianTurns": 75,
+      "p95Turns": 121,
+      "maxTurns": 258,
+      "classDecisivePercent": {
+        "Dasher": 61.52,
+        "Dynamo": 44.14,
+        "MultiTasker": 43.36,
+        "Schemer": 50.98
+      },
+      "classSpreadPoints": 18.16,
+      "scarerPercent": 46.85,
+      "firstSeatPercent": 50.46,
+      "firstSeatCi95": [
+        0.4893,
+        0.5199
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.6699,
+        "Dynamo": 1.9673,
+        "MultiTasker": 3.2183,
+        "Schemer": 2.0283
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 2536,
+          "meanEnergySwing": 79.2114,
+          "meanPositionSwing": -0.2957,
+          "drawerDecisivePercent": 47.75
+        },
+        "Mind Scramble": {
+          "uses": 3807,
+          "meanEnergySwing": 79.4747,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.86
+        },
+        "Position Swap": {
+          "uses": 4414,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 23.3806,
+          "drawerDecisivePercent": 63.86
+        },
+        "Sludge Alert": {
+          "uses": 3346,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 27.5299,
+          "drawerDecisivePercent": 58.13
+        },
+        "Small Snatcher": {
+          "uses": 3556,
+          "meanEnergySwing": 89.3217,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.69
+        },
+        "Sneaky Thief": {
+          "uses": 2472,
+          "meanEnergySwing": 181.2314,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.68
+        },
+        "Super Shield": {
+          "uses": 5198,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.21
+        },
+        "Total Confusion": {
+          "uses": 2355,
+          "meanEnergySwing": 79.4904,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 47.69
+        }
+      },
+      "energyProgression": {
+        "turn10": 320.9008,
+        "turn20": 481.579,
+        "turn30": 578.9094,
+        "turn40": 679.7319,
+        "turn50": 781.5413,
+        "turn60": 850.978,
+        "turn80": 878.4375,
+        "turn100": 891.8636,
+        "turn125": 815.4969,
+        "turn150": 822.7439
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.5074,
+        "energyTrailerWonFromTurn40": 0.4394,
+        "energyTrailerWonFromTurn60": 0.3473
+      }
+    },
+    {
+      "run": "STRATEGY-self-HARD",
+      "mode": "STRATEGY",
+      "strategy": "HARD",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000015,
+      "blocks": 16,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 1024,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 1024,
+      "unfinishedAtCap": 0,
+      "within150": 1024,
+      "within150Percent": 100.0,
+      "meanTurns": 62.1025,
+      "medianTurns": 61,
+      "p95Turns": 87,
+      "maxTurns": 133,
+      "classDecisivePercent": {
+        "Dasher": 43.49,
+        "Dynamo": 52.6,
+        "MultiTasker": 48.96,
+        "Schemer": 54.95
+      },
+      "classSpreadPoints": 11.46,
+      "scarerPercent": 46.58,
+      "firstSeatPercent": 51.86,
+      "firstSeatCi95": [
+        0.4879,
+        0.549
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.9355,
+        "Dynamo": 1.5957,
+        "MultiTasker": 1.793,
+        "Schemer": 2.293
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 623,
+          "meanEnergySwing": 59.7111,
+          "meanPositionSwing": -7.451,
+          "drawerDecisivePercent": 40.29
+        },
+        "Mind Scramble": {
+          "uses": 1059,
+          "meanEnergySwing": 74.4098,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.19
+        },
+        "Position Swap": {
+          "uses": 1270,
+          "meanEnergySwing": 12.5984,
+          "meanPositionSwing": 36.6378,
+          "drawerDecisivePercent": 63.78
+        },
+        "Sludge Alert": {
+          "uses": 827,
+          "meanEnergySwing": 5.4172,
+          "meanPositionSwing": 27.2975,
+          "drawerDecisivePercent": 56.71
+        },
+        "Small Snatcher": {
+          "uses": 512,
+          "meanEnergySwing": 96.1719,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 35.55
+        },
+        "Sneaky Thief": {
+          "uses": 626,
+          "meanEnergySwing": 180.5974,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 45.37
+        },
+        "Super Shield": {
+          "uses": 1345,
+          "meanEnergySwing": 9.4572,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 40.52
+        },
+        "Total Confusion": {
+          "uses": 601,
+          "meanEnergySwing": 68.9517,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 39.93
+        }
+      },
+      "energyProgression": {
+        "turn10": 252.6069,
+        "turn20": 391.9937,
+        "turn30": 584.415,
+        "turn40": 830.8929,
+        "turn50": 1056.4856,
+        "turn60": 1188.3932,
+        "turn80": 1217.8595,
+        "turn100": 1094.5,
+        "turn125": 1185.5,
+        "turn150": null
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4586,
+        "energyTrailerWonFromTurn40": 0.3166,
+        "energyTrailerWonFromTurn60": 0.1974
+      }
+    },
+    {
+      "run": "STRATEGY-self-MEDIUM",
+      "mode": "STRATEGY",
+      "strategy": "MEDIUM",
+      "versus": "none",
+      "seedFirst": 5000000,
+      "seedLast": 5000063,
+      "blocks": 64,
+      "roster": "BOTH",
+      "design": "MATRIX",
+      "turnCap": 1000,
+      "matches": 4096,
+      "excludedAnomalies": 0,
+      "invariantViolations": 0,
+      "finished": 4096,
+      "unfinishedAtCap": 0,
+      "within150": 4094,
+      "within150Percent": 99.95,
+      "meanTurns": 63.4587,
+      "medianTurns": 61,
+      "p95Turns": 91,
+      "maxTurns": 152,
+      "classDecisivePercent": {
+        "Dasher": 52.34,
+        "Dynamo": 52.8,
+        "MultiTasker": 44.01,
+        "Schemer": 50.85
+      },
+      "classSpreadPoints": 8.79,
+      "scarerPercent": 47.58,
+      "firstSeatPercent": 52.76,
+      "firstSeatCi95": [
+        0.5123,
+        0.5428
+      ],
+      "powersBoughtPerAppearance": {
+        "Dasher": 0.896,
+        "Dynamo": 2.4863,
+        "MultiTasker": 1.7432,
+        "Schemer": 2.2554
+      },
+      "cards": {
+        "Contamination Code": {
+          "uses": 2031,
+          "meanEnergySwing": 76.2186,
+          "meanPositionSwing": -1.4185,
+          "drawerDecisivePercent": 41.16
+        },
+        "Mind Scramble": {
+          "uses": 3347,
+          "meanEnergySwing": 77.7532,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 46.16
+        },
+        "Position Swap": {
+          "uses": 3523,
+          "meanEnergySwing": 13.8972,
+          "meanPositionSwing": 33.9858,
+          "drawerDecisivePercent": 63.64
+        },
+        "Sludge Alert": {
+          "uses": 2821,
+          "meanEnergySwing": 0.0,
+          "meanPositionSwing": 28.3761,
+          "drawerDecisivePercent": 58.17
+        },
+        "Small Snatcher": {
+          "uses": 2941,
+          "meanEnergySwing": 97.0622,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.03
+        },
+        "Sneaky Thief": {
+          "uses": 2032,
+          "meanEnergySwing": 182.1654,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 44.78
+        },
+        "Super Shield": {
+          "uses": 4084,
+          "meanEnergySwing": 3.859,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 43.81
+        },
+        "Total Confusion": {
+          "uses": 1969,
+          "meanEnergySwing": 77.1153,
+          "meanPositionSwing": 0.0,
+          "drawerDecisivePercent": 42.46
+        }
+      },
+      "energyProgression": {
+        "turn10": 244.7372,
+        "turn20": 377.7891,
+        "turn30": 571.6353,
+        "turn40": 838.713,
+        "turn50": 1070.3636,
+        "turn60": 1181.8448,
+        "turn80": 1180.3723,
+        "turn100": 1118.56,
+        "turn125": 1068.375,
+        "turn150": 1341.5
+      },
+      "comebacks": {
+        "energyTrailerWonFromTurn20": 0.4431,
+        "energyTrailerWonFromTurn40": 0.3028,
+        "energyTrailerWonFromTurn60": 0.1775
+      }
+    }
+  ]
+}

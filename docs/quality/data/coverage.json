@@ -1,0 +1,250 @@
+{
+  "before": {
+    "coreEngineAndAi": {
+      "linesCovered": 1050,
+      "lines": 1095,
+      "linePercent": 95.89,
+      "branchesCovered": 746,
+      "branches": 827,
+      "branchPercent": 90.21
+    },
+    "packages": {
+      "game.ai": {
+        "linesCovered": 279,
+        "lines": 291,
+        "linePercent": 95.9,
+        "branchesCovered": 271,
+        "branches": 283,
+        "branchPercent": 95.8
+      },
+      "game.engine": {
+        "linesCovered": 597,
+        "lines": 619,
+        "linePercent": 96.4,
+        "branchesCovered": 396,
+        "branches": 454,
+        "branchPercent": 87.2
+      },
+      "game.engine.cards": {
+        "linesCovered": 33,
+        "lines": 34,
+        "linePercent": 97.1,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.cells": {
+        "linesCovered": 20,
+        "lines": 20,
+        "linePercent": 100.0,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.dataloader": {
+        "linesCovered": 71,
+        "lines": 71,
+        "linePercent": 100.0,
+        "branchesCovered": 67,
+        "branches": 78,
+        "branchPercent": 85.9
+      },
+      "game.engine.exceptions": {
+        "linesCovered": 8,
+        "lines": 17,
+        "linePercent": 47.1,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.monsters": {
+        "linesCovered": 42,
+        "lines": 43,
+        "linePercent": 97.7,
+        "branchesCovered": 12,
+        "branches": 12,
+        "branchPercent": 100.0
+      },
+      "game.gui": {
+        "linesCovered": 89,
+        "lines": 111,
+        "linePercent": 80.2,
+        "branchesCovered": 19,
+        "branches": 24,
+        "branchPercent": 79.2
+      },
+      "game.gui.controller": {
+        "linesCovered": 10,
+        "lines": 319,
+        "linePercent": 3.1,
+        "branchesCovered": 7,
+        "branches": 188,
+        "branchPercent": 3.7
+      },
+      "game.gui.factory": {
+        "linesCovered": 0,
+        "lines": 589,
+        "linePercent": 0.0,
+        "branchesCovered": 0,
+        "branches": 266,
+        "branchPercent": 0.0
+      },
+      "game.gui.sound": {
+        "linesCovered": 111,
+        "lines": 126,
+        "linePercent": 88.1,
+        "branchesCovered": 82,
+        "branches": 90,
+        "branchPercent": 91.1
+      },
+      "game.gui.view": {
+        "linesCovered": 0,
+        "lines": 1249,
+        "linePercent": 0.0,
+        "branchesCovered": 0,
+        "branches": 628,
+        "branchPercent": 0.0
+      },
+      "game.progress": {
+        "linesCovered": 477,
+        "lines": 544,
+        "linePercent": 87.7,
+        "branchesCovered": 296,
+        "branches": 412,
+        "branchPercent": 71.8
+      },
+      "game.sim": {
+        "linesCovered": 694,
+        "lines": 808,
+        "linePercent": 85.9,
+        "branchesCovered": 531,
+        "branches": 703,
+        "branchPercent": 75.5
+      }
+    }
+  },
+  "after": {
+    "coreEngineAndAi": {
+      "linesCovered": 1064,
+      "lines": 1096,
+      "linePercent": 97.08,
+      "branchesCovered": 774,
+      "branches": 827,
+      "branchPercent": 93.59
+    },
+    "packages": {
+      "game.ai": {
+        "linesCovered": 280,
+        "lines": 291,
+        "linePercent": 96.2,
+        "branchesCovered": 271,
+        "branches": 283,
+        "branchPercent": 95.8
+      },
+      "game.engine": {
+        "linesCovered": 609,
+        "lines": 620,
+        "linePercent": 98.2,
+        "branchesCovered": 424,
+        "branches": 454,
+        "branchPercent": 93.4
+      },
+      "game.engine.cards": {
+        "linesCovered": 33,
+        "lines": 34,
+        "linePercent": 97.1,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.cells": {
+        "linesCovered": 20,
+        "lines": 20,
+        "linePercent": 100.0,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.dataloader": {
+        "linesCovered": 71,
+        "lines": 71,
+        "linePercent": 100.0,
+        "branchesCovered": 67,
+        "branches": 78,
+        "branchPercent": 85.9
+      },
+      "game.engine.exceptions": {
+        "linesCovered": 8,
+        "lines": 17,
+        "linePercent": 47.1,
+        "branchesCovered": 0,
+        "branches": 0,
+        "branchPercent": 0.0
+      },
+      "game.engine.monsters": {
+        "linesCovered": 43,
+        "lines": 43,
+        "linePercent": 100.0,
+        "branchesCovered": 12,
+        "branches": 12,
+        "branchPercent": 100.0
+      },
+      "game.gui": {
+        "linesCovered": 89,
+        "lines": 111,
+        "linePercent": 80.2,
+        "branchesCovered": 19,
+        "branches": 24,
+        "branchPercent": 79.2
+      },
+      "game.gui.controller": {
+        "linesCovered": 13,
+        "lines": 321,
+        "linePercent": 4.0,
+        "branchesCovered": 8,
+        "branches": 188,
+        "branchPercent": 4.3
+      },
+      "game.gui.factory": {
+        "linesCovered": 412,
+        "lines": 589,
+        "linePercent": 69.9,
+        "branchesCovered": 172,
+        "branches": 266,
+        "branchPercent": 64.7
+      },
+      "game.gui.sound": {
+        "linesCovered": 111,
+        "lines": 126,
+        "linePercent": 88.1,
+        "branchesCovered": 82,
+        "branches": 90,
+        "branchPercent": 91.1
+      },
+      "game.gui.view": {
+        "linesCovered": 232,
+        "lines": 1249,
+        "linePercent": 18.6,
+        "branchesCovered": 46,
+        "branches": 628,
+        "branchPercent": 7.3
+      },
+      "game.progress": {
+        "linesCovered": 512,
+        "lines": 544,
+        "linePercent": 94.1,
+        "branchesCovered": 341,
+        "branches": 412,
+        "branchPercent": 82.8
+      },
+      "game.sim": {
+        "linesCovered": 694,
+        "lines": 808,
+        "linePercent": 85.9,
+        "branchesCovered": 531,
+        "branches": 703,
+        "branchPercent": 75.5
+      }
+    }
+  }
+}

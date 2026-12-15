@@ -140,7 +140,7 @@ class ModeTest {
             var p = game.getPlayer();
             var effects = new Effects(Rules.QUICK, game.getBoard(), p, game.getOpponent(), new java.util.ArrayList<>());
             for (int die = 1; die <= 6; die++)
-                assertEquals(2 + p.getMonster().distance(die, false, Rules.CLASSIC), effects.distance(die));
+                assertEquals(2 + p.getMonster().distance(die, false, Rules.QUICK), effects.distance(die));
             p.setPosition(99);
             p.setEnergy(1099);
             assertNull(game.getWinner());

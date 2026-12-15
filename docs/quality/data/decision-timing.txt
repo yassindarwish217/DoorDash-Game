@@ -1,0 +1,4 @@
+difficulty | decisions | searched | mean ms | p50 ms | p95 ms | p99 ms | max ms | stopped early
+Easy | 6876 | 0 | 0.000 | 0.000 | 0.001 | 0.002 | 0.251 | 0
+Medium | 5853 | 0 | 0.001 | 0.000 | 0.002 | 0.005 | 0.008 | 0
+Hard | 5954 | 4279 | 12.916 | 7.044 | 44.148 | 54.202 | 65.012 | 0

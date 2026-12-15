@@ -62,7 +62,8 @@ public record Rules(
 
     /**
      * Goal 03 tuned default used by the desktop game. Selected on training seeds 1-300 and checked on
-     * fresh seeds; see docs/balance/README.md for the evidence behind each number.
+     * fresh seeds; see docs/balance/README.md for the evidence behind each number. Goal 10 slowed the
+     * Dasher after the computer levels showed it winning 62% of Medium self-play; see docs/quality.
      */
     public static final Rules CLASSIC = new Rules("CLASSIC",
             1800,   // winningEnergy: energy is no longer a stalled bottleneck, so the target rises
@@ -79,13 +80,15 @@ public record Rules(
             30,     // schemerGainBonus
             125,    // schemerSteal: kept below finishRecharge so theft cannot freeze an ending
             15,     // schemerStationSteal
-            Moves.of(2, 3, 5, 6, 8, 9),        // Dasher: one and a half times the die, rounded up
-            Moves.of(3, 6, 9, 12, 15, 18), 4, 0, 0); // Momentum Rush: triple speed for four moves
+            Moves.of(2, 3, 4, 5, 6, 7),        // Dasher: the die plus one (Goal 10; was 2/3/5/6/8/9)
+            Moves.of(3, 6, 9, 12, 15, 18), 3, 0, 0); // Momentum Rush: triple speed for three moves (Goal 10; was four)
 
+    /** Strategy and Quick keep the Dasher numbers they were measured and tuned with in Goal 08. */
     public static final Rules STRATEGY = CLASSIC.renamed("STRATEGY").with("cardTrade", "80")
-            .with("dasherMoves", "1/2/3/5/6/7");
+            .with("dasherMoves", "1/2/3/5/6/7").with("dasherBoostDuration", "4");
     public static final Rules QUICK = CLASSIC.renamed("QUICK").with("winningEnergy", "1100")
-            .with("extraSteps", "2").with("resetSetback", "12");
+            .with("extraSteps", "2").with("resetSetback", "12")
+            .with("dasherMoves", "2/3/5/6/8/9").with("dasherBoostDuration", "4");
     /** The guided first match: Quick Match pace with a lower target, so a lesson ends in a real win. */
     public static final Rules TUTORIAL = QUICK.renamed("TUTORIAL").with("winningEnergy", "700");
 

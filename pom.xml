@@ -53,7 +53,52 @@
                 <version>3.5.4</version>
                 <configuration>
                     <workingDirectory>${project.build.directory}</workingDirectory>
+                    <!-- Tests never read or write the player's real profile in ~/.doordash. -->
+                    <systemPropertyVariables>
+                        <doordash.home>${project.build.directory}/test-home</doordash.home>
+                    </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- Coverage for every build. verify fails if the engine and computer players together fall below 85% of lines. -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>core-coverage</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <!-- The gate measures the core: rules engine, content loading and computer players together. -->
+                            <includes>
+                                <include>game/engine/**</include>
+                                <include>game/ai/**</include>
+                            </includes>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.85</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.openjfx</groupId>
