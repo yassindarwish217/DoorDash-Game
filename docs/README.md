@@ -8,9 +8,8 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Packages, UML class diagram, game flow, one turn end to end, patterns |
 | [AI.md](AI.md) | How Easy, Medium and Hard decide, fairness, results |
 | [BALANCE.md](BALANCE.md) | Simulation method, root causes, rule changes, before-and-after results, targets met and missed |
-| [DECISIONS.md](DECISIONS.md) | Engineering decisions, known limitations, what to decide before publishing, future work |
+| [DECISIONS.md](DECISIONS.md) | Engineering decisions, known limitations, future work |
 | [release/README.md](release/README.md) | Requirements, build, test, run, native packages, platform coverage |
-| [PROGRESS.md](PROGRESS.md) | Milestone log and the requirement-by-requirement reconciliation with the project brief |
 
 ## Evidence by milestone
 

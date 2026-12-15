@@ -1,6 +1,6 @@
 # Goal 02 · Engine reliability
 
-14 December 2026 · local changes based on aafa5b0 · [Goal 01 comparison](../baseline/README.md) · [Project progress](../PROGRESS.md)
+14 December 2026 · local changes based on aafa5b0 · [Goal 01 comparison](../baseline/README.md)
 
 ## What changed
 

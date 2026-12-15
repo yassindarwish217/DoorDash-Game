@@ -58,4 +58,4 @@ do
 done
 ```
 
-The [desktop driver](tools/ModeCheck.java) uses a Medium policy to send legal keyboard and button actions to human seats. Matrix exercises all 12 configurations with accelerated presentation. Screens checks the selection flow, card controls and playback. Time runs two Quick games at normal speed. See [progress](../PROGRESS.md) for the measured wall times and limits.
+The [desktop driver](tools/ModeCheck.java) uses a Medium policy to send legal keyboard and button actions to human seats. Matrix exercises all 12 configurations with accelerated presentation. Screens checks the selection flow, card controls and playback. Time runs two Quick games at normal speed.

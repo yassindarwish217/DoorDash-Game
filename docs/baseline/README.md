@@ -1,6 +1,6 @@
 # Doorway Derby · Goal 01 baseline
 
-14 December 2026 · main `aafa5b08990dd978252702cd1b0349a725ce3448` · [Restore and repeat](REPRODUCE.md) · [Progress and requirement map](../PROGRESS.md)
+14 December 2026 · main `aafa5b08990dd978252702cd1b0349a725ce3448` · [Restore and repeat](REPRODUCE.md)
 
 **707 of 1,000 games were still running after 500 turns.** MultiTasker took 268 of 293 wins (91.5%) on 486 of 2,000 seats. Fix transaction semantics before tuning prices. The advertised price and the amount paid can differ in either direction.
 
@@ -49,7 +49,7 @@ Local raw games in `raw/matches.csv` · [Summary and ordered matchups](raw/summa
 
 ## Existing checks and desktop evidence
 
-[Clean verify](verification.txt) passed on macOS 27.2.1 arm64, Temurin 25.0.2 with release 17, Maven 3.9.12, JavaFX 21.0.11. JUnit 5.13.4 via Surefire 3.5.4 ran **4 cases**, zero failures/errors/skips. GameTest has two methods × two roles for initialization and frozen pass only. Tests run from target using packaged CSVs. [JaCoCo 0.8.14](raw/jacoco.csv) measured engine 207/460 lines and 60/131 branches, GUI including controller 0/584 lines, total 207/1,044 lines (19.83%). No standalone AI. The Ubuntu workflow requests Temurin 17 and Maven verify on main pushes/PRs. Remote CI and runtime 17 remain unverified. README describes Maven, run.sh requires JAVAFX_HOME, no wrapper. PUBLISHING.md is historical guidance only.
+[Clean verify](verification.txt) passed on macOS 27.2.1 arm64, Temurin 25.0.2 with release 17, Maven 3.9.12, JavaFX 21.0.11. JUnit 5.13.4 via Surefire 3.5.4 ran **4 cases**, zero failures/errors/skips. GameTest has two methods × two roles for initialization and frozen pass only. Tests run from target using packaged CSVs. [JaCoCo 0.8.14](raw/jacoco.csv) measured engine 207/460 lines and 60/131 branches, GUI including controller 0/584 lines, total 207/1,044 lines (19.83%). No standalone AI. The Ubuntu workflow requests Temurin 17 and Maven verify on main pushes/PRs. Remote CI and runtime 17 remain unverified. README describes Maven, run.sh requires JAVAFX_HOME, no wrapper.
 
 [Desktop trace](raw/desktop.txt) · [Menu](screens/menu.png) · [Instructions](screens/instructions.png) · [Fresh](screens/computer-fresh.png) · [CPU waiting](screens/waiting.png) · [Midgame](screens/local-mid.png) · [Busy board](screens/computer-late.png) · [Card](screens/card.png) · [CPU result](screens/computer-over.png) · [Local result](screens/local-over.png) · [Rematch](screens/rematch.png).
 

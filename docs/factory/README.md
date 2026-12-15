@@ -47,7 +47,7 @@ java --module-path "$FX" --add-modules javafx.controls \
   -cp target/classes:target/factory-check game.gui.controller.Smoke target/factory-check/hard
 ```
 
-FactoryCheck launches Main, inspects the menu and help, activates every portrait, checks that the last pick reaches the match, checks scene fit with a 60 px desktop allowance, drives both local seats through the buttons and exercises rematch and captures size sheets. The Hard smoke driver uses keyboard accelerators and checks input locking, stale answers, victory and rematch. See [progress](../PROGRESS.md) for results and limitations.
+FactoryCheck launches Main, inspects the menu and help, activates every portrait, checks that the last pick reaches the match, checks scene fit with a 60 px desktop allowance, drives both local seats through the buttons and exercises rematch and captures size sheets. The Hard smoke driver uses keyboard accelerators and checks input locking, stale answers, victory and rematch.
 
 ## Generation prompts
 

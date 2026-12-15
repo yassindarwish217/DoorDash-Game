@@ -22,7 +22,7 @@ Open **Sound & motion** from Home or the pause menu. Choose 0.5×, 1×, 2× or 4
 | 1440 × 900 | [Free power from a station](screens/power.png) |
 | 1920 × 1080 | [Two racers swapping](screens/swap.png) |
 
-The screenshots use the real JavaFX scene root rendered at the indicated logical sizes. See [progress](../PROGRESS.md) for timings, launch checks and the limits of the audio verification.
+The screenshots use the real JavaFX scene root rendered at the indicated logical sizes.
 
 ## Reproduce
 

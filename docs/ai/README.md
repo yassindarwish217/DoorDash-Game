@@ -77,7 +77,7 @@ The only decisions in Classic are **buy the power or roll** before a roll, and *
 
 ## Balance with the new opponents (Classic rules unchanged)
 
-The Classic ruleset is untouched, and the Goal 03 runs that use the Goal 03 CPU reproduce exactly (see PROGRESS.md). Self-play with the new levels shifts class balance, as follows. Rates are decisive, with mirrors excluded, over the matrix with both rosters.
+The Classic ruleset is untouched, and the Goal 03 runs that use the Goal 03 CPU reproduce exactly. Self-play with the new levels shifts class balance, as follows. Rates are decisive, with mirrors excluded, over the matrix with both rosters.
 
 | Both seats | Matches | ≤150 turns | Median | p95 / max | Dasher | Dynamo | MultiTasker | Schemer | Scarer | First seat |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

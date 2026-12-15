@@ -31,8 +31,7 @@ temp/
 
 # Local project brief, private snapshot and machine-specific audit output
 /MASTER_GOAL.md
-/output/pdf/DoorDash-12-Codex-Goals.pdf
-/output/pdf/DoorDash-12-Text-Prompts.zip
+/output/
 /docs/baseline/start.tar.gz
 /docs/baseline/raw/**/matches.csv
 /docs/baseline/raw/original.sha256

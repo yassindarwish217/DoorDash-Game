@@ -183,6 +183,6 @@ Performance on an Apple-silicon Mac ([perf.json](docs/quality/data/perf.json)): 
 - **Music and sound:** original melodies and synthesized effects in [Score.java](src/game/gui/sound/Score.java) and [Sound.java](src/game/gui/sound/Sound.java). No recordings or sample libraries ([credits](docs/motion/README.md#music-and-effects-credits)).
 - **Fonts:** the operating system's default font through JavaFX.
 - **Libraries:** OpenJFX (GPL v2 with the Classpath Exception), JUnit 5 (EPL 2.0), JaCoCo (EPL 2.0), Maven and the Maven Wrapper (Apache 2.0).
-- **License:** no license has been chosen for this repository yet, so default copyright applies. See [DECISIONS.md](docs/DECISIONS.md#before-publishing).
+- **License:** none. All rights reserved: you are welcome to read the code and play the game, but reuse needs the author's permission. See [DECISIONS.md](docs/DECISIONS.md#publishing-status).
 
 Doorway Derby is an independent educational project.

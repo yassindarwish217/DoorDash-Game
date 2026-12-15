@@ -33,7 +33,6 @@
 - No human playtest. Interactive checks used synthetic JavaFX events in the real application, not operating-system input ([playtest](playtest/README.md)).
 - Verified on one Mac (Apple silicon, one display at 2× scale). Windows and Linux builds are documented but **not tested**. 1920×1080 was checked as a logical capture, not on a physical 1080p monitor.
 - Sound was checked through an offline render and a running Java Sound line; the drivers ran muted.
-- GitHub Actions has not run remotely yet; the workflow was checked locally (YAML parse, action tags, the same commands).
 - JaCoCo measures the engine and AI (97.1% of lines). The JavaFX packages are covered mainly by the native drivers in `docs/*/tools`, which JaCoCo does not instrument.
 
 **Product**
@@ -43,14 +42,11 @@
 - The macOS app is not signed or notarized, so another Mac shows a Gatekeeper warning on first open (Control-click, then Open).
 - The app bundles a Java runtime for the build machine's architecture (arm64 here). An Intel Mac needs its own build.
 
-## Before publishing
+## Publishing status
 
-These need the owner's decision and were deliberately not done:
-
-- **License.** No license file exists, so default copyright applies. Choose one (for example MIT or Apache 2.0 for code) and check that it fits the art's generation terms.
-- **Signing.** Notarizing the macOS app needs an Apple Developer account.
-- **Remote CI.** Push the branch to see the workflow run on GitHub.
-- **PUBLISHING.md** now describes the release checklist; nothing has been pushed or released.
+- **License.** No license file, by the owner's choice: default copyright applies, so the code and art can be read but not reused without permission.
+- **Signing.** The macOS app is not signed or notarized (that needs an Apple Developer account). On first launch, Control-click the app and choose Open.
+- **Continuous integration.** GitHub Actions runs the tests on Java 17 and 21 for every pull request into `main`.
 
 ## Future extensions
 

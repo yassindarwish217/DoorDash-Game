@@ -33,7 +33,7 @@ In the first capture, braking from the proposed landing at 75 led to 64 without 
 | 1440 × 900 | [Power and remaining duration](screens/power.png) |
 | 1920 × 1080 | [Large board](screens/large.png) |
 
-The driver renders the actual scene root at each logical size. It also changes the native window size, enters and exits fullscreen and captures an additional 2× rendering. See [progress](../PROGRESS.md) for hardware and results.
+The driver renders the actual scene root at each logical size. It also changes the native window size, enters and exits fullscreen and captures an additional 2× rendering.
 
 ## Reproduce
 
