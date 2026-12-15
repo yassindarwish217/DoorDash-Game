@@ -12,7 +12,7 @@ Use a desktop session, Java 17 or newer and JavaFX 21. Set `FX` to the JavaFX li
 FX=... sh docs/playtest/check.sh pass3 all
 ```
 
-Phases can also run alone: `tour`, `matches`, `stress`, `recovery` (crash, then relaunch) and `leak`. Each launch gets its own profile under `target/playtest/home-*` through `-Ddoordash.home`, so the real `~/.doordash` is never touched. Output goes to `target/playtest`: PNG captures, `capture-matrix.csv`, `matches.csv`, findings files and heap histograms. The raw runs (about 820 MB of PNGs, a JFR recording and histograms) stayed out of Git; this folder keeps a curated, compressed gallery and the small CSV summaries in [data](data).
+Phases can also run alone: `tour`, `matches`, `stress`, `recovery` (crash, then relaunch) and `leak`. Each launch gets its own profile under `target/playtest/home-*` through `-Ddoorwayderby.home`, so the real `~/.doorwayderby` is never touched. Output goes to `target/playtest`: PNG captures, `capture-matrix.csv`, `matches.csv`, findings files and heap histograms. The raw runs (about 820 MB of PNGs, a JFR recording and histograms) stayed out of Git; this folder keeps a curated, compressed gallery and the small CSV summaries in [data](data).
 
 ## Environment
 

@@ -31,7 +31,7 @@ public final class Storage {
         /** The main file was damaged or missing; the verified backup was read instead. */ RECOVERED,
         /** No file yet. */ MISSING,
         /** Present but unreadable, truncated or edited, and no usable backup. */ DAMAGED,
-        /** Written by a newer DoorDasH; left untouched. */ NEWER
+        /** Written by a newer Doorway Derby; left untouched. */ NEWER
     }
 
     /** A read attempt. {@code data} is empty unless the status is OK or RECOVERED. */
@@ -42,11 +42,63 @@ public final class Storage {
 
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
-    /** Profile folder: {@code -Ddoordash.home}, or {@code ~/.doordash}. */
+    /** Folder name used before the game was renamed to Doorway Derby. */
+    static final String LEGACY_FOLDER = ".doordash";
+    private static volatile boolean migrationChecked;
+
+    /**
+     * Profile folder: {@code -Ddoorwayderby.home}, or {@code ~/.doorwayderby}. The first time the
+     * default folder is used, a profile left in the old {@code ~/.doordash} folder is copied over.
+     */
     public static Path home() {
-        String configured = System.getProperty("doordash.home");
-        return configured != null ? Path.of(configured)
-                : Path.of(System.getProperty("user.home"), ".doordash");
+        String configured = System.getProperty("doorwayderby.home");
+        if (configured != null) return Path.of(configured);
+        Path user = Path.of(System.getProperty("user.home"));
+        Path home = user.resolve(".doorwayderby");
+        if (!migrationChecked) {
+            synchronized (Storage.class) {
+                if (!migrationChecked) {
+                    migrateLegacy(user.resolve(LEGACY_FOLDER), home);
+                    migrationChecked = true;
+                }
+            }
+        }
+        return home;
+    }
+
+    /**
+     * Copies every file of an earlier profile folder into a new one that does not exist yet, so a
+     * renamed game keeps its saves, statistics and settings. The copy is assembled in a temporary
+     * sibling and moved into place, so an interrupted copy never leaves a half-filled profile. The old
+     * folder is left untouched as a backup. Returns true if a profile was copied.
+     */
+    static boolean migrateLegacy(Path legacy, Path home) {
+        if (Files.exists(home) || !Files.isDirectory(legacy)) return false;
+        Path staging = home.resolveSibling(home.getFileName() + ".migrating");
+        try {
+            deleteTree(staging);
+            try (var paths = Files.walk(legacy)) {
+                for (Path source : (Iterable<Path>) paths::iterator) {
+                    Path target = staging.resolve(legacy.relativize(source).toString());
+                    if (Files.isDirectory(source)) Files.createDirectories(target);
+                    else if (Files.isRegularFile(source)) Files.copy(source, target, StandardCopyOption.COPY_ATTRIBUTES);
+                }
+            }
+            Files.move(staging, home, StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        } catch (IOException | SecurityException | java.io.UncheckedIOException error) {
+            System.err.println("Could not copy the profile from " + legacy + ": " + error.getMessage());
+            try { deleteTree(staging); } catch (IOException ignored) { }
+            return false;
+        }
+    }
+
+    private static void deleteTree(Path root) throws IOException {
+        if (!Files.exists(root)) return;
+        try (var paths = Files.walk(root)) {
+            List<Path> all = paths.sorted(Comparator.reverseOrder()).toList();
+            for (Path path : all) Files.delete(path);
+        }
     }
 
     public static Path backup(Path file) { return file.resolveSibling(file.getFileName() + ".bak"); }
@@ -77,7 +129,7 @@ public final class Storage {
             return new Loaded(Status.DAMAGED, Map.of(), 0, "The file is not readable text.");
         }
         if (!format.equals(data.get("format")))
-            return new Loaded(Status.DAMAGED, Map.of(), 0, "Not a DoorDasH " + format + " file.");
+            return new Loaded(Status.DAMAGED, Map.of(), 0, "Not a Doorway Derby " + format + " file.");
         int version;
         try {
             version = Integer.parseInt(data.getOrDefault("version", ""));
@@ -85,7 +137,7 @@ public final class Storage {
             return new Loaded(Status.DAMAGED, Map.of(), 0, "The file has no valid version.");
         }
         if (version > supported)
-            return new Loaded(Status.NEWER, Map.of(), version, "Made by a newer version of DoorDasH (format "
+            return new Loaded(Status.NEWER, Map.of(), version, "Made by a newer version of Doorway Derby (format "
                     + version + "). It was left untouched.");
         if (version < 1) return new Loaded(Status.DAMAGED, Map.of(), version, "Unknown file version.");
         String expected = data.get("checksum");
@@ -114,7 +166,7 @@ public final class Storage {
             data.put(key, Objects.requireNonNull(entry.getValue(), key));
         }
         data.put("checksum", checksum(data));
-        StringBuilder text = new StringBuilder("# DoorDasH ").append(format)
+        StringBuilder text = new StringBuilder("# Doorway Derby ").append(format)
                 .append(". Edits make the checksum fail; the game then keeps this file aside.\n");
         for (var entry : data.entrySet()) text.append(entry.getKey()).append('=').append(escape(entry.getValue())).append('\n');
 

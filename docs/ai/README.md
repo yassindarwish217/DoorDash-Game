@@ -106,7 +106,7 @@ To build and run the JavaFX smoke on Apple Silicon after `mvn verify`, use the c
 ## Limits
 
 - Dasher is above 60% with every new level, and two of the mixed or weak settings finish below 99% within 150 turns. Both are reported above. The rules were not retuned in this goal.
-- Hard is about 6 points better than Medium, not a crushing gap. DoorDasH has two decisions per turn and a lot of dice luck, and doubling the budget did not help. A stronger playout policy or a learned evaluation are possible later improvements.
+- Hard is about 6 points better than Medium, not a crushing gap. Doorway Derby has two decisions per turn and a lot of dice luck, and doubling the budget did not help. A stronger playout policy or a learned evaluation are possible later improvements.
 - Medium's race model ignores later interference from the rival (theft, cards). Hard covers it only through Medium-played futures.
 - The difficulty measurements describe computer against computer, not human players. Human playtests belong to Goal 11.
 - Measured on one Mac (Temurin 25, 10 cores). There was no Java 17 runtime and no remote CI run.

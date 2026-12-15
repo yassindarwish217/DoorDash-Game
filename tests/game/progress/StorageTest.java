@@ -29,6 +29,34 @@ class StorageTest {
         }
     }
 
+    @Test void legacyProfileIsCopiedOnceAndLeftInPlace(@TempDir Path dir) throws Exception {
+        Path legacy = dir.resolve(Storage.LEGACY_FOLDER);
+        Storage.write(legacy.resolve("match.save"), "match", 1, BODY);
+        Files.writeString(legacy.resolve("playback.properties"), "music=0.4\n");
+        Files.createDirectories(legacy.resolve("nested"));
+        Files.writeString(legacy.resolve("nested/x.txt"), "x");
+        Path home = dir.resolve(".doorwayderby");
+
+        assertTrue(Storage.migrateLegacy(legacy, home));
+        assertEquals(Storage.Status.OK, Storage.read(home.resolve("match.save"), "match", 1).status());
+        assertEquals(BODY, Storage.read(home.resolve("match.save"), "match", 1).data());
+        assertEquals("music=0.4\n", Files.readString(home.resolve("playback.properties")));
+        assertEquals("x", Files.readString(home.resolve("nested/x.txt")));
+        assertTrue(Files.exists(legacy.resolve("match.save")), "the old folder stays as a backup");
+        assertFalse(Files.exists(dir.resolve(".doorwayderby.migrating")));
+
+        // A second start, or a newer profile, is never overwritten by the old one.
+        Files.writeString(home.resolve("playback.properties"), "music=1.0\n");
+        assertFalse(Storage.migrateLegacy(legacy, home));
+        assertEquals("music=1.0\n", Files.readString(home.resolve("playback.properties")));
+    }
+
+    @Test void noLegacyProfileMeansNoNewFolder(@TempDir Path dir) {
+        Path home = dir.resolve(".doorwayderby");
+        assertFalse(Storage.migrateLegacy(dir.resolve(Storage.LEGACY_FOLDER), home));
+        assertFalse(Files.exists(home));
+    }
+
     @Test void missingFileIsReportedNotCreated(@TempDir Path dir) {
         var loaded = Storage.read(dir.resolve("none.save"), "test", 1);
         assertEquals(Storage.Status.MISSING, loaded.status());

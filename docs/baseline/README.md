@@ -1,4 +1,4 @@
-# DoorDasH · Goal 01 baseline
+# Doorway Derby · Goal 01 baseline
 
 14 December 2026 · main `aafa5b08990dd978252702cd1b0349a725ce3448` · [Restore and repeat](REPRODUCE.md) · [Progress and requirement map](../PROGRESS.md)
 

@@ -26,7 +26,7 @@ public final class Settings {
     private static final Set<String> KNOWN = Set.of("version", "master", "music", "effects", "mute", "reduced",
             "speed", "fullscreen", "largeText", "tips", "tutorial", "tutorialLessons", "firstMatchDone");
 
-    public static final Settings CURRENT = new Settings(Path.of(System.getProperty("doordash.settings",
+    public static final Settings CURRENT = new Settings(Path.of(System.getProperty("doorwayderby.settings",
             Storage.home().resolve("playback.properties").toString())));
 
     public enum Pace {
@@ -75,7 +75,7 @@ public final class Settings {
             }
         }
         int version = level(data, "version", 1, Integer.MAX_VALUE, 1);
-        if (version > VERSION) notice = "Preferences come from a newer DoorDasH; unknown entries are kept.";
+        if (version > VERSION) notice = "Preferences come from a newer Doorway Derby; unknown entries are kept.";
         for (String key : data.stringPropertyNames()) if (!KNOWN.contains(key)) carried.setProperty(key, data.getProperty(key));
         master = level(data, "master", 0, 100, 65);
         music = level(data, "music", 0, 100, 36);
@@ -142,7 +142,7 @@ public final class Settings {
                 }
                 Path temp = path.resolveSibling(path.getFileName() + ".tmp");
                 try (var out = Files.newOutputStream(temp)) {
-                    data.store(out, "DoorDasH preferences");
+                    data.store(out, "Doorway Derby preferences");
                 }
                 Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException | SecurityException error) {

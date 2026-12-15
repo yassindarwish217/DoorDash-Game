@@ -1,6 +1,6 @@
 # Goal 09 · Teach, save and track play
 
-Everything here runs offline. Files live in `~/.doordash` unless `-Ddoordash.home=<dir>` points elsewhere. Every check below used an isolated directory, so the real profile was never touched.
+Everything here runs offline. Files live in `~/.doorwayderby` unless `-Ddoorwayderby.home=<dir>` points elsewhere. Every check below used an isolated directory, so the real profile was never touched.
 
 ## What a player gets
 

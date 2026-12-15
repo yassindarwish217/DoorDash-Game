@@ -10,5 +10,5 @@ mkdir -p "$out/classes" "$out/home"
 javac --release 17 --module-path "$FX" --add-modules javafx.controls \
   -cp target/classes -d "$out/classes" docs/quality/tools/PerfCheck.java
 java -Xmx512m --module-path "$FX" --add-modules javafx.controls \
-  -Ddoordash.home="$out/home" -cp target/classes:"$out/classes" \
+  -Ddoorwayderby.home="$out/home" -cp target/classes:"$out/classes" \
   game.gui.controller.PerfCheck "$out" "$cycles"

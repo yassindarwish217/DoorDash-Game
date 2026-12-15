@@ -1,4 +1,4 @@
-# DoorDasH · The night shift
+# Doorway Derby · The night shift
 
 Launch with `mvn javafx:run`. Choose Scarers or Laughers. Pick a face for player one to read the class guide, or leave **Random monster** selected. A team change resets the pick. Play Again keeps an explicit pick and rerolls a random one. The opposite seat is drawn from the other team, including for local play.
 
@@ -11,7 +11,7 @@ The three PNGs in [assets/factory](../../assets/factory/) are original outputs o
 | File | Source and use |
 | --- | --- |
 | foundry.png | 1672 × 941 hall painting. The left portal, suspended doors, platforms, hazard sign and right canisters frame the central controls. Factory.scene layers a center-cover painting, vignette or match scrim, static foreground sparks on menus, then live content. |
-| wordmark.png | Transparent 2172 × 724 lettering with a lit door in the second o. Use Factory.logo(width). |
+| wordmark.png | Transparent 3175 × 630 lettering with a lit door in the second o, drawn by [MakeWordmark.java](../../packaging/tools/MakeWordmark.java). Use Factory.logo(width). |
 | crew.png | Transparent 1774 × 887 atlas. Factory.portrait(monster, size) selects a viewport on the cached portrait or token sheet. Preserve row and column order below. |
 | factory.css | Shared controls, type, focus and tile states. Included by Factory.scene. |
 | [Symbol.java](../../src/game/gui/factory/Symbol.java) | Native paths, circles and rounded dice. Includes both team doors, spent and finish doors, flag, card, belt, spill, shield, frost, confusion, rush, focus, theft, energy and six die faces. |
@@ -61,4 +61,4 @@ Wide landscape 2:1 transparent PNG sprite atlas. EXACTLY EIGHT individual isolat
 
 ### wordmark.png
 
-Transparent PNG. Design an original professional hand-lettered video game title logo that reads exactly “DoorDasH” (D o o r D a s H), single horizontal line, about 4:1 wide shape. The first word Door in luminous icy cyan, the second DasH in warm golden yellow with orange shadows. Very bold chunky playful slightly slanted custom lettering with thick dark midnight navy contour, dimensional deep violet extruded sides, crisp painted highlights, a few tiny metal rivets and little speed streaks. Transform the counter of one of the two o letters into a small glowing arched factory door with a round knob. Highly legible even small. Charming premium illustrated cartoon game wordmark for a magical industrial monster factory. Close crop, whole logo visible. No additional text, no subtitle, no characters, no background, no emblem outside lettering.
+Not a generated image. `java packaging/tools/MakeWordmark.java assets/factory/wordmark.png` draws it with Java2D: “Doorway” in icy cyan and “Derby” in golden yellow, Arial Rounded MT Bold slanted 13%, a midnight navy contour, a deep violet extrusion, gloss, metal rivets, speed streaks and a lit arched factory door in the second o.

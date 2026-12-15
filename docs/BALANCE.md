@@ -1,6 +1,6 @@
 # Balance: method and before-and-after results
 
-This page summarizes how DoorDasH was balanced and what changed. The full evidence is in four places, each with its raw `summary.json` files and commands:
+This page summarizes how Doorway Derby was balanced and what changed. The full evidence is in four places, each with its raw `summary.json` files and commands:
 
 - [baseline](baseline/README.md): the original game, measured before any change (Goal 01).
 - [balance](balance/README.md): the simulator, root causes and the Classic ruleset (Goal 03).

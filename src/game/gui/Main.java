@@ -11,7 +11,7 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         Sound.PLAYER.start();
-        primaryStage.setTitle("DoorDasH · The night shift");
+        primaryStage.setTitle("Doorway Derby · The night shift");
         primaryStage.getIcons().add(Factory.appIcon());
         primaryStage.setMinWidth(1080);
         primaryStage.setMinHeight(640);

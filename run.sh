@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds (if needed) and launches DoorDasH through the Maven Wrapper.
+# Builds (if needed) and launches Doorway Derby through the Maven Wrapper.
 # Needs only a JDK 17 or newer: the wrapper downloads Maven and Maven resolves JavaFX for this OS.
 set -euo pipefail
 cd "$(dirname "$0")"

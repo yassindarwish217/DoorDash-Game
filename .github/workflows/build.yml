@@ -28,7 +28,7 @@ jobs:
       # Tests, JaCoCo report and the 85% engine + AI line-coverage gate. The runner has no display,
       # so the JavaFX smoke tests are skipped explicitly; the headless engine and simulator tests all run.
       - name: Build, test and check coverage
-        run: ./mvnw --batch-mode -Ddoordash.fxSmoke=false verify
+        run: ./mvnw --batch-mode -Ddoorwayderby.fxSmoke=false verify
       # A small seeded balance run on the real engine: exits non-zero if any match is anomalous.
       - name: Headless balance smoke
         run: >

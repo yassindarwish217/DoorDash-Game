@@ -15,7 +15,7 @@ run() {
   [ "${2:-fresh}" = fresh ] && rm -rf "$home"
   mkdir -p "$home"
   java -Xmx768m --module-path "$FX" --add-modules javafx.controls \
-    -Ddoordash.home="$home" -cp target/classes:"$out/classes" \
+    -Ddoorwayderby.home="$home" -cp target/classes:"$out/classes" \
     game.gui.controller.PlaytestCheck "$out" "$1" "$pass" ${3:-}
 }
 case "$what" in

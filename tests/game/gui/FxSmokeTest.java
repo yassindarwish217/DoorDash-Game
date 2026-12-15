@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * screens and the real board in an unshown stage, so they also run inside {@code mvn verify}. On a
  * machine without a display (a Linux CI runner without X or Wayland) they are skipped, and the
  * native walk-through drivers under docs remain the end-to-end desktop checks.
- * {@code -Ddoordash.fxSmoke=false} skips them explicitly.
+ * {@code -Ddoorwayderby.fxSmoke=false} skips them explicitly.
  */
 class FxSmokeTest {
     private static boolean toolkit;
@@ -37,7 +37,7 @@ class FxSmokeTest {
     @BeforeAll static void startToolkit() throws Exception {
         boolean linux = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux");
         boolean display = !linux || System.getenv("DISPLAY") != null || System.getenv("WAYLAND_DISPLAY") != null;
-        if (!display || "false".equals(System.getProperty("doordash.fxSmoke"))) return;
+        if (!display || "false".equals(System.getProperty("doorwayderby.fxSmoke"))) return;
         CountDownLatch ready = new CountDownLatch(1);
         try {
             Platform.startup(ready::countDown);

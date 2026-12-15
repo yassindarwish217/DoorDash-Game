@@ -29,7 +29,7 @@ import static game.gui.Settings.CURRENT;
  * transitions, command-to-settled turn latency, JavaFX pulse pacing during animated turns, heap after
  * garbage collection, threads, scene node counts, and whether closed matches and screens can be
  * collected (weak references) across repeated navigation, rematches and computer matches.
- * Writes perf.json to the output directory. Uses an isolated profile (-Ddoordash.home) and muted sound.
+ * Writes perf.json to the output directory. Uses an isolated profile (-Ddoorwayderby.home) and muted sound.
  *
  * Arguments: output directory, then optionally the number of navigation cycles (default 40).
  */

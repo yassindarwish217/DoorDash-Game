@@ -1,6 +1,6 @@
 # Goal 07 · Sound and turn playback
 
-Open **Sound & motion** from Home or the pause menu. Choose 0.5×, 1×, 2× or 4×. Press **F** or click **Skip FX** to finish the current command. Reduced motion presents the result immediately and keeps the die, route choice, card text, statuses and history available. Esc, History, Cards and cell inspection pause playback. Master, music, effects, mute, speed and reduced motion are stored in `~/.doordash/playback.properties`. Set `-Ddoordash.settings=path` for an isolated profile.
+Open **Sound & motion** from Home or the pause menu. Choose 0.5×, 1×, 2× or 4×. Press **F** or click **Skip FX** to finish the current command. Reduced motion presents the result immediately and keeps the die, route choice, card text, statuses and history available. Esc, History, Cards and cell inspection pause playback. Master, music, effects, mute, speed and reduced motion are stored in `~/.doorwayderby/playback.properties`. Set `-Ddoorwayderby.settings=path` for an isolated profile.
 
 ## What happens during a command
 
@@ -11,7 +11,7 @@ Open **Sound & motion** from Home or the pause menu. Choose 0.5×, 1×, 2× or 4
 
 ## Music and effects credits
 
-*Night Shift* (menu) and *Brass Run* (race) are original melodies and arrangements written for DoorDasH with OpenAI Codex. [Score.java](../../src/game/gui/sound/Score.java) defines both themes, the bass line and instrument envelopes. All interface and game cues use original synthesis in the same project. No outside recordings, sample libraries, music tracks or sound fonts were used. The audio is part of the project source with no separate third-party audio license.
+*Night Shift* (menu) and *Brass Run* (race) are original melodies and arrangements written for Doorway Derby with OpenAI Codex. [Score.java](../../src/game/gui/sound/Score.java) defines both themes, the bass line and instrument envelopes. All interface and game cues use original synthesis in the same project. No outside recordings, sample libraries, music tracks or sound fonts were used. The audio is part of the project source with no separate third-party audio license.
 
 ## Desktop evidence
 
@@ -34,12 +34,12 @@ mkdir -p target/motion
 javac --release 17 --module-path "$FX" --add-modules javafx.controls \
   -cp target/classes -d target/motion docs/motion/tools/*.java
 java --module-path "$FX" --add-modules javafx.controls \
-  -Ddoordash.settings=target/motion/qa.properties -cp target/classes:target/motion \
+  -Ddoorwayderby.settings=target/motion/qa.properties -cp target/classes:target/motion \
   game.gui.controller.MotionCheck target/motion frames
 java --module-path "$FX" --add-modules javafx.controls \
-  -Ddoordash.settings=target/motion/qa.properties -cp target/classes:target/motion \
+  -Ddoorwayderby.settings=target/motion/qa.properties -cp target/classes:target/motion \
   game.gui.controller.MotionCheck target/motion quick
-java -Ddoordash.settings=target/motion/listen.properties -cp target/classes:target/motion \
+java -Ddoorwayderby.settings=target/motion/listen.properties -cp target/classes:target/motion \
   game.gui.sound.Listen target/motion/preview.wav
 ```
 

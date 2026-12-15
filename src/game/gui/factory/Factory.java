@@ -49,7 +49,7 @@ public final class Factory {
         ImageView image = new ImageView(LOGO);
         image.setPreserveRatio(true);
         image.setFitWidth(width);
-        image.setAccessibleText("DoorDasH");
+        image.setAccessibleText("Doorway Derby");
         return image;
     }
 

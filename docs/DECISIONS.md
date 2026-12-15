@@ -20,6 +20,7 @@
 | **No frameworks beyond JavaFX and JUnit.** | DI container, event bus, logging library. | The codebase (about 8,400 lines of production Java) is small enough that constructors and method calls stay easier to read and explain. Errors go to standard error with a clear message. |
 | **Script-only Maven Wrapper with a pinned checksum.** | Commit `maven-wrapper.jar`. | No binary in Git; the downloaded Maven is verified against its SHA-256. |
 | **jpackage with JavaFX linked into the runtime image.** | A fat JAR, or JavaFX on the class path. | The app starts with JavaFX as proper modules (no "unsupported configuration" warning) and needs no Java installed on the player's machine. |
+| **Renamed to Doorway Derby (15 December 2026).** | Keep the earlier working title. | The old title was close to an existing company trademark. The profile folder moved to `~/.doorwayderby`; on first start the game copies an existing profile from the old `~/.doordash` folder, which is left in place as a backup. Java packages (`game.*`) never carried the name, so none were renamed. |
 
 ## Known limitations
 
@@ -47,7 +48,6 @@
 These need the owner's decision and were deliberately not done:
 
 - **License.** No license file exists, so default copyright applies. Choose one (for example MIT or Apache 2.0 for code) and check that it fits the art's generation terms.
-- **Name.** "DoorDasH" is close to the DoorDash, Inc. trademark. The README carries a disclaimer; renaming before a public release would remove the question.
 - **Signing.** Notarizing the macOS app needs an Apple Developer account.
 - **Remote CI.** Push the branch to see the workflow run on GitHub.
 - **PUBLISHING.md** now describes the release checklist; nothing has been pushed or released.

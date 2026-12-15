@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.yassindarwish217</groupId>
-    <artifactId>doordash-game</artifactId>
+    <artifactId>doorway-derby</artifactId>
     <version>1.0.0</version>
 
     <properties>
@@ -53,9 +53,9 @@
                 <version>3.5.4</version>
                 <configuration>
                     <workingDirectory>${project.build.directory}</workingDirectory>
-                    <!-- Tests never read or write the player's real profile in ~/.doordash. -->
+                    <!-- Tests never read or write the player's real profile in ~/.doorwayderby. -->
                     <systemPropertyVariables>
-                        <doordash.home>${project.build.directory}/test-home</doordash.home>
+                        <doorwayderby.home>${project.build.directory}/test-home</doorwayderby.home>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

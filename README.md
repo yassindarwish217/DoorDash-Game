@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/factory/wordmark.png" alt="DoorDasH" width="560">
+  <img src="assets/factory/wordmark.png" alt="Doorway Derby" width="560">
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
   <img src="docs/media/gameplay.gif" alt="The first seven turns of a Classic match against the Medium computer, recorded from the running game" width="720">
 </p>
 
-DoorDasH is a turn-based board game for one player against the computer or two players on one keyboard. It started as a Java course project with a CSV-driven engine and a basic JavaFX screen. Over twelve milestones it was rebuilt into a complete game: a deterministic engine with structured events, three game modes, three computer opponents that play by the same rules as a person, an original illustrated art style, animation and synthesized music, a guided first match, saves, statistics and achievements, a headless balance simulator and 448 automated tests.
+Doorway Derby is a turn-based board game for one player against the computer or two players on one keyboard. It started as a Java course project with a CSV-driven engine and a basic JavaFX screen. Over twelve milestones it was rebuilt into a complete game: a deterministic engine with structured events, three game modes, three computer opponents that play by the same rules as a person, an original illustrated art style, animation and synthesized music, a guided first match, saves, statistics and achievements, a headless balance simulator and 450 automated tests.
 
 Every number in this README comes from a run recorded in [docs](docs/README.md). Where a target was missed, it says so.
 
@@ -29,7 +29,7 @@ All captures are from the running application ([gallery](docs/playtest/screens/f
 
 | Home | Choose a monster and mode |
 | --- | --- |
-| ![Home screen with the DoorDasH logo, the eight monsters and the main menu](docs/playtest/screens/final/home-first-1280x720.jpg) | ![Setup screen with mode cards, monster picker and opponent choice](docs/playtest/screens/final/setup-classic-1280x720.jpg) |
+| ![Home screen with the Doorway Derby logo, the eight monsters and the main menu](docs/playtest/screens/final/home-first-1280x720.jpg) | ![Setup screen with mode cards, monster picker and opponent choice](docs/playtest/screens/final/setup-classic-1280x720.jpg) |
 | **Mid-game, Classic** | **Card reveal against Hard** |
 | ![A Classic match in progress with both player panels, the board and the action console](docs/playtest/screens/final/tour-mid-1440x900.jpg) | ![A card reveal during a Quick Match against the Hard computer](docs/playtest/screens/final/quick-hard-card-reveal-1280x720.jpg) |
 | **Guided first match** | **Results** |
@@ -49,7 +49,7 @@ All captures are from the running application ([gallery](docs/playtest/screens/f
 - **Original music and sound effects**, synthesized in Java Sound, with master, music, effects and mute controls.
 - **Guided first match** with nine lessons, a board legend, hover hints and first-match tips.
 - **Save and continue.** Autosave after every turn, crash recovery, a checked restore and protection against damaged files.
-- **Statistics and 16 achievements**, stored offline in `~/.doordash`.
+- **Statistics and 16 achievements**, stored offline in `~/.doorwayderby`.
 - **Responsive screens** from 1080×612 up to 1920×1080 and fullscreen, keyboard play throughout and larger-text mode.
 - **Headless balance simulator** that runs tens of thousands of seeded matches and writes JSON and Markdown reports.
 
@@ -69,12 +69,12 @@ On Windows use `mvnw.cmd javafx:run`. `bash run.sh` does the same as the command
 | --- | --- |
 | Run the game | `./mvnw javafx:run` |
 | Build, run all tests and the coverage gate | `./mvnw verify` |
-| Tests without the JavaFX window checks (headless machines) | `./mvnw verify -Ddoordash.fxSmoke=false` |
+| Tests without the JavaFX window checks (headless machines) | `./mvnw verify -Ddoorwayderby.fxSmoke=false` |
 | Coverage report | open `target/site/jacoco/index.html` after `verify` |
 | Balance simulation (example) | `java -cp target/classes game.sim.BalanceSimulator --rules CLASSIC --design matrix --roster both --blocks 16 --seed 1000000 --strategy MEDIUM --out target/sim` |
 | Native macOS app and DMG | `bash packaging/package.sh` (app) or `bash packaging/package.sh dmg` |
 
-Your profile (settings, save, statistics) lives in `~/.doordash`. Start the game with `-Ddoordash.home=<folder>` to use another folder. The [release guide](docs/release/README.md) covers packaging, Windows and Linux builds and exactly which platforms were tested.
+Your profile (settings, save, statistics) lives in `~/.doorwayderby`. Start the game with `-Ddoorwayderby.home=<folder>` to use another folder. Saves from before the rename are copied over from `~/.doordash` automatically. The [release guide](docs/release/README.md) covers packaging, Windows and Linux builds and exactly which platforms were tested.
 
 ## How to play
 
@@ -164,7 +164,7 @@ From [docs/quality](docs/quality/README.md) (Goal 10): 46,080 simulated matches 
 | Class win rates | MultiTasker won 91.5% of finished games | Classic Medium 42.3–54.2%, Hard 46.9–57.0% |
 | First-seat win rate | 47.4% (139 of 293 wins) | Classic 49.5–50.3% |
 | Computer levels | one fixed policy | Hard beats Medium 56.9% (95% CI 54.7–59.0) and Easy 79.2% |
-| Automated tests | 4 | 448 |
+| Automated tests | 4 | 450 |
 | Engine line coverage | 45% (207/460) | engine and AI 97.1% (1,064/1,096), enforced in the build |
 | Engine defects reproduced in the audit | 4 critical (payments, collisions, shared static state, illegal actions) | fixed, each with a regression test |
 
@@ -174,7 +174,7 @@ Performance on an Apple-silicon Mac ([perf.json](docs/quality/data/perf.json)): 
 
 ## Testing
 
-`./mvnw verify` runs 448 JUnit tests and fails the build if the engine and computer players drop below 85% line coverage. They cover every cell of the board, every card and class, energy accounting, illegal and stale commands, seeded invariants across all rulesets and levels, complete matches, save and restore of 90 mid-match states, damaged files, the simulator, and JavaFX smoke tests on the real screens. Native desktop drivers in `docs/*/tools` played complete matches through the real window; see the [playtest report](docs/playtest/README.md).
+`./mvnw verify` runs 450 JUnit tests and fails the build if the engine and computer players drop below 85% line coverage. They cover every cell of the board, every card and class, energy accounting, illegal and stale commands, seeded invariants across all rulesets and levels, complete matches, save and restore of 90 mid-match states, damaged files, the simulator, and JavaFX smoke tests on the real screens. Native desktop drivers in `docs/*/tools` played complete matches through the real window; see the [playtest report](docs/playtest/README.md).
 
 ## Credits and licensing
 
@@ -185,4 +185,4 @@ Performance on an Apple-silicon Mac ([perf.json](docs/quality/data/perf.json)): 
 - **Libraries:** OpenJFX (GPL v2 with the Classpath Exception), JUnit 5 (EPL 2.0), JaCoCo (EPL 2.0), Maven and the Maven Wrapper (Apache 2.0).
 - **License:** no license has been chosen for this repository yet, so default copyright applies. See [DECISIONS.md](docs/DECISIONS.md#before-publishing).
 
-DoorDasH is an independent educational project. It is not affiliated with or endorsed by DoorDash, Inc.
+Doorway Derby is an independent educational project.

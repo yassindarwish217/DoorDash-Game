@@ -11,7 +11,7 @@ javac --release 17 --module-path "$FX" --add-modules javafx.controls \
   -cp target/classes -d "$out/classes" docs/progress/tools/ProgressCheck.java
 run() {
   java --module-path "$FX" --add-modules javafx.controls \
-    -Ddoordash.home="$home" -cp target/classes:"$out/classes" \
+    -Ddoorwayderby.home="$home" -cp target/classes:"$out/classes" \
     game.gui.controller.ProgressCheck "$out/screens" "$1"
 }
 run first

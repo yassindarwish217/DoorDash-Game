@@ -83,7 +83,7 @@ public final class StartView {
                 + (slot.status() == Storage.Status.RECOVERED ? "  ·  recovered from the backup copy" : "");
         return switch (slot.status()) {
             case MISSING -> "Continue appears after you start a match: it saves after every turn and from the pause menu.";
-            case NEWER -> "The saved match was made by a newer DoorDasH and was left untouched.";
+            case NEWER -> "The saved match was made by a newer Doorway Derby and was left untouched.";
             default -> "The saved match is damaged and cannot be continued. It is kept on disk and replaced only when you save a new match.";
         };
     }
@@ -92,12 +92,12 @@ public final class StartView {
         Button back = button("Home", "primary", () -> new StartView(stage));
         back.setCancelButton(true);
         VBox credits = plate(560, logo(340), label("Credits", "hero"),
-                label("DoorDasH  ·  Yassin Darwish", "name"),
+                label("Doorway Derby  ·  Yassin Darwish", "name"),
                 label("Java, JavaFX and Maven", "secondary"),
                 wrapped("Original factory art, lettering and monsters created with OpenAI Imagegen. "
                         + "JavaFX illustrations and development assistance by Codex.", "secondary"),
                 wrapped("Original music and effects synthesized in Java Sound. "
-                        + "Night Shift and Brass Run composed for DoorDasH with Codex.", "secondary"),
+                        + "Night Shift and Brass Run composed for Doorway Derby with Codex.", "secondary"),
                 back);
         show(stage, new StackPane(credits), false);
         grow(credits, stage);

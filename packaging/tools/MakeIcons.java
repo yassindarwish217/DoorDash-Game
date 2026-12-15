@@ -16,23 +16,23 @@ import java.util.List;
  *
  * <pre>java packaging/tools/MakeIcons.java assets/factory/crew.png packaging/icons</pre>
  *
- * Writes doordash-1024.png (Linux, README), doordash.ico (Windows, PNG-compressed entries),
- * doordash.iconset/ (input for macOS iconutil) and assets/factory/icon.png for the window icon.
+ * Writes doorway-derby-1024.png (Linux, README), doorway-derby.ico (Windows, PNG-compressed entries),
+ * doorway-derby.iconset/ (input for macOS iconutil) and assets/factory/icon.png for the window icon.
  * Uses only java.desktop, so it runs as a single-file source program on JDK 17+.
  */
 public final class MakeIcons {
     public static void main(String[] args) throws IOException {
         BufferedImage atlas = ImageIO.read(new File(args[0]));
         File out = new File(args[1]);
-        File iconset = new File(out, "doordash.iconset");
+        File iconset = new File(out, "doorway-derby.iconset");
         iconset.mkdirs();
         BufferedImage master = draw(atlas, 1024);
-        ImageIO.write(master, "png", new File(out, "doordash-1024.png"));
+        ImageIO.write(master, "png", new File(out, "doorway-derby-1024.png"));
         for (int size : List.of(16, 32, 128, 256, 512)) {
             ImageIO.write(draw(atlas, size), "png", new File(iconset, "icon_" + size + "x" + size + ".png"));
             ImageIO.write(draw(atlas, size * 2), "png", new File(iconset, "icon_" + size + "x" + size + "@2x.png"));
         }
-        writeIco(atlas, new File(out, "doordash.ico"), List.of(16, 24, 32, 48, 64, 128, 256));
+        writeIco(atlas, new File(out, "doorway-derby.ico"), List.of(16, 24, 32, 48, 64, 128, 256));
         File window = new File(args.length > 2 ? args[2] : "assets/factory/icon.png");
         ImageIO.write(draw(atlas, 256), "png", window);
     }

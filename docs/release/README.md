@@ -1,4 +1,4 @@
-# Build, run and package DoorDasH
+# Build, run and package Doorway Derby
 
 ## Requirements
 
@@ -13,15 +13,15 @@
 
 ```bash
 ./mvnw javafx:run                         # run the game (Windows: mvnw.cmd javafx:run)
-./mvnw verify                             # compile, 448 tests, JaCoCo report, 85% engine+AI line gate
-./mvnw verify -Ddoordash.fxSmoke=false    # same, skipping the JavaFX window tests (headless CI)
+./mvnw verify                             # compile, 450 tests, JaCoCo report, 85% engine+AI line gate
+./mvnw verify -Ddoorwayderby.fxSmoke=false    # same, skipping the JavaFX window tests (headless CI)
 bash run.sh                               # same as ./mvnw javafx:run
 bash packaging/package.sh                 # native app image in target/dist
 bash packaging/package.sh dmg             # macOS disk image in target/dist
 ```
 
 - Game content (`cells.csv`, `cards.csv`, `monsters.csv`) and art (`assets/factory`) are packaged into the JAR as classpath resources. A CSV in the working directory overrides the packaged one.
-- Player data lives in `~/.doordash` (`playback.properties`, `profile.stats`, `match.save` and their backups). Use `-Ddoordash.home=<folder>` for another location; every test and check driver does, so they never touch a real profile.
+- Player data lives in `~/.doorwayderby` (`playback.properties`, `profile.stats`, `match.save` and their backups). Use `-Ddoorwayderby.home=<folder>` for another location; every test and check driver does, so they never touch a real profile. A profile from before the rename (`~/.doordash`) is copied to the new folder on first start and the old folder is kept as a backup.
 - The simulator needs no window: `java -cp target/classes game.sim.BalanceSimulator ...`. Its options are documented at the top of [BalanceSimulator.java](../../src/game/sim/BalanceSimulator.java), with examples in [BALANCE.md](../BALANCE.md).
 
 ## Native packages
@@ -30,9 +30,9 @@ bash packaging/package.sh dmg             # macOS disk image in target/dist
 
 | OS | Icon | Default output | Other types |
 | --- | --- | --- | --- |
-| macOS | `packaging/icons/doordash.icns` | `target/dist/DoorDasH.app` | `dmg`, `pkg` |
-| Linux | `packaging/icons/doordash-1024.png` | `target/dist/DoorDasH/` | `deb` (needs `dpkg-deb`), `rpm` (needs `rpmbuild`) |
-| Windows | `packaging/icons/doordash.ico` | `target\dist\DoorDasH\` | `exe`, `msi` (need the WiX Toolset) |
+| macOS | `packaging/icons/doorway-derby.icns` | `target/dist/Doorway Derby.app` | `dmg`, `pkg` |
+| Linux | `packaging/icons/doorway-derby-1024.png` | `target/dist/Doorway Derby/` | `deb` (needs `dpkg-deb`), `rpm` (needs `rpmbuild`) |
+| Windows | `packaging/icons/doorway-derby.ico` | `target\dist\Doorway Derby\` | `exe`, `msi` (need the WiX Toolset) |
 
 jpackage only builds for the operating system and CPU it runs on, so each package must be built on its own platform.
 
@@ -42,17 +42,17 @@ jpackage only builds for the operating system and CPU it runs on, so each packag
 .\mvnw.cmd clean verify
 .\mvnw.cmd org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DincludeGroupIds=org.openjfx -DoutputDirectory=target\jpackage\all
 mkdir target\jpackage\input, target\jpackage\modules
-copy target\doordash-game-1.0.0.jar target\jpackage\input\
+copy target\doorway-derby-1.0.0.jar target\jpackage\input\
 copy target\jpackage\all\javafx-*-win.jar target\jpackage\modules\
-jpackage --type app-image --name DoorDasH --app-version 1.0.0 --vendor "Yassin Darwish" `
-  --icon packaging\icons\doordash.ico --input target\jpackage\input --main-jar doordash-game-1.0.0.jar `
+jpackage --type app-image --name "Doorway Derby" --app-version 1.0.0 --vendor "Yassin Darwish" `
+  --icon packaging\icons\doorway-derby.ico --input target\jpackage\input --main-jar doorway-derby-1.0.0.jar `
   --main-class game.gui.Main --module-path target\jpackage\modules --add-modules javafx.controls,java.desktop `
   --java-options "--enable-native-access=javafx.graphics" --dest target\dist
 ```
 
 **Linux** (JDK 17+, `bash packaging/package.sh` or `bash packaging/package.sh deb`).
 
-The regenerable icon sources: `java packaging/tools/MakeIcons.java assets/factory/crew.png packaging/icons assets/factory/icon.png`, then on macOS `iconutil -c icns packaging/icons/doordash.iconset -o packaging/icons/doordash.icns`.
+The regenerable icon sources: `java packaging/tools/MakeIcons.java assets/factory/crew.png packaging/icons assets/factory/icon.png`, then on macOS `iconutil -c icns packaging/icons/doorway-derby.iconset -o packaging/icons/doorway-derby.icns`.
 
 ## What was verified for this release (15 December 2026)
 
@@ -60,9 +60,9 @@ The regenerable icon sources: `java packaging/tools/MakeIcons.java assets/factor
 | --- | --- |
 | Clean copy of the working tree, empty Maven repository, `./mvnw clean verify` on JDK 25 | Wrapper downloaded and verified Maven 3.9.12; all dependencies resolved from Maven Central; 448 tests, 0 failures, 0 skipped; coverage gate met. |
 | Same clean copy on Temurin 17.0.21.1 | 448 tests, 0 failures, 0 skipped (the JavaFX smoke tests ran on the display). |
-| `./mvnw javafx:run` from the clean copy, JDK 25 and JDK 17 | The game window "DoorDasH · The night shift" opened at 1366×868 with no JavaFX setup (checked through the macOS window list). |
-| `bash packaging/package.sh` and `dmg` | `DoorDasH.app` (100 MB) and `DoorDasH-1.0.0.dmg` (41 MB). The runtime image holds `java.base java.datatransfer java.xml java.prefs java.desktop javafx.base jdk.unsupported javafx.graphics javafx.controls`. |
-| Launch the app image, and the app inside the mounted DMG | Both opened the game window; bundle identifier `io.github.yassindarwish217.doordash`, version 1.0.0, original icon. |
+| `./mvnw javafx:run` from the clean copy, JDK 25 and JDK 17 | The game window "Doorway Derby · The night shift" opened at 1366×868 with no JavaFX setup (checked through the macOS window list). |
+| `bash packaging/package.sh` and `dmg` | `Doorway Derby.app` (100 MB) and `Doorway Derby-1.0.0.dmg` (41 MB). The runtime image holds `java.base java.datatransfer java.xml java.prefs java.desktop javafx.base jdk.unsupported javafx.graphics javafx.controls`. |
+| Launch the app image, and the app inside the mounted DMG | Both opened the game window; bundle identifier `io.github.yassindarwish217.doorwayderby`, version 1.0.0, original icon. |
 | CI workflow | YAML parses; `actions/checkout@v7`, `actions/setup-java@v6` and `actions/upload-artifact@v7` are current releases; the simulation step's command ran locally (256 matches, 0 anomalies). Not yet run on GitHub. |
 | Windows, Linux, Intel Mac | **Not tested.** Instructions above are based on jpackage's documented options. |
 
@@ -79,6 +79,6 @@ The README GIF was recorded from the real application by [DemoCapture](tools/Dem
 ./mvnw verify
 FX=<javafx-base>:<javafx-graphics>:<javafx-controls JARs for your OS>
 javac --release 17 --module-path "$FX" --add-modules javafx.controls -cp target/classes -d target/demo docs/release/tools/DemoCapture.java
-java --module-path "$FX" --add-modules javafx.controls -Ddoordash.home=target/demo/home \
+java --module-path "$FX" --add-modules javafx.controls -Ddoorwayderby.home=target/demo/home \
   -cp target/classes:target/demo game.gui.controller.DemoCapture docs/media/gameplay.gif 100 720 150
 ```

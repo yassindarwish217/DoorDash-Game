@@ -39,7 +39,7 @@ import java.util.function.BooleanSupplier;
  *       end, and visits results, statistics, achievements, settings, legend, help and larger text.</li>
  *   <li>{@code third}: damaged save, statistics and preference files on another launch.</li>
  * </ol>
- * Run with {@code -Ddoordash.home=<folder>} so the player's real profile is never touched.
+ * Run with {@code -Ddoorwayderby.home=<folder>} so the player's real profile is never touched.
  */
 public final class ProgressCheck extends Application {
     private Stage stage;

@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit;
  * The human seat presses R, then M when a move-or-brake choice appears, as a player would. Frames are
  * JavaFX snapshots of the scene at 1280x720, scaled down and written as a looping GIF with ImageIO.
  *
- * <pre>java ... -Ddoordash.home=&lt;scratch&gt; game.gui.controller.DemoCapture out.gif [frames] [width] [interval ms]</pre>
+ * <pre>java ... -Ddoorwayderby.home=&lt;scratch&gt; game.gui.controller.DemoCapture out.gif [frames] [width] [interval ms]</pre>
  * See docs/release/README.md for the full command.
  */
 public final class DemoCapture extends Application {
