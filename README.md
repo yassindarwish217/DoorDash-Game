@@ -58,8 +58,8 @@ All captures are from the running application ([gallery](docs/playtest/screens/f
 You need a **JDK 17 or newer** (tested with Temurin 17.0.21 and 25.0.2). Nothing else: the Maven Wrapper downloads Maven 3.9.12, and Maven downloads the JavaFX 21 libraries for your operating system.
 
 ```bash
-git clone https://github.com/yassindarwish217/DoorDash-Game.git
-cd DoorDash-Game
+git clone https://github.com/yassindarwish217/doorway-derby.git
+cd doorway-derby
 ./mvnw javafx:run
 ```
 
@@ -178,7 +178,7 @@ Performance on an Apple-silicon Mac ([perf.json](docs/quality/data/perf.json)): 
 
 ## Credits and licensing
 
-- **Design and code:** Yassin Darwish. The twelve-milestone overhaul was carried out with AI coding assistants (OpenAI Codex and Anthropic Claude) working under the author's direction and review. The commit history shows each milestone.
+- **Design and code:** Yassin Darwish. The commit history shows each of the twelve milestones of the overhaul.
 - **Art:** the factory hall, monster portraits and logo in [assets/factory](assets/factory) were generated for this project with OpenAI's image generation tool on 15 December 2026 ([prompts and provenance](docs/factory/README.md)). No stock art or external images were used. The app icon is composed from the project's own portrait art by [MakeIcons.java](packaging/tools/MakeIcons.java).
 - **Music and sound:** original melodies and synthesized effects in [Score.java](src/game/gui/sound/Score.java) and [Sound.java](src/game/gui/sound/Sound.java). No recordings or sample libraries ([credits](docs/motion/README.md#music-and-effects-credits)).
 - **Fonts:** the operating system's default font through JavaFX.
