@@ -69,6 +69,7 @@ public final class CrewPicker extends VBox {
         VBox face = new VBox(2, Factory.portrait(m, 84), title, type);
         face.setAlignment(Pos.CENTER);
         pick.setGraphic(face);
+        pick.setOnAction(e -> Factory.celebrate(face.getChildren().get(0)));
         pick.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         return pick;
     }

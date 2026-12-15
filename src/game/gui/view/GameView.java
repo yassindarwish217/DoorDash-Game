@@ -12,10 +12,14 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
+import java.util.EnumSet;
+
 import static game.engine.Game.Action.*;
+import static game.gui.Settings.CURRENT;
 import static game.gui.factory.Factory.*;
 
 /** The board, two seat rails and a single modal layer share one resizable scene. */
@@ -41,6 +45,10 @@ public final class GameView {
     private final Button history;
     private final Button pause;
     private final HBox actions = row(8);
+    private final Button skip = button("Skip FX  F", "small", this::skip);
+    private final TurnPlayback playback;
+    private final EnumSet<KeyCode> pressed = EnumSet.noneOf(KeyCode.class);
+    private Game.Choice shownChoice;
     private Stage stage;
     private Node previousFocus;
     private StackPane dialog;
@@ -61,13 +69,16 @@ public final class GameView {
         brake = button("", "brake", controller::handleBrake);
         history = button("History  H", "small", this::history);
         pause = button("Pause  Esc", "small", this::pause);
+        skip.setDisable(true);
+        skip.setAccessibleText("Skip animation, F");
+        playback = new TurnPlayback(game, board, controller.firstSeat(), first, second, die, prompt, deck, root);
     }
 
     public void show(Stage stage) {
         this.stage = stage;
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox header = row(18, logo(144), label("Classic", "detail"), gap, turn, fullscreen(stage), pause);
+        HBox header = row(18, logo(144), label("Classic", "detail"), gap, turn, skip, fullscreen(stage), pause);
         header.getStyleClass().add("match-header");
         table.setTop(header);
         actions.getStyleClass().add("actions");
@@ -90,7 +101,10 @@ public final class GameView {
 
     private void showTable() {
         Factory.show(stage, root, true);
-        stage.getScene().getRoot().addEventFilter(KeyEvent.KEY_PRESSED, this::shortcut);
+        pressed.clear();
+        var world = stage.getScene().getRoot();
+        world.addEventFilter(KeyEvent.KEY_PRESSED, this::shortcut);
+        world.addEventFilter(KeyEvent.KEY_RELEASED, e -> pressed.remove(e.getCode()));
     }
 
     private VBox rail(PortraitPanel player, VBox console) {
@@ -108,7 +122,28 @@ public final class GameView {
         return root.getScene() != null;
     }
 
-    public void present(Game.Result result) {
+    public boolean resolving() { return playback.busy(); }
+    public void pauseEffects() { playback.pause(); }
+    public void resumeEffects() { playback.resume(); }
+    public void cancelEffects() { playback.cancel(); }
+    private void skip() { if (dialog == null) playback.skip(); }
+
+    public void play(Game.Result result, Runnable done) {
+        if (shownChoice != null) {
+            board.tile(shownChoice.moveDestination()).clearChoice();
+            board.tile(shownChoice.brakeDestination()).clearChoice();
+        }
+        actions.setDisable(true);
+        skip.setDisable(CURRENT.reduced);
+        playback.play(result, () -> {
+            skip.setDisable(true);
+            actions.setDisable(false);
+            present(result);
+            done.run();
+        });
+    }
+
+    private void present(Game.Result result) {
         if (result.drawn() != null) {
             var drawn = result.drawn();
             String source = result.events().stream().filter(e -> e.kind() == GameEvent.Kind.DRAW)
@@ -135,6 +170,7 @@ public final class GameView {
         boolean cpu = controller.isComputerTurn();
         boolean focusAction = actions.getChildren().isEmpty() || actions.getChildren().stream().anyMatch(Node::isFocused);
         Game.Choice choice = game.getChoice();
+        shownChoice = choice;
         if (choice == null) {
             roll.setText(actor.isFrozen() ? "Skip  R" : game.recharging(actor) ? "Charge  R" : "Roll  R");
             if (roll.getParent() == null) actions.getChildren().setAll(roll, power);
@@ -179,8 +215,15 @@ public final class GameView {
 
     private void shortcut(KeyEvent event) {
         if (event.isAltDown() || event.isMetaDown() || event.isControlDown()) return;
+        if (switch (event.getCode()) {
+            case R, M, B, P, F, ENTER, SPACE, ESCAPE -> !pressed.add(event.getCode());
+            default -> false;
+        }) {
+            event.consume();
+            return;
+        }
         if (dialog != null) {
-            if (event.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+            if (event.getCode() == KeyCode.ESCAPE) {
                 dismiss();
                 event.consume();
             }
@@ -188,6 +231,7 @@ public final class GameView {
         }
         switch (event.getCode()) {
             case ESCAPE -> pause();
+            case F -> skip();
             case H -> history();
             case C -> cards();
             case R -> controller.handleRollDice();
@@ -209,7 +253,12 @@ public final class GameView {
                 resume.requestFocus();
             });
         });
-        open(plate(482, label("Match paused", "hero"), turnCopy(), resume, row(10, restart, setup),
+        var settings = button("Sound & motion", "secondary-action", () ->
+                SettingsView.open(stage, () -> {
+                    showTable();
+                    resume.requestFocus();
+                }));
+        open(plate(482, label("Match paused", "hero"), turnCopy(), resume, settings, row(10, restart, setup),
                 row(10, help, button("Home", "secondary-action", controller::returnToMenu),
                         button("Quit", "secondary-action", stage::close))), resume);
     }

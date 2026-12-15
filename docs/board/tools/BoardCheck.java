@@ -4,6 +4,7 @@ import game.ai.Difficulty;
 import game.engine.*;
 import game.engine.monsters.MonsterClass;
 import game.gui.Main;
+import game.gui.Settings;
 import game.gui.factory.RaceBoard;
 import javafx.application.*;
 import javafx.geometry.Bounds;
@@ -60,6 +61,7 @@ public final class BoardCheck extends Application {
         Node target = stage.getScene().getFocusOwner();
         if (target == null || target.getScene() == null) target = root();
         target.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+        root().fireEvent(new KeyEvent(KeyEvent.KEY_RELEASED, "", "", code, false, false, false, false));
     }
 
     private void capture(String name, int w, int h, int scale) {
@@ -275,6 +277,9 @@ public final class BoardCheck extends Application {
         this.stage = stage;
         output = new File(getParameters().getRaw().get(0));
         output.mkdirs();
+        Settings.CURRENT.reduced = true;
+        Settings.CURRENT.muted = true;
+        Settings.CURRENT.pace = Settings.Pace.EXPRESS;
         new Main().start(stage);
         Thread worker = new Thread(() -> {
             try {

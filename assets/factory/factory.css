@@ -154,3 +154,15 @@
 :compact .console { -fx-spacing: 7; -fx-padding: 10 12; }
 :compact .console .button { -fx-padding: 7 10; }
 :compact .player .status { -fx-font-size: 13px; }
+
+.check-box { -fx-text-fill: -foam; -fx-font-weight: bold; -fx-padding: 6; }
+.slider:focused .thumb, .check-box:focused .box { -fx-effect: dropshadow(gaussian,#fff3ab,7,.7,0,0); }
+.slider .track { -fx-background-color: #131833; }
+.slider .thumb { -fx-background-color: -energy; }
+
+#event .name { -fx-font-size: 19px; }
+#event:card {
+    -fx-background-color: #090b24, linear-gradient(#fff3a6, #d98b42), linear-gradient(#442953, #191936);
+}
+#event:card .name { -fx-text-fill: -gold; }
+#event .secondary { -fx-text-fill: -foam; -fx-font-size: 15px; }

@@ -15,6 +15,7 @@ import static game.gui.factory.Factory.*;
 public final class PortraitPanel extends VBox {
     private final Player player;
     private final EnergyMeter meter;
+    private final int target;
     private final Label turn = label("", "turn");
     private final Label position = label("", "detail");
     private final Label progress = label("", "secondary");
@@ -27,7 +28,8 @@ public final class PortraitPanel extends VBox {
     public PortraitPanel(Player player, Rules rules, String seat) {
         super(7);
         this.player = player;
-        meter = new EnergyMeter(rules.winningEnergy());
+        target = rules.winningEnergy();
+        meter = new EnergyMeter(target);
         var monster = player.getMonster();
         guide = ClassGuide.of(monster.type(), rules);
         setAlignment(Pos.CENTER);
@@ -51,13 +53,21 @@ public final class PortraitPanel extends VBox {
         Tooltip.install(this, hint(guide.passive() + "\n" + guide.effect() + "\n" + guide.tip()));
     }
 
+    public void displayEnergy(int value) {
+        meter.update(value);
+        progress.setText(value >= target ? "Ready for the finish" : (target - value) + " energy to go");
+    }
+
+    public void displayPosition(int cell) {
+        position.setText("Cell " + cell + " / " + Constants.WINNING_POSITION);
+    }
+
     public void update(boolean active) {
         pseudoClassStateChanged(ACTIVE, active);
         turn.setText(active ? "ON TURN" : "WAITING");
-        position.setText("Cell " + player.getPosition() + " / " + Constants.WINNING_POSITION);
-        meter.update(player.getEnergy());
-        progress.setText(player.hasWon() ? "Winner!" : player.energyNeeded() == 0 ? "Ready for the finish"
-                : player.energyNeeded() + " energy to go");
+        displayPosition(player.getPosition());
+        displayEnergy(player.getEnergy());
+        if (player.hasWon()) progress.setText("Winner!");
         effects.getChildren().clear();
         if (player.isShielded()) effects.getChildren().add(status("Shield active", Symbol.SHIELD));
         if (player.isFrozen()) effects.getChildren().add(status("Skip next turn", Symbol.FROST));

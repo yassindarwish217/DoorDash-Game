@@ -21,6 +21,8 @@ public final class StartView {
         play.setDefaultButton(true);
         Button help = button("How to play", "secondary-action", () -> instructions(stage, () -> new StartView(stage)));
         Button credits = button("Credits", "secondary-action", () -> credits(stage));
+        Button settings = button("Sound & motion", "secondary-action",
+                () -> SettingsView.open(stage, () -> new StartView(stage)));
         Button exit = button("Exit", "secondary-action", stage::close);
         HBox crew = row(-10);
         try {
@@ -37,7 +39,7 @@ public final class StartView {
             play.setDisable(true);
         }
         var title = logo(560);
-        VBox menu = new VBox(20, title, crew, play, row(12, help, credits, exit));
+        VBox menu = new VBox(20, title, crew, play, row(12, help, settings, credits, exit));
         menu.setAlignment(Pos.CENTER);
         VBox.setMargin(play, new javafx.geometry.Insets(32, 0, 0, 0));
         BorderPane root = new BorderPane(menu);
@@ -57,6 +59,8 @@ public final class StartView {
                 label("Java, JavaFX and Maven", "secondary"),
                 wrapped("Original factory art, lettering and monsters created with OpenAI Imagegen. "
                         + "JavaFX illustrations and development assistance by Codex.", "secondary"),
+                wrapped("Original music and effects synthesized in Java Sound. "
+                        + "Night Shift and Brass Run composed for DoorDasH with Codex.", "secondary"),
                 back);
         show(stage, new StackPane(credits), false);
         back.requestFocus();
@@ -83,7 +87,7 @@ public final class StartView {
                 rule(Symbol.FOCUS, "An allied monster grants a free power. At a rival station you lose any energy above the station’s balance."),
                 rule(Symbol.FINISH, "Overshoots stop at 99. If short of energy, press R to recharge "
                         + r.finishRecharge() + " each turn. Both racers can wait there."),
-                label("Esc  Pause or back     ·     C  Cards     ·     H  History     ·     F11  Fullscreen", "detail"), back);
+                label("Esc  Pause or back     ·     C  Cards     ·     H  History     ·     F  Skip animation     ·     F11  Fullscreen", "detail"), back);
         guide.setSpacing(12);
         show(stage, new StackPane(guide), true);
         back.requestFocus();

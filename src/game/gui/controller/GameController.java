@@ -14,6 +14,10 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
+import javafx.event.EventHandler;
+import game.gui.sound.Sound;
+import game.gui.Settings;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -51,6 +55,7 @@ public final class GameController {
     private final GameView view;
     private Decision thinking;
     private boolean closed;
+    private final EventHandler<WindowEvent> hidden = event -> close();
 
     /** A null difficulty means local two-player. */
     public static void start(Stage stage, Role side, Difficulty difficulty) {
@@ -89,6 +94,9 @@ public final class GameController {
         this.game = game;
         view = new GameView(this, game, record);
         view.show(stage);
+        stage.addEventHandler(WindowEvent.WINDOW_HIDDEN, hidden);
+        Sound.PLAYER.silenceEffects();
+        Sound.PLAYER.match(true);
         refresh();
     }
 
@@ -128,7 +136,8 @@ public final class GameController {
                     if (thinking != decision || decision.isCancelled() || closed) return;
                     Game.Command command = new Game.Command(template.actor(), template.turn(),
                             action == null ? Decision.fallback(game) : action);
-                    Duration left = STEP.subtract(Duration.millis((System.nanoTime() - started) / 1e6));
+                    Duration delay = STEP.divide(Math.max(1, Settings.CURRENT.pace.rate));
+                    Duration left = delay.subtract(Duration.millis((System.nanoTime() - started) / 1e6));
                     computerDelay.setDuration(left.greaterThan(Duration.ZERO) ? left : Duration.ONE);
                     computerDelay.setOnFinished(event -> {
                         if (thinking != decision || !current()) return;
@@ -145,18 +154,25 @@ public final class GameController {
         paused = true;
         record.stopClock();
         computerDelay.pause();
+        view.pauseEffects();
     }
 
     public void resume() {
         if (!paused || !current()) return;
         paused = false;
         record.resumeClock();
+        view.resumeEffects();
         if (thinking != null && computerDelay.getOnFinished() != null) computerDelay.play();
     }
 
     /** Stops any pending computer work for this match; its answer will be discarded. */
     private void close() {
+        if (closed) return;
         closed = true;
+        stage.removeEventHandler(WindowEvent.WINDOW_HIDDEN, hidden);
+        view.cancelEffects();
+        Sound.PLAYER.silenceEffects();
+        Sound.PLAYER.match(false);
         computerDelay.stop();
         if (thinking != null) thinking.cancel();
         thinking = null;
@@ -168,7 +184,7 @@ public final class GameController {
     public void handleBrake() { human(BRAKE); }
 
     private void human(Game.Action action) {
-        if (!paused && !isComputerTurn() && current() && game.can(action)) apply(game.command(action));
+        if (!paused && !view.resolving() && !isComputerTurn() && current() && game.can(action)) apply(game.command(action));
     }
 
     private void apply(Game.Command command) {
@@ -178,7 +194,13 @@ public final class GameController {
             return;
         }
         record.record(result.events());
-        view.present(result);
+        view.play(result, this::settled);
+    }
+
+    boolean resolving() { return view.resolving(); }
+
+    private void settled() {
+        if (!current()) return;
         if (game.getWinner() != null) {
             record.stopClock();
             close();
@@ -189,7 +211,10 @@ public final class GameController {
     }
 
     public void restartGame() {
-        if (start(stage, options)) close();
+        if (start(stage, options)) {
+            close();
+            Sound.PLAYER.match(true);
+        }
     }
 
     public void changeSetup() {

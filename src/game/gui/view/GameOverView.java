@@ -1,6 +1,7 @@
 package game.gui.view;
 
 import game.engine.Game;
+import game.gui.sound.Sound;
 import game.engine.Player;
 import game.gui.controller.GameController;
 import game.gui.controller.MatchRecord;
@@ -37,10 +38,14 @@ public final class GameOverView {
         VBox heading = new VBox(6, label(winner.getName() + " wins!", "hero"),
                 label(winner.getOriginalRole() + "  ·  " + winner.getMonster().type().displayName(), "detail"),
                 label(game.getTurnNumber() + " turns   ·   " + time + " played", "name"));
-        var result = plate(600, logo(296), row(20, portrait(winner.getMonster(), 112), heading), scores,
+        var champion = portrait(winner.getMonster(), 112);
+        var result = plate(600, logo(296), row(20, champion, heading), scores,
                 row(12, rematch, button("Change setup", "secondary-action", controller::changeSetup),
                         button("Home", "secondary-action", controller::returnToMenu)));
         show(stage, new StackPane(result), false);
+        celebrate(champion);
+        var sound = Sound.PLAYER;
+        sound.cue(controller.getDifficulty() != null && winner == second ? Sound.Cue.DEFEAT : Sound.Cue.VICTORY);
         rematch.requestFocus();
     }
 

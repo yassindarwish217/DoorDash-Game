@@ -1,6 +1,9 @@
 package game.gui.factory;
 
 import game.engine.Role;
+import game.gui.Settings;
+import game.gui.sound.Sound;
+import javafx.animation.*;
 import game.engine.monsters.Monster;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -91,9 +94,28 @@ public final class Factory {
         } else {
             stage.getScene().setRoot(world);
         }
+        if (!Settings.CURRENT.reduced) {
+            var fade = new FadeTransition(Duration.millis(175), content);
+            fade.setFromValue(.72);
+            fade.setToValue(1);
+            attached(content, fade);
+        }
     }
 
-    /** Static foreground sparks keep the center clear, including for reduced-motion play. */
+    private static void attached(Node node, Animation animation) {
+        javafx.beans.value.ChangeListener<Scene> detached = new javafx.beans.value.ChangeListener<>() {
+            @Override public void changed(javafx.beans.value.ObservableValue<? extends Scene> obs, Scene before, Scene scene) {
+                if (scene != null) return;
+                animation.stop();
+                obs.removeListener(this);
+            }
+        };
+        node.sceneProperty().addListener(detached);
+        animation.setOnFinished(e -> node.sceneProperty().removeListener(detached));
+        animation.play();
+    }
+
+    /** A slow drift confined to the outside edges of the hall. */
     private static Pane embers() {
         Pane layer = new Pane();
         layer.setMouseTransparent(true);
@@ -106,6 +128,14 @@ public final class Factory {
             spark.centerYProperty().bind(layer.heightProperty().multiply(y));
             spark.setManaged(false);
             layer.getChildren().add(spark);
+        }
+        if (!Settings.CURRENT.reduced) {
+            var drift = new TranslateTransition(Duration.seconds(6), layer);
+            drift.setByY(-22);
+            drift.setByX(6);
+            drift.setAutoReverse(true);
+            drift.setCycleCount(Animation.INDEFINITE);
+            attached(layer, drift);
         }
         return layer;
     }
@@ -147,15 +177,49 @@ public final class Factory {
     public static Button button(String text, String style, Runnable action) {
         Button button = new Button(text);
         button.getStyleClass().add(style);
+        feedback(button);
         button.setOnAction(e -> action.run());
         return button;
     }
 
     public static RadioButton selector(String text, ToggleGroup group, Object value) {
         RadioButton button = new RadioButton(text);
+        feedback(button);
         button.setToggleGroup(group);
         button.setUserData(value);
         return button;
+    }
+
+    private static void feedback(javafx.scene.control.ButtonBase button) {
+        var spring = new ScaleTransition(Duration.millis(95), button);
+        button.armedProperty().addListener((obs, old, armed) -> {
+            spring.stop();
+            if (Settings.CURRENT.reduced) {
+                button.setScaleX(1);
+                button.setScaleY(1);
+                return;
+            }
+            spring.setToX(armed ? .96 : 1);
+            spring.setToY(armed ? .96 : 1);
+            spring.playFromStart();
+        });
+        button.sceneProperty().addListener((obs, old, scene) -> {
+            if (scene == null) {
+                spring.stop();
+                button.setScaleX(1);
+                button.setScaleY(1);
+            }
+        });
+        button.addEventFilter(javafx.event.ActionEvent.ACTION, e -> Sound.PLAYER.cue(Sound.Cue.CLICK));
+    }
+
+    public static void celebrate(Node portrait) {
+        if (Settings.CURRENT.reduced) return;
+        var rise = new TranslateTransition(Duration.millis(240), portrait);
+        rise.setByY(-11);
+        rise.setCycleCount(2);
+        rise.setAutoReverse(true);
+        attached(portrait, rise);
     }
 
     public static Tooltip hint(String text) {

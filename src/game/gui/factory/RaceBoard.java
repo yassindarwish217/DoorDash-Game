@@ -3,6 +3,8 @@ package game.gui.factory;
 import game.engine.Board;
 import game.engine.Constants;
 import game.engine.Game;
+import game.engine.Player;
+import javafx.scene.Node;
 import javafx.css.PseudoClass;
 import javafx.scene.Group;
 import javafx.scene.canvas.Canvas;
@@ -28,8 +30,12 @@ public final class RaceBoard extends Region {
     private final Scale scale = new Scale();
     private final Group art;
     private int cursor;
+    private final Game game;
+    private final Pane flights = new Pane();
+    private int first, second;
 
     public RaceBoard(Game game, Consumer<String> inspect) {
+        this.game = game;
         setMinSize(0, 0);
         setPrefSize(WIDTH, HEIGHT);
         setId("race-board");
@@ -52,6 +58,9 @@ public final class RaceBoard extends Region {
             });
             surface.getChildren().add(tile);
         }
+        flights.setMouseTransparent(true);
+        flights.setManaged(false);
+        surface.getChildren().add(flights);
         art = new Group(surface);
         art.setManaged(false);
         art.getTransforms().add(scale);
@@ -82,8 +91,41 @@ public final class RaceBoard extends Region {
     }
 
     public void update(Game game) {
+        flights.getChildren().clear();
+        first = game.getPlayer().getPosition();
+        second = game.getOpponent().getPosition();
         for (BoardTile tile : tiles) tile.update(game);
         if (!isFocused()) select(game.getCurrent().getPosition());
+    }
+
+    public BoardTile tile(int index) { return tiles[index]; }
+
+    /** Temporarily lift the displayed token. Engine positions already contain the final result. */
+    public Node lift(Player player, int from) {
+        if (player == game.getPlayer()) first = -1;
+        else second = -1;
+        tiles[from].occupants(game, first == from, second == from);
+        Node token = Factory.portrait(player.getMonster(), 50);
+        token.setManaged(false);
+        token.setEffect(new javafx.scene.effect.DropShadow(10, Color.web("#ffcf69")));
+        flights.getChildren().add(token);
+        return token;
+    }
+
+    public void fly(Node token, int from, int to, double progress, double arc) {
+        BoardTile a = tiles[from], b = tiles[to];
+        double dx = b.getLayoutX() - a.getLayoutX(), dy = b.getLayoutY() - a.getLayoutY();
+        double bend = Math.sin(progress * Math.PI) * arc;
+        double distance = Math.max(1, Math.hypot(dx, dy));
+        token.relocate(a.getLayoutX() + 7 + dx * progress - dy / distance * bend,
+                a.getLayoutY() + 10 + dy * progress + dx / distance * bend);
+    }
+
+    public void land(Node token, Player player, int to) {
+        flights.getChildren().remove(token);
+        if (player == game.getPlayer()) first = to;
+        else second = to;
+        tiles[to].occupants(game, first == to, second == to);
     }
 
     @Override protected void layoutChildren() {

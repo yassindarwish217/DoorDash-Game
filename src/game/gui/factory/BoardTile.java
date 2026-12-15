@@ -115,8 +115,15 @@ public final class BoardTile extends StackPane {
         Game.Choice choice = game.getChoice();
         pseudoClassStateChanged(MOVE, choice != null && choice.moveDestination() == index);
         pseudoClassStateChanged(BRAKE, choice != null && choice.brakeDestination() == index);
-        boolean first = game.getPlayer().getPosition() == index;
-        boolean second = game.getOpponent().getPosition() == index;
+        occupants(game, game.getPlayer().getPosition() == index, game.getOpponent().getPosition() == index);
+    }
+
+    public void clearChoice() {
+        pseudoClassStateChanged(MOVE, false);
+        pseudoClassStateChanged(BRAKE, false);
+    }
+
+    void occupants(Game game, boolean first, boolean second) {
         if (firstHere == first && secondHere == second) return;
         firstHere = first;
         secondHere = second;
