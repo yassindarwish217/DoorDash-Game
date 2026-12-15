@@ -368,7 +368,7 @@ public final class Report {
         Map<String, Object> result = new LinkedHashMap<>();
         table.forEach((card, row) -> {
             Map<String, Object> r = new LinkedHashMap<>();
-            r.put("draws", row[0]);
+            r.put(experiment.rules().holdsCards() ? "resolutionsIncludingTrades" : "draws", row[0]);
             r.put("meanEnergySwing", (double) row[1] / row[0]);
             r.put("meanPositionSwing", (double) row[2] / row[0]);
             r.put("drawerDecisiveWinRate", ratio(row[4], row[3]));

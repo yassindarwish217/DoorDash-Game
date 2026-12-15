@@ -16,6 +16,12 @@ import java.util.List;
 public final class CrewPicker extends VBox {
     private final List<Monster> roster;
     private Role team;
+    private Rules rules = Rules.CLASSIC;
+
+    public void rules(Rules selected) {
+        rules = selected;
+        inspect((Monster) picks.getSelectedToggle().getUserData());
+    }
     private final HBox cards = new HBox(8);
     private final VBox guide = new VBox(4);
     private final ToggleGroup picks = new ToggleGroup();
@@ -75,7 +81,7 @@ public final class CrewPicker extends VBox {
     }
 
     private void inspect(Monster m) {
-        Rules rules = Rules.CLASSIC;
+
         if (m == null) {
             boolean scarer = team == Role.SCARER;
             guide.getChildren().setAll(

@@ -120,6 +120,7 @@ public final class MotionCheck extends Application {
     private void press(Game.Action action) {
         key(switch (action) {
             case POWER -> KeyCode.P;
+            case PLAY_CARD, TRADE_CARD -> throw new AssertionError("Classic has no held cards");
             case ROLL -> KeyCode.R;
             case MOVE -> KeyCode.M;
             case BRAKE -> KeyCode.B;

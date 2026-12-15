@@ -166,3 +166,23 @@
 }
 #event:card .name { -fx-text-fill: -gold; }
 #event .secondary { -fx-text-fill: -foam; -fx-font-size: 15px; }
+
+.setup .text-field {
+    -fx-background-color: #111631;
+    -fx-background-radius: 9;
+    -fx-text-fill: -foam;
+    -fx-prompt-text-fill: -mist;
+    -fx-padding: 8;
+}
+.setup .text-field:focused { -fx-border-color: -gold; -fx-border-radius: 9; }
+.setup .radio-button:selected { -fx-text-fill: -energy; }
+
+.setup .mode-summary {
+    -fx-background-color: rgba(9,12,35,.92);
+    -fx-background-radius: 10;
+    -fx-padding: 5 16;
+}
+.button:playable {
+    -fx-background-color: #a7481d, linear-gradient(#ffe07d, #ff9c2c);
+    -fx-text-fill: -ink;
+}

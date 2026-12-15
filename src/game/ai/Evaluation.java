@@ -60,13 +60,13 @@ final class Evaluation {
 
     double meanMove(Side s, boolean boosted) {
         MonsterClass type = s.type();
-        if (type == MonsterClass.DASHER) return (boosted ? rules.dasherBoostMoves() : rules.dasherMoves()).mean();
-        if (type == MonsterClass.MULTITASKER) return boosted ? 3.5 : rules.multitaskerMoves().mean();
-        return 3.5;
+        if (type == MonsterClass.DASHER) return rules.extraSteps() + (boosted ? rules.dasherBoostMoves() : rules.dasherMoves()).mean();
+        if (type == MonsterClass.MULTITASKER) return rules.extraSteps() + (boosted ? 3.5 : rules.multitaskerMoves().mean());
+        return rules.extraSteps() + 3.5;
     }
 
     /** Cells this side moves for a die face, as the engine computes it. */
-    int distance(Side s, int die) { return s.who().getMonster().distance(die, s.speedTurns() > 0, rules); }
+    int distance(Side s, int die) { return rules.extraSteps() + s.who().getMonster().distance(die, s.speedTurns() > 0, rules); }
 
     /** Energy change from landing on a fresh door now, with the current (possibly confused) role. */
     int doorEffect(Side s, Role role, int index) {
@@ -198,6 +198,8 @@ final class Evaluation {
                 me = me.shielded() ? me.shielded(false) : me.energy(station.getEnergy());
             }
         } else if (tile instanceof CardCell) {
+            if (rules.holdsCards() && mover.heldCard() == null)
+                return advantage(me.energy(me.energy() + rules.cardTrade()), rival, used);
             double total = 0, value = 0;
             Card previous = null;
             List<Card> deck = board.getCardDistribution();

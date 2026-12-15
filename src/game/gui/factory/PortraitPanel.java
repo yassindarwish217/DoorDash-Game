@@ -43,7 +43,9 @@ public final class PortraitPanel extends VBox {
         effects.setAlignment(Pos.CENTER);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        var head = row(6, label(seat, "eyebrow"), gap, turn);
+        var owner = label(seat, "eyebrow");
+        owner.setTooltip(hint(seat));
+        var head = row(6, owner, gap, turn);
         var face = portrait(monster, 82);
         face.fitWidthProperty().bind(javafx.beans.binding.Bindings.min(112, widthProperty().multiply(.34)));
         face.fitHeightProperty().bind(face.fitWidthProperty());

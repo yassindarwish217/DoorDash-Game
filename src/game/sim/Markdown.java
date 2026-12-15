@@ -43,7 +43,7 @@ final class Markdown {
         section(out, "Energy progression (matches still running at each turn)", s.get("energyProgression"));
         section(out, "Economy per appearance", s.get("economyPerAppearance"));
         section(out, "Comebacks", s.get("comebacks"));
-        section(out, "Cards (immediate swing for the drawer)", s.get("cards"));
+        section(out, "Cards (swing on resolution, including trades)", s.get("cards"));
         Map<String, Object> abnormal = BalanceSimulator.cast(s.get("abnormal"));
         out.append("\n## Abnormal outcomes\n\n");
         abnormal.forEach((k, v) -> out.append("- ").append(k).append(": ").append(format(v)).append('\n'));

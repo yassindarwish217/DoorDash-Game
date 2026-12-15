@@ -14,10 +14,10 @@ import static game.engine.GameEvent.Kind.*;
 
 /** Single-writer match. UI, computer and headless callers use the same commands. */
 public final class Game {
-    /** POWER is optional and comes first. MOVE or BRAKE answer a roll that left a movement choice. */
-    public enum Action { POWER, ROLL, MOVE, BRAKE }
+    /** POWER, PLAY_CARD and TRADE_CARD share one optional pre-roll slot. MOVE or BRAKE answer a roll that left a movement choice. */
+    public enum Action { POWER, ROLL, MOVE, BRAKE, PLAY_CARD, TRADE_CARD }
     public enum Rejection { GAME_OVER, WRONG_ACTOR, STALE_TURN, FROZEN, ALREADY_USED, INSUFFICIENT_ENERGY,
-        CHOICE_PENDING, NO_CHOICE }
+        CHOICE_PENDING, NO_CHOICE, NO_CARD }
 
     /**
      * A rolled die waiting for the mover's decision: the full distance or one cell short.
@@ -67,6 +67,8 @@ public final class Game {
     private int lastDiceRoll;
     private int turn = 1;
     private boolean powerUsed;
+    private boolean cardUsed;
+    public boolean actionUsed() { return powerUsed || cardUsed; }
     private Choice pending;
 
     public Game(Role side) throws IOException { this(side, new Random().nextLong()); }
@@ -127,6 +129,7 @@ public final class Game {
         turn = source.turn;
         lastDiceRoll = source.lastDiceRoll;
         powerUsed = source.powerUsed;
+        cardUsed = source.cardUsed;
         pending = source.pending;
     }
 
@@ -177,9 +180,10 @@ public final class Game {
         boolean answer = command.action() == Action.MOVE || command.action() == Action.BRAKE;
         if (pending != null) return answer ? null : Rejection.CHOICE_PENDING;
         if (answer) return Rejection.NO_CHOICE;
-        if (command.action() == Action.POWER) {
+        if (command.action() != Action.ROLL) {
             if (current.isFrozen()) return Rejection.FROZEN;
-            if (powerUsed) return Rejection.ALREADY_USED;
+            if (actionUsed()) return Rejection.ALREADY_USED;
+            if (command.action() != Action.POWER) return current.held == null ? Rejection.NO_CARD : null;
             if (current.getEnergy() < rules.powerupCost()) return Rejection.INSUFFICIENT_ENERGY;
         }
         return null;
@@ -197,6 +201,9 @@ public final class Game {
         if (command.action() == Action.POWER) {
             effects.power(true);
             powerUsed = true;
+        } else if (command.action() == Action.PLAY_CARD || command.action() == Action.TRADE_CARD) {
+            effects.useCard(command.action() == Action.TRADE_CARD);
+            cardUsed = true;
         } else {
             if (command.action() != Action.ROLL) {
                 effects.advance(command.action() == Action.MOVE ? pending.distance() : pending.distance() - 1);
@@ -227,7 +234,7 @@ public final class Game {
             effects.finishTurn();
             if (getWinner() == null) {
                 current = other;
-                powerUsed = false;
+                powerUsed = cardUsed = false;
                 turn++;
                 events.add(new GameEvent(TURN, current.getName(), turn - 1, turn, "Next turn"));
             }

@@ -54,6 +54,9 @@ public final class MatchRecord {
                     name + " moved " + e.before() + " → " + e.after() + " (" + e.detail() + ")";
             case CONFUSION -> name + " · confusion turns left " + e.after();
             case SPEED -> name + " · boosted moves left " + e.after();
+            case PLAY -> name + " played " + e.detail();
+            case TRADE -> name + " traded " + e.detail();
+            case HOLD -> name + " kept " + e.detail();
             case DRAW -> name + " drew " + e.detail();
             case DOOR -> name + " opened " + e.detail();
             case POWER -> name + " used a power (" + e.detail() + ")";

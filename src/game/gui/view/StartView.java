@@ -15,7 +15,7 @@ import static game.gui.factory.Factory.*;
 
 public final class StartView {
     public StartView(Stage stage) {
-        Button play = button("Play Classic", "play", () -> new SetupView(stage, MatchOptions.defaults()));
+        Button play = button("Play", "play", () -> new SetupView(stage, MatchOptions.defaults()));
         play.getStyleClass().add("primary");
         play.setGraphic(Symbol.FINISH.draw(30));
         play.setDefaultButton(true);
@@ -67,11 +67,14 @@ public final class StartView {
     }
 
     public static void instructions(Stage stage, Runnable returnToPrevious) {
-        Rules r = Rules.CLASSIC;
+        instructions(stage, Rules.CLASSIC, returnToPrevious);
+    }
+
+    public static void instructions(Stage stage, Rules r, Runnable returnToPrevious) {
         Button back = button("Back", "primary", returnToPrevious);
         back.setCancelButton(true);
-        var guide = plate(780, label("How to play Classic", "hero"),
-                label("Reach cell 99 with " + r.winningEnergy() + " energy. Follow the arrows from Start.", "name"),
+        var guide = plate(780, label("How to play " + r.title(), "hero"),
+                label("Reach cell 99 with " + r.winningEnergy() + " energy. " + (r.extraSteps() > 0 ? "Add " + r.extraSteps() + " to each move." : "Alternate turns from Start."), "name"),
                 rule(Symbol.ENERGY, "Before rolling, press P to spend " + r.powerupCost()
                         + " energy on your power once. Press R to roll or skip a frozen turn."),
                 rule(Symbol.RUSH, "When two routes are available, M moves the full distance and B brakes one step early. "
@@ -82,7 +85,10 @@ public final class StartView {
                         + "Confusion temporarily reverses which doors help you."),
                 rule(Symbol.BELT, "Belts carry you forward. Red warning signs send you back and cost "
                         + r.slipPenalty() + " energy. Inspect any cell for details."),
-                rule(Symbol.CARD, "Cards resolve immediately. They can swap positions, steal energy, grant a shield, "
+                rule(Symbol.CARD, r.holdsCards()
+                        ? "Keep one public card. Extra draws resolve now. Before rolling choose power, play or trade (T) for "
+                        + r.cardTrade() + " energy. Roll to save it."
+                        : "Cards resolve immediately. They can swap positions, steal energy, grant a shield, "
                         + "confuse both teams or send a racer back " + r.resetSetback() + " cells."),
                 rule(Symbol.FOCUS, "An allied monster grants a free power. At a rival station you lose any energy above the station’s balance."),
                 rule(Symbol.FINISH, "Overshoots stop at 99. If short of energy, press R to recharge "

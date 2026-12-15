@@ -1,6 +1,7 @@
 package game.engine;
 
 import game.engine.monsters.Monster;
+import game.engine.cards.Card;
 
 /** Read-only to clients. The engine also uses this state for stationary monsters. */
 public final class Player {
@@ -12,6 +13,9 @@ public final class Player {
     boolean shielded;
     int confusionTurns;
     int speedTurns;
+    Card held;
+
+    public Card heldCard() { return held; }
 
     Player(Monster monster, Rules rules) {
         this.monster = monster;
@@ -28,6 +32,7 @@ public final class Player {
         shielded = source.shielded;
         confusionTurns = source.confusionTurns;
         speedTurns = source.speedTurns;
+        held = source.held;
     }
 
     public Monster getMonster() { return monster; }

@@ -50,7 +50,7 @@ public final class Effects {
     }
 
     /** Cells the actor would move for this die, using a speed charge if one is active. */
-    int distance(int dice) { return actor.getMonster().distance(dice, actor.getSpeedTurns() > 0, rules); }
+    int distance(int dice) { return rules.extraSteps() + actor.getMonster().distance(dice, actor.getSpeedTurns() > 0, rules); }
 
     /** Move a validated distance, then resolve transports and the final tile. */
     void advance(int distance) {
@@ -112,7 +112,20 @@ public final class Effects {
         drawn = board.drawCard();
         events.add(new GameEvent(DRAW, actor.getName(), board.cardsRemaining() + 1,
                 board.cardsRemaining(), drawn.getName()));
-        drawn.performAction(this);
+        if (rules.holdsCards() && actor.held == null) {
+            actor.held = drawn;
+            events.add(new GameEvent(HOLD, actor.getName(), 0, 1, drawn.getName()));
+        } else {
+            drawn.performAction(this);
+        }
+    }
+
+    void useCard(boolean trade) {
+        Card card = actor.held;
+        actor.held = null;
+        events.add(new GameEvent(trade ? TRADE : PLAY, actor.getName(), 1, 0, card.getName()));
+        if (trade) energy.trade(actor);
+        else card.performAction(this);
     }
 
     /** Waiting on the finish below the target: flat energy, no class bonus, instead of a roll. */

@@ -85,7 +85,8 @@ public final class BoardTile extends StackPane {
         } else if (cell instanceof CardCell) {
             style = "draw";
             drawing = Symbol.CARD.draw(size * .58);
-            text = "Draw a card. Its effect resolves immediately.";
+            text = game.getRules().holdsCards() ? "Hold one card. If full, resolve the draw now."
+                    : "Draw a card. Its effect resolves immediately.";
         } else if (index == 0) {
             style = "launch";
             drawing = Symbol.FLAG.draw(size * .58);

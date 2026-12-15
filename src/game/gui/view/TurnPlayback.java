@@ -120,6 +120,8 @@ final class TurnPlayback {
                     }
                     beats.add(new Beat(e, 310, e.after() > e.before() ? Cue.GAIN : Cue.LOSS));
                 }
+                case HOLD -> { } // The reveal and persistent slot show the held card.
+                case PLAY, TRADE -> beats.add(new Beat(e, 560, Cue.CARD));
                 case DRAW -> beats.add(new Beat(e, 935, Cue.CARD));
                 case RESHUFFLE -> beats.add(new Beat(e, 270, Cue.CARD));
                 case DOOR -> beats.add(new Beat(e, 430, Cue.DOOR));
@@ -264,6 +266,8 @@ final class TurnPlayback {
             }
             case REWARD, RECHARGE, LOSS, PAYMENT, TRANSFER ->
                     glow(panel(p), e.after() > e.before() ? "#50ffef" : "#ff7286");
+            case PLAY, TRADE -> announce(Symbol.CARD.draw(54), e.detail(),
+                    name + (e.kind() == PLAY ? " played a card" : " traded a card"));
             case DRAW -> {
                 deck.setText("Cards  C   ·   " + e.after() + " left");
                 prompt.setText(name + " draws a card");
@@ -329,7 +333,9 @@ final class TurnPlayback {
                 badge.setScaleX(Math.abs(Math.cos(Math.PI * Math.min(1, t * 2.3))));
                 if (t > .22 && !detail.isManaged()) {
                     prompt.setText(MatchRecord.describe(e));
-                    announce(Symbol.CARD.draw(58), e.detail(), result.drawn().getDescription());
+                    announce(Symbol.CARD.draw(58), (p.heldCard() == result.drawn()
+                            && result.events().stream().anyMatch(event -> event.kind() == HOLD) ? "Held · " : "")
+                            + e.detail(), game.getRules().description(result.drawn()));
                 }
             }
             case DOOR -> badge.setScaleX(1 - .22 * wave);

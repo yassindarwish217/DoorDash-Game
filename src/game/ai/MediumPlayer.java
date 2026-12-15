@@ -2,6 +2,7 @@ package game.ai;
 
 import game.engine.Game;
 import game.engine.Player;
+import game.engine.cards.*;
 
 import java.util.SplittableRandom;
 
@@ -34,6 +35,25 @@ final class MediumPlayer extends ComputerPlayer {
         if (choice != null)
             return eval.routeValue(choice.brakeRoute()) > eval.routeValue(choice.moveRoute())
                     ? Game.Action.BRAKE : Game.Action.MOVE;
+        if (game.can(Game.Action.PLAY_CARD)) {
+            Player me = game.getCurrent();
+            Player rival = me == game.getPlayer() ? game.getOpponent() : game.getPlayer();
+            Card held = me.heldCard();
+            if (me.atFinish() && me.energyNeeded() <= game.getRules().cardTrade()) return Game.Action.TRADE_CARD;
+            if (held instanceof SwapperCard) {
+                if (rival.getPosition() - me.getPosition() > 6 || rival.atFinish() && !me.atFinish())
+                    return Game.Action.PLAY_CARD;
+                if (!me.atFinish()) return Game.Action.ROLL;
+            }
+            if (held instanceof StartOverCard && held.isLucky()) {
+                if (rival.getPosition() >= 12) return Game.Action.PLAY_CARD;
+                if (!me.atFinish()) return Game.Action.ROLL;
+            }
+            if (held instanceof EnergyStealCard && rival.getEnergy() >= 50 && !rival.isShielded()
+                    || held instanceof ShieldCard && !me.isShielded() && !me.atFinish())
+                return Game.Action.PLAY_CARD;
+            if (!game.can(Game.Action.POWER) || powerGain(eval) <= 1) return Game.Action.TRADE_CARD;
+        }
         if (!game.can(Game.Action.POWER)) return Game.Action.ROLL;
         return powerGain(eval) > POWER_MARGIN ? Game.Action.POWER : Game.Action.ROLL;
     }

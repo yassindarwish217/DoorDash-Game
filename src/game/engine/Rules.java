@@ -51,12 +51,14 @@ public record Rules(
         int schemerStationSteal,
         Moves dasherMoves,
         Moves dasherBoostMoves,
-        int dasherBoostDuration) {
+        int dasherBoostDuration,
+        int extraSteps,
+        int cardTrade) {
 
     /** Goal 02 behavior: 1,000 energy to win, 500 per power, original class numbers, laps at 99. */
     public static final Rules ORIGINAL = new Rules("ORIGINAL", 1000, 500, 100, -1, 100, 0, false, 0,
             200, 200, Moves.of(0, 1, 1, 2, 2, 3), 2, 10, 10, 10,
-            Moves.of(2, 4, 6, 8, 10, 12), Moves.of(3, 6, 9, 12, 15, 18), 3);
+            Moves.of(2, 4, 6, 8, 10, 12), Moves.of(3, 6, 9, 12, 15, 18), 3, 0, 0);
 
     /**
      * Goal 03 tuned default used by the desktop game. Selected on training seeds 1-300 and checked on
@@ -78,9 +80,33 @@ public record Rules(
             125,    // schemerSteal: kept below finishRecharge so theft cannot freeze an ending
             15,     // schemerStationSteal
             Moves.of(2, 3, 5, 6, 8, 9),        // Dasher: one and a half times the die, rounded up
-            Moves.of(3, 6, 9, 12, 15, 18), 4); // Momentum Rush: triple speed for four moves
+            Moves.of(3, 6, 9, 12, 15, 18), 4, 0, 0); // Momentum Rush: triple speed for four moves
+
+    public static final Rules STRATEGY = CLASSIC.renamed("STRATEGY").with("cardTrade", "80")
+            .with("dasherMoves", "1/2/3/5/6/7");
+    public static final Rules QUICK = CLASSIC.renamed("QUICK").with("winningEnergy", "1100")
+            .with("extraSteps", "2").with("resetSetback", "12");
+
+    public boolean holdsCards() { return cardTrade > 0; }
+
+    public String description(game.engine.cards.Card card) {
+        if (card instanceof game.engine.cards.StartOverCard && resetSetback != 30)
+            return (card.isLucky() ? "Send your rival " : "Move ") + (resetSetback == 0 ? "back to start"
+                    : "back " + resetSetback + " cells");
+        return card.getDescription();
+    }
+
+    public String title() {
+        return switch (name) {
+            case "CLASSIC" -> "Classic";
+            case "QUICK" -> "Quick Match";
+            case "STRATEGY" -> "Strategy";
+            default -> name;
+        };
+    }
 
     public Rules {
+        if (cardTrade < 0 || extraSteps < 0 || extraSteps > 99) throw new IllegalArgumentException("Bad mode rule");
         if (name == null || name.isBlank()) throw new IllegalArgumentException("Ruleset needs a name");
         if (winningEnergy < 1 || powerupCost < 1 || slipPenalty < 0) throw new IllegalArgumentException("Bad energy rule");
         if (startingEnergy < -1 || opposingDoorPenaltyPercent < 0 || finishRecharge < 0 || resetSetback < 0)
@@ -97,7 +123,9 @@ public record Rules(
         switch (name.toUpperCase()) {
             case "ORIGINAL": return ORIGINAL;
             case "CLASSIC": return CLASSIC;
-            default: throw new IllegalArgumentException("Unknown ruleset " + name + " (ORIGINAL or CLASSIC)");
+            case "STRATEGY": return STRATEGY;
+            case "QUICK": return QUICK;
+            default: throw new IllegalArgumentException("Unknown ruleset " + name + " (ORIGINAL, CLASSIC, STRATEGY or QUICK)");
         }
     }
 

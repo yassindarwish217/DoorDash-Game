@@ -31,15 +31,20 @@ public final class GameOverView {
         score(scores, "Cell / 99", first.getPosition(), second.getPosition());
         score(scores, "Energy", first.getEnergy(), second.getEnergy());
         score(scores, "Cards drawn", record.count(first, DRAW), record.count(second, DRAW));
+        if (game.getRules().holdsCards()) {
+            score(scores, "Cards played", record.count(first, PLAY), record.count(second, PLAY));
+            score(scores, "Cards traded", record.count(first, TRADE), record.count(second, TRADE));
+        }
         score(scores, "Powers used", record.count(first, POWER), record.count(second, POWER));
         score(scores, "Doors opened", record.count(first, DOOR), record.count(second, DOOR));
         Button rematch = button("Play again", "primary", controller::restartGame);
         rematch.setDefaultButton(true);
-        VBox heading = new VBox(6, label(winner.getName() + " wins!", "hero"),
-                label(winner.getOriginalRole() + "  ·  " + winner.getMonster().type().displayName(), "detail"),
+        String name = controller.seatName(winner);
+        VBox heading = new VBox(6, label(name.equals("You") ? "You win!" : name + " wins!", "hero"),
+                label(game.getRules().title() + "  ·  " + winner.getName(), "detail"),
                 label(game.getTurnNumber() + " turns   ·   " + time + " played", "name"));
         var champion = portrait(winner.getMonster(), 112);
-        var result = plate(600, logo(296), row(20, champion, heading), scores,
+        var result = plate(600, logo(game.getRules().holdsCards() ? 210 : 296), row(20, champion, heading), scores,
                 row(12, rematch, button("Change setup", "secondary-action", controller::changeSetup),
                         button("Home", "secondary-action", controller::returnToMenu)));
         show(stage, new StackPane(result), false);

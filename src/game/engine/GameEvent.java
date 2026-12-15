@@ -6,7 +6,7 @@ package game.engine;
  */
 public record GameEvent(Kind kind, String subject, int before, int after, String detail) {
     public enum Kind {
-        ROLL, CHOICE, MOVE, TRANSPORT, BLOCKED, DOOR, ENCOUNTER, DRAW, RESHUFFLE,
+        ROLL, CHOICE, MOVE, TRANSPORT, BLOCKED, DOOR, ENCOUNTER, DRAW, HOLD, PLAY, TRADE, RESHUFFLE,
         REWARD, RECHARGE, LOSS, PAYMENT, TRANSFER, POWER, SHIELD, BLOCK, FREEZE,
         SKIP, SPEED, CONFUSION, SWAP, RESET, TURN, WIN
     }

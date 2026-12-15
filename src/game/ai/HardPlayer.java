@@ -9,7 +9,7 @@ import java.util.SplittableRandom;
 /**
  * Hard: sampled lookahead (determinized Monte Carlo) over the real engine.
  *
- * <p>For each legal option (move or brake; buy the power or roll) Hard plays {@code samples} futures to
+ * <p>For each legal option (move or brake; power, play, trade or roll) Hard plays {@code samples} futures to
  * the end of the match, or for {@code rolloutTurns} individual turns, on planning copies. Each future
  * draws its own dice and card order from Hard's decision stream; all options share the same futures
  * (common random numbers), so the comparison measures the decision rather than the luck. Both monsters
@@ -19,7 +19,7 @@ import java.util.SplittableRandom;
  * tie, when stopped before 8 futures, or when cancelled.
  *
  * <p>An immediate win is taken without searching. Cost: options x samples x the turns left in the
- * match; with the standard budget about 2 x 48 x 40 engine turns at most per decision.
+ * match; with the standard budget up to three paired comparisons, each up to 400 samples of 120 turns.
  */
 final class HardPlayer extends ComputerPlayer {
     static final int MIN_SAMPLES = 8;
@@ -35,12 +35,13 @@ final class HardPlayer extends ComputerPlayer {
     Game.Action decide(Game view, SplittableRandom random, Decision control) {
         List<Game.Action> options;
         if (view.getChoice() != null) options = List.of(Game.Action.MOVE, Game.Action.BRAKE);
+        else if (view.can(Game.Action.PLAY_CARD))
+            options = java.util.Arrays.stream(Game.Action.values()).filter(view::can).toList();
         else if (view.can(Game.Action.POWER)) options = List.of(Game.Action.ROLL, Game.Action.POWER);
         else return Game.Action.ROLL;
         boolean firstSeat = view.getCurrent() == view.getPlayer();
 
         Game.Action prior = MediumPlayer.policy(view);
-        Game.Action other = options.get(0) == prior ? options.get(1) : options.get(0);
         if (view.getChoice() != null) {   // moving is deterministic: take a winning stop at once
             for (Game.Action option : options) {
                 Game copy = view.snapshot().restore();
@@ -49,6 +50,25 @@ final class HardPlayer extends ComputerPlayer {
             }
         }
 
+        Game.Action best = prior;
+        double gain = 0;
+        for (Game.Action option : options) {
+            if (control.shouldStop()) {
+                control.markStopped();
+                break;
+            }
+            if (option == prior) continue;
+            double score = compare(view, firstSeat, random, control, prior, option);
+            if (score > gain) {
+                best = option;
+                gain = score;
+            }
+        }
+        return best;
+    }
+
+    private double compare(Game view, boolean firstSeat, SplittableRandom random, Decision control,
+                           Game.Action prior, Game.Action other) {
         // Paired comparison on common futures: d = outcome(other) - outcome(prior) in each future.
         double sum = 0, squares = 0;
         int n = 0;
@@ -61,10 +81,10 @@ final class HardPlayer extends ComputerPlayer {
             control.countSample();
         }
         if (n < budget.samples()) control.markStopped();
-        if (n < MIN_SAMPLES) return prior;
+        if (n < MIN_SAMPLES) return 0;
         double mean = sum / n;
         double error = Math.sqrt(Math.max(0, squares / n - mean * mean) / (n - 1));
-        return mean > CONFIDENCE * error && mean > 0 ? other : prior;
+        return mean > CONFIDENCE * error && mean > 0 ? mean : 0;
     }
 
     private double outcome(Game view, Game.Action option, long future, boolean firstSeat) {

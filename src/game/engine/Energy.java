@@ -19,6 +19,11 @@ final class Energy {
         player.setEnergy(balance);
     }
 
+    void trade(Player player) {
+        change(player, (int) Math.min(Integer.MAX_VALUE, (long) player.getEnergy() + rules.cardTrade()),
+                REWARD, "Card trade");
+    }
+
     void pay(Player player) {
         change(player, player.getEnergy() - rules.powerupCost(), PAYMENT, "Powerup");
     }

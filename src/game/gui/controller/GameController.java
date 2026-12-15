@@ -83,7 +83,7 @@ public final class GameController {
 
     /** The computer's decision seed is independent of the match seed. */
     GameController(Stage stage, Game game, Difficulty difficulty, long computerSeed) {
-        this(stage, game, new MatchOptions(game.getPlayer().getOriginalRole(), null, null, difficulty, false), computerSeed);
+        this(stage, game, new MatchOptions(game.getPlayer().getOriginalRole(), null, null, difficulty, false, game.getRules(), "", ""), computerSeed);
     }
 
     GameController(Stage stage, Game game, MatchOptions options, long computerSeed) {
@@ -99,6 +99,8 @@ public final class GameController {
         Sound.PLAYER.match(true);
         refresh();
     }
+
+    public String seatName(Player seat) { return options.seat(seat == firstSeat()); }
 
     public Player firstSeat() {
         return options.rivalOpens() ? game.getOpponent() : game.getPlayer();
@@ -178,6 +180,8 @@ public final class GameController {
         thinking = null;
     }
 
+    public void handlePlayCard() { human(PLAY_CARD); }
+    public void handleTrade() { human(TRADE_CARD); }
     public void handleUsePowerup() { human(POWER); }
     public void handleRollDice() { human(ROLL); }
     public void handleMove() { human(MOVE); }

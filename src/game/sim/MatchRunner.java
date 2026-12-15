@@ -136,12 +136,14 @@ public final class MatchRunner {
         boolean announced = events.get(events.size() - 1).kind() == WIN;
         if (won != announced) return "Winner and WIN event disagree on turn " + turn;
         if (won && !game.getWinner().hasWon()) return "Winner does not meet the victory condition";
-        if (action == Game.Action.POWER && (game.getTurnNumber() != turn || game.getCurrent() != actor) && !won)
-            return "A power purchase changed the turn";
+        boolean preparation = action == Game.Action.POWER || action == Game.Action.PLAY_CARD
+                || action == Game.Action.TRADE_CARD;
+        if (preparation && (game.getTurnNumber() != turn || game.getCurrent() != actor) && !won)
+            return "A pre-roll action changed the turn";
         boolean waiting = game.getChoice() != null;
         if (waiting && (action != Game.Action.ROLL || game.getTurnNumber() != turn || game.getCurrent() != actor))
             return "A movement choice is pending outside its roll";
-        if (action != Game.Action.POWER && !waiting && !won
+        if (!preparation && !waiting && !won
                 && (game.getTurnNumber() != turn + 1 || game.getCurrent() == actor))
             return "A completed move did not hand over exactly one turn";
         return "";
@@ -158,7 +160,7 @@ public final class MatchRunner {
                     : e.subject().equals(seats[1].getName()) ? tallies[1] : null;
             switch (e.kind()) {
                 case POWER: if (t != null) { if (e.detail().equals("Purchased")) t.powers++; else t.allyPowers++; } break;
-                case REWARD: if (t != null) { t.gained += e.after() - e.before(); t.doorsGained++; } break;
+                case REWARD: if (t != null) { t.gained += e.after() - e.before(); if (!e.detail().equals("Card trade")) t.doorsGained++; } break;
                 case LOSS: if (t != null) { t.lost += e.before() - e.after(); if (e.after() < e.before()) t.doorsLost++; } break;
                 case PAYMENT: if (t != null) t.paid += e.before() - e.after(); break;
                 case RECHARGE: if (t != null) { t.recharged += e.after() - e.before(); t.recharges++; } break;
@@ -175,9 +177,11 @@ public final class MatchRunner {
                 case MOVE:
                     if (t != null && e.before() == Constants.WINNING_POSITION && e.after() < e.before()) t.laps++;
                     break;
+                case PLAY: case TRADE: cards.add(cardUse(events, i, seats, seat)); break;
                 case DRAW: {
                     mine.draws++;
-                    cards.add(cardUse(events, i, seats, seat));
+                    if (i + 1 == events.size() || events.get(i + 1).kind() != HOLD)
+                        cards.add(cardUse(events, i, seats, seat));
                     break;
                 }
                 default:

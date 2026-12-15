@@ -42,6 +42,7 @@ public final class GameView {
     private final Button power;
     private final Button move;
     private final Button brake;
+    private final Button tactics = button("Cards  T", "small", this::tactics);
     private final Button history;
     private final Button pause;
     private final HBox actions = row(8);
@@ -59,10 +60,8 @@ public final class GameView {
         this.record = record;
         if (game.getTurnNumber() > 1) recent.setText("Match in progress.");
         board = new RaceBoard(game, this::inspect);
-        boolean local = controller.getDifficulty() == null;
-        first = new PortraitPanel(controller.firstSeat(), game.getRules(), local ? "PLAYER 1" : "YOU");
-        second = new PortraitPanel(controller.secondSeat(), game.getRules(),
-                local ? "PLAYER 2" : controller.getDifficulty().displayName() + " CPU");
+        first = new PortraitPanel(controller.firstSeat(), game.getRules(), controller.seatName(controller.firstSeat()));
+        second = new PortraitPanel(controller.secondSeat(), game.getRules(), controller.seatName(controller.secondSeat()));
         roll = button("", "primary", controller::handleRollDice);
         power = button("Power  P", "power", controller::handleUsePowerup);
         move = button("", "move", controller::handleMove);
@@ -78,13 +77,14 @@ public final class GameView {
         this.stage = stage;
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox header = row(18, logo(144), label("Classic", "detail"), gap, turn, skip, fullscreen(stage), pause);
+        HBox header = row(18, logo(144), label(game.getRules().title(), "detail"), gap, turn, skip, fullscreen(stage), pause);
         header.getStyleClass().add("match-header");
         table.setTop(header);
         actions.getStyleClass().add("actions");
         deck.setGraphic(Symbol.CARD.draw(20));
         VBox controls = plate(Double.MAX_VALUE, die, actions, prompt);
-        VBox log = plate(Double.MAX_VALUE, deck, card, history, recent);
+        Node archive = game.getRules().holdsCards() ? row(8, tactics, history) : history;
+        VBox log = plate(Double.MAX_VALUE, deck, card, archive, recent);
         controls.getStyleClass().add("console");
         log.getStyleClass().add("console");
         VBox left = rail(first, controls);
@@ -134,10 +134,12 @@ public final class GameView {
             board.tile(shownChoice.brakeDestination()).clearChoice();
         }
         actions.setDisable(true);
+        tactics.setDisable(true);
         skip.setDisable(CURRENT.reduced);
         playback.play(result, () -> {
             skip.setDisable(true);
             actions.setDisable(false);
+            tactics.setDisable(false);
             present(result);
             done.run();
         });
@@ -148,7 +150,7 @@ public final class GameView {
             var drawn = result.drawn();
             String source = result.events().stream().filter(e -> e.kind() == GameEvent.Kind.DRAW)
                     .findFirst().orElseThrow().subject();
-            card.setText(source + " drew " + drawn.getName() + "\n" + drawn.getDescription());
+            card.setText(source + " drew " + drawn.getName() + "\n" + game.getRules().description(drawn));
         }
         for (GameEvent event : result.events()) {
             if (event.kind() == GameEvent.Kind.TURN || event.kind() == GameEvent.Kind.CHOICE) continue;
@@ -167,6 +169,12 @@ public final class GameView {
         die.setText(last == 0 ? "Ready to roll" : "Last roll   " + last);
         die.setGraphic(last == 0 ? null : Symbol.die(last, 26));
         deck.setText("Cards  C   ·   " + game.getBoard().cardsRemaining() + " left");
+        if (game.getRules().holdsCards()) {
+            card.setText(slot(controller.firstSeat()) + "\n" + slot(controller.secondSeat()));
+            boolean available = game.can(PLAY_CARD) && !controller.isComputerTurn();
+            tactics.setText(available ? "Use card  T" : "Hand  T");
+            tactics.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("playable"), available);
+        }
         boolean cpu = controller.isComputerTurn();
         boolean focusAction = actions.getChildren().isEmpty() || actions.getChildren().stream().anyMatch(Node::isFocused);
         Game.Choice choice = game.getChoice();
@@ -203,11 +211,13 @@ public final class GameView {
         Rules rules = game.getRules();
         if (actor.isFrozen()) return "Frozen. Skip this turn to thaw.";
         String step = game.recharging(actor) ? "Charge +" + rules.finishRecharge() + " at the finish. " : "";
+        if (game.can(PLAY_CARD)) return step + "T opens your card. "
+                + (game.recharging(actor) ? "Charge" : "Roll") + " to keep it.";
         if (game.recharging(actor) && game.can(POWER) && (actor.getMonster() instanceof Dasher
                 || actor.getMonster() instanceof MultiTasker))
             return step + "Speed powers cannot help here.";
+        if (game.actionUsed()) return step + "Pre-roll action used.";
         Game.Rejection reason = game.rejection(game.command(POWER));
-        if (reason == Game.Rejection.ALREADY_USED) return step + "Power used this turn.";
         if (reason == Game.Rejection.INSUFFICIENT_ENERGY)
             return step + "Need " + (rules.powerupCost() - actor.getEnergy()) + " more energy for your power.";
         return step + ClassGuide.of(actor.getMonster().type(), rules).power() + " costs " + rules.powerupCost() + " energy.";
@@ -216,7 +226,7 @@ public final class GameView {
     private void shortcut(KeyEvent event) {
         if (event.isAltDown() || event.isMetaDown() || event.isControlDown()) return;
         if (switch (event.getCode()) {
-            case R, M, B, P, F, ENTER, SPACE, ESCAPE -> !pressed.add(event.getCode());
+            case R, M, B, P, F, T, ENTER, SPACE, ESCAPE -> !pressed.add(event.getCode());
             default -> false;
         }) {
             event.consume();
@@ -234,6 +244,7 @@ public final class GameView {
             case F -> skip();
             case H -> history();
             case C -> cards();
+            case T -> tactics();
             case R -> controller.handleRollDice();
             case P -> controller.handleUsePowerup();
             case M -> controller.handleMove();
@@ -248,7 +259,7 @@ public final class GameView {
         var restart = button("Restart match", "secondary-action", controller::restartGame);
         var setup = button("Change setup", "secondary-action", controller::changeSetup);
         var help = button("How to play", "secondary-action", () -> {
-            StartView.instructions(stage, () -> {
+            StartView.instructions(stage, game.getRules(), () -> {
                 showTable();
                 resume.requestFocus();
             });
@@ -267,18 +278,52 @@ public final class GameView {
         return label(turn.getText(), "detail");
     }
 
+    private String slot(Player player) {
+        return player.getName() + " · " + (player.heldCard() == null ? "Empty" : player.heldCard().getName());
+    }
+
+    private void tactics() {
+        if (!game.getRules().holdsCards() || resolving()) return;
+        var actor = game.getCurrent();
+        var other = actor == game.getPlayer() ? game.getOpponent() : game.getPlayer();
+        var back = button("Back to match", "secondary-action", this::dismiss);
+        var play = button("Play card", "primary", () -> {
+            dismiss();
+            controller.handlePlayCard();
+        });
+        var trade = button("Trade +" + game.getRules().cardTrade(), "move", () -> {
+            dismiss();
+            controller.handleTrade();
+        });
+        boolean available = !controller.isComputerTurn() && game.can(PLAY_CARD);
+        play.setDisable(!available);
+        trade.setDisable(!available);
+        String hint = actor.heldCard() == null ? "Draw at a gold tile to fill this slot."
+                : game.getRules().description(actor.heldCard());
+        String reason = available ? "Play now or trade for energy. Roll to keep the card."
+                : controller.isComputerTurn() ? "Computer turn. Both cards are public."
+                : actor.isFrozen() ? "Frozen. Skip the turn to thaw."
+                : game.getChoice() != null ? "Choose Move or Brake. Cards are used before rolling."
+                : game.actionUsed() ? "You already used your pre-roll action." : "Your slot is empty.";
+        open(plate(540, label("Strategy · Public cards", "hero"), turnCopy(),
+                status(slot(actor), Symbol.CARD), wrapped(hint, "name"),
+                row(12, play, trade), wrapped(reason, "turn"),
+                wrapped("One power or card action before rolling. If your slot is full, a new draw takes effect immediately.", "secondary"),
+                label(slot(other), "detail"), back), available ? play : back);
+    }
+
     private void cards() {
         var back = button("Back to match", "primary", this::dismiss);
         VBox list = new VBox(12);
         game.getBoard().getCardDistribution().stream().distinct().forEach(definition -> {
             Label name = label(definition.getName(), "detail");
             name.setMinWidth(170);
-            HBox line = row(12, name, wrapped(definition.getDescription(), "explanation"));
+            HBox line = row(12, name, wrapped(game.getRules().description(definition), "explanation"));
             line.setAlignment(Pos.CENTER_LEFT);
             list.getChildren().add(line);
         });
-        open(plate(624, label("Classic cards", "hero"),
-                wrapped("Land on a gold card to draw. The effect happens immediately.", "secondary"),
+        open(plate(624, label(game.getRules().title() + " cards", "hero"),
+                wrapped(game.getRules().holdsCards() ? "Hold one public card each. Extra draws resolve immediately." : "Land on a gold card to draw. The effect happens immediately.", "secondary"),
                 list, back), back);
     }
 

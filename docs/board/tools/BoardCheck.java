@@ -97,7 +97,7 @@ public final class BoardCheck extends Application {
         click("How to play");
         capture("guide", 1280, 720, 1);
         click("Back");
-        click("Play Classic");
+        click("Play");
         capture("default-setup", 1080, 612, 1);
         click("Local two-player");
         check(root().lookup(".choice-box").isDisabled(), "local difficulty");
@@ -144,6 +144,7 @@ public final class BoardCheck extends Application {
         int turn = game.getTurnNumber();
         var action = ComputerPolicy.choose(game);
         key(switch (action) {
+            case PLAY_CARD, TRADE_CARD -> throw new AssertionError("Classic has no held cards");
             case ROLL -> KeyCode.R;
             case POWER -> KeyCode.P;
             case MOVE -> KeyCode.M;

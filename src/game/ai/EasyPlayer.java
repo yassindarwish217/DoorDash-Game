@@ -31,6 +31,8 @@ final class EasyPlayer extends ComputerPlayer {
             return energyAt(view, choice.brakeRoute()) > energyAt(view, choice.moveRoute())
                     ? Game.Action.BRAKE : Game.Action.MOVE;
         }
+        if (view.can(Game.Action.PLAY_CARD) && random.nextDouble() > SLIP)
+            return view.getCurrent().heldCard().isLucky() ? Game.Action.PLAY_CARD : Game.Action.TRADE_CARD;
         if (!view.can(Game.Action.POWER)) return Game.Action.ROLL;
         Player me = view.getCurrent();
         boolean surplus = me.getEnergy() >= view.getRules().powerupCost() + view.getRules().winningEnergy();
