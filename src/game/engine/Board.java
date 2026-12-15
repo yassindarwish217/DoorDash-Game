@@ -1,168 +1,149 @@
 package game.engine;
 
-import java.util.ArrayList;
-import java.util.Collections;
-
 import game.engine.cards.Card;
 import game.engine.cells.*;
 import game.engine.exceptions.InvalidMoveException;
-import game.engine.monsters.Monster;
 
-public class Board {
-	private Cell[][] boardCells;
-	private static ArrayList<Monster> stationedMonsters;
-	private static ArrayList<Card> originalCards;
-	public static ArrayList<Card> cards;
-	public static Card lastDrawnCard = null;
+import java.util.*;
 
-	public static Card getLastDrawnCard() { return lastDrawnCard; }
-	public static void setLastDrawnCard(Card c) { lastDrawnCard = c; }
-	
-	public Board(ArrayList<Card> readCards) {
-		this.boardCells = new Cell[Constants.BOARD_ROWS][Constants.BOARD_COLS];
-		stationedMonsters = new ArrayList<Monster>();
-		originalCards = readCards;
-		cards = new ArrayList<Card>();
-		setCardsByRarity();
-		reloadCards();
-	}
+import static game.engine.Constants.*;
 
-	public Cell[][] getBoardCells() {
-		return boardCells;
-	}
+/** Match-owned tile layout, door state and weighted deck. No global draw state. */
+public final class Board {
+    private final Cell[] cells = new Cell[BOARD_SIZE];
+    private final BitSet activated;
+    private final List<Player> stations;
+    private final List<Card> distribution;
+    private final List<Card> deck;
+    private final MatchRandom random;
+    private final Player first;
+    private final Player second;
 
-	public Cell getCellByIndex(int index) {
-		int row = index / Constants.BOARD_COLS;
-		int col = index % Constants.BOARD_COLS;
-		if (row % 2 == 1) col = Constants.BOARD_COLS - 1 - col;
-		return boardCells[row][col];
-	}
-	
-	public static ArrayList<Monster> getStationedMonsters() {
-		return stationedMonsters;
-	}
-	
-	public static void setStationedMonsters(ArrayList<Monster> stationedMonsters) {
-		Board.stationedMonsters = stationedMonsters;
-	}
-
-	public static ArrayList<Card> getOriginalCards() {
-		return originalCards;
-	}
-	
-	public static ArrayList<Card> getCards() {
-		return cards;
-	}
-	
-	public static void setCards(ArrayList<Card> cards) {
-		Board.cards = cards;
-	}
-
-	private int[] indexToRowCol(int index) {
-	    int cols = Constants.BOARD_COLS;
-
-	    int row = index / cols;
-	    int col = index % cols;
-
-	    if (row % 2 == 1)
-	        col = cols - 1 - col;
-
-	    return new int[]{row, col};
-	}
-
-	
-	private Cell getCell(int index) {
-		int[] pos = indexToRowCol(index);
-		return boardCells[pos[0]][pos[1]];
-	}
-	
-	private void setCell(int index, Cell cell) {
-		int[] pos = indexToRowCol(index);
-		boardCells[pos[0]][pos[1]] = cell;
-	}
-	
-	public void initializeBoard(ArrayList<Cell> specialCells) {
-		ArrayList<Cell> doorCells = new ArrayList<>();
-	    ArrayList<Cell> conveyorCells = new ArrayList<>();
-		ArrayList<Cell> contaminationCells = new ArrayList<>();
-		
-	    for (Cell cell : specialCells) {
-	        if (cell instanceof DoorCell) 
-	            doorCells.add(cell);
-	        else if (cell instanceof ConveyorBelt) 
-	        	conveyorCells.add(cell);
-	        else if (cell instanceof ContaminationSock) 
-	            contaminationCells.add(cell);
-	    }
-	    
-	    for (int i = 0; i < Constants.BOARD_SIZE; i++) 
-	    	setCell(i, (i % 2 == 0) ? new Cell("Normal Rest Corridor") : doorCells.remove(0));
-	       
-	    for (int cardIndex : Constants.CARD_CELL_INDICES) 
-	        setCell(cardIndex, new CardCell("Card Cell"));
-	    
-	    for (int conveyorIndex : Constants.CONVEYOR_CELL_INDICES) 
-	        setCell(conveyorIndex, conveyorCells.remove(0));
-	    
-	    for (int contaminationIndex : Constants.SOCK_CELL_INDICES) 
-	        setCell(contaminationIndex, contaminationCells.remove(0));
-
-	    for (int i = 0; i < stationedMonsters.size(); i++) {
-	        Monster monster = stationedMonsters.get(i);
-	        monster.setPosition(Constants.MONSTER_CELL_INDICES[i]);
-	        setCell(Constants.MONSTER_CELL_INDICES[i], new MonsterCell(monster.getName(), monster));
-	    }
-	}
-	
-	private void setCardsByRarity() {
-	    ArrayList<Card> expandedCards = new ArrayList<>();
-
-	    for (Card card : originalCards)
-	        expandedCards.addAll(Collections.nCopies(card.getRarity(), card));
-	    
-	    originalCards = expandedCards;
-	}
-	
-	public static void reloadCards() {
-		cards = new ArrayList<>(originalCards);
-		Collections.shuffle(cards);
+    Board(List<Cell> tiles, List<Card> cards, List<Player> stations,
+          Player first, Player second, MatchRandom random) {
+        this.first = first;
+        this.second = second;
+        this.random = random;
+        this.stations = List.copyOf(stations);
+        activated = new BitSet();
+        var doors = tiles.stream().filter(DoorCell.class::isInstance).iterator();
+        var belts = tiles.stream().filter(ConveyorBelt.class::isInstance).iterator();
+        var socks = tiles.stream().filter(ContaminationSock.class::isInstance).iterator();
+        for (int i = 0; i < BOARD_SIZE; i++)
+            cells[i] = i % 2 == 0 ? new Cell("Normal Rest Corridor") : doors.next();
+        for (int i : CONVEYOR_CELL_INDICES) cells[i] = belts.next();
+        for (int i : SOCK_CELL_INDICES) cells[i] = socks.next();
+        for (int i : CARD_CELL_INDICES) cells[i] = new CardCell("Card Cell");
+        placeStations();
+        List<Card> expanded = new ArrayList<>();
+        for (Card card : cards) expanded.addAll(Collections.nCopies(card.getRarity(), card));
+        distribution = List.copyOf(expanded);
+        deck = new ArrayList<>();
+        refill();
     }
-	
-	public static Card drawCard() {
-		if (cards.isEmpty()) 
-			reloadCards();
-		
-		return cards.remove(0);
-	}
 
-	public void moveMonster(Monster currentMonster, int roll, Monster opponentMonster) throws InvalidMoveException {
-	    Role oldRole = currentMonster.getRole();
-	    int oldPosition = currentMonster.getPosition();
-	    
-	    currentMonster.move(roll);
+    /**
+     * Copy for a snapshot, or, with a planning stream, a copy whose undrawn cards are put in a fixed
+     * order and reshuffled from that stream, so the copy keeps the deck's contents but not its order.
+     */
+    Board(Board source, Player first, Player second, MatchRandom planning) {
+        this.first = first;
+        this.second = second;
+        random = planning == null ? source.random.copy() : planning;
+        activated = (BitSet) source.activated.clone();
+        distribution = source.distribution;
+        deck = new ArrayList<>(source.deck);
+        if (planning != null) {
+            deck.sort(Comparator.comparingInt(distribution::indexOf));
+            random.shuffle(deck);
+        }
+        System.arraycopy(source.cells, 0, cells, 0, BOARD_SIZE);
+        stations = source.stations.stream().map(Player::new).toList();
+        placeStations();
+    }
 
-	    getCell(currentMonster.getPosition()).onLand(currentMonster, opponentMonster);
+    private void placeStations() {
+        for (int i = 0; i < stations.size(); i++) {
+            int index = MONSTER_CELL_INDICES.get(i);
+            stations.get(i).setPosition(index);
+            cells[index] = new MonsterCell(stations.get(i));
+        }
+    }
 
-	    if (currentMonster.getPosition() == opponentMonster.getPosition()) {
-	        currentMonster.setPosition(oldPosition);
-	        throw new InvalidMoveException("Cannot land on opponent!");
-	    }
-	    
-		// To make sure we dont decrement right after getting the confusion card action upon on land
-	
-	    if (currentMonster.isConfused() && currentMonster.getRole() == oldRole) {
-	        currentMonster.decrementConfusion();
-	        opponentMonster.decrementConfusion();
-	    }
-	    
-	    updateMonsterPositions(currentMonster, opponentMonster);
-	}
+    public record Coordinate(int row, int column) {}
 
-	private void updateMonsterPositions(Monster player, Monster opponent) {
-		for (int i = 0; i < Constants.BOARD_SIZE; i++) 
-			getCell(i).setMonster(null);
-		
-		getCell(player.getPosition()).setMonster(player);
-		getCell(opponent.getPosition()).setMonster(opponent);
-	}
+    /** Rows count up from the bottom. Odd rows run right to left. */
+    public static Coordinate coordinate(int index) {
+        Objects.checkIndex(index, BOARD_SIZE);
+        int row = index / BOARD_COLS;
+        int col = index % BOARD_COLS;
+        return new Coordinate(row, row % 2 == 0 ? col : BOARD_COLS - 1 - col);
+    }
+
+    public static int index(int row, int column) {
+        Objects.checkIndex(row, BOARD_ROWS);
+        Objects.checkIndex(column, BOARD_COLS);
+        return row * BOARD_COLS + (row % 2 == 0 ? column : BOARD_COLS - 1 - column);
+    }
+
+    public Cell getCellByIndex(int index) { return cells[Objects.checkIndex(index, BOARD_SIZE)]; }
+    public boolean isActivated(int index) { return activated.get(Objects.checkIndex(index, BOARD_SIZE)); }
+    public List<Player> getStationedMonsters() { return stations; }
+    int deckSize() { return distribution.size(); }
+    /** Every card of a full deck, each repeated by its rarity: public content from cards.csv. */
+    public List<Card> getCardDistribution() { return distribution; }
+    public int cardsRemaining() { return deck.size(); }
+    /** Undrawn cards in draw order, last drawn first. Persistence verification only. */
+    List<Card> undrawn() { return List.copyOf(deck); }
+    long deckRandomState() { return random.state(); }
+    BitSet activatedDoors() { return (BitSet) activated.clone(); }
+    public List<Player> occupants(int index) {
+        Objects.checkIndex(index, BOARD_SIZE);
+        if (first.getPosition() == index)
+            return second.getPosition() == index ? List.of(first, second) : List.of(first);
+        return second.getPosition() == index ? List.of(second) : List.of();
+    }
+
+    void activate(int index) { activated.set(index); }
+
+    private void refill() {
+        deck.addAll(distribution);
+        random.shuffle(deck);
+    }
+
+    Card drawCard() {
+        if (deck.isEmpty()) refill();
+        return deck.remove(deck.size() - 1);
+    }
+
+    /** Same as route, or null when the move is blocked. */
+    List<Integer> legalRoute(Rules rules, Player actor, Player opponent, int distance) {
+        try {
+            return route(rules, actor, opponent, distance);
+        } catch (InvalidMoveException blocked) {
+            return null;
+        }
+    }
+
+    /**
+     * Every stop of a move of the given length, ending with the final tile after transports.
+     * Validates all stops before spending movement charges or applying any tile effect.
+     */
+    List<Integer> route(Rules rules, Player actor, Player opponent, int distance) throws InvalidMoveException {
+        if (distance < 0) throw new IllegalArgumentException("Negative distance");
+        if (distance == 0) return List.of();
+        int raw = actor.getPosition() + distance;
+        int stop = actor.atFinish() ? raw % BOARD_SIZE : Math.min(raw, WINNING_POSITION);
+        List<Integer> route = new ArrayList<>();
+        while (true) {
+            if (stop < 0 || stop >= BOARD_SIZE || route.contains(stop))
+                throw new InvalidMoveException("Invalid transport route");
+            if (stop != STARTING_POSITION && stop == opponent.getPosition()
+                    && !(stop == WINNING_POSITION && rules.finishRecharge() > 0))
+                throw new InvalidMoveException("Occupied cell " + stop);
+            route.add(stop);
+            if (!(cells[stop] instanceof TransportCell transport)) return route;
+            stop += transport.getEffect();
+        }
+    }
 }

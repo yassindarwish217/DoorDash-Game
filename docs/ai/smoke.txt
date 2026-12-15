@@ -1,0 +1,13 @@
+Goal 04 JavaFX smoke (docs/ai/tools/Smoke.java), macOS arm64, Temurin 25.0.2, JavaFX 21.0.11, run while the difficulty experiments used every core.
+JDK 25 native-access WARNING lines omitted.
+
+menu 700x740
+thinking 960x840
+FX probe during computer turn 19 ms
+abandoned by menu: old match stayed on turn 2
+abandoned by restart: old match stayed on turn 2
+match 960x840
+winner 700x620
+winner Mike Wazowski (DASHER, human seat) on turn 53
+rematch 960x840
+PASS

@@ -1,528 +1,548 @@
 package game.gui.view;
 
 import game.engine.*;
-import game.engine.cards.*;
-import game.engine.cells.CardCell;
-import game.engine.cells.ContaminationSock;
-import game.engine.cells.ConveyorBelt;
-import game.engine.cells.DoorCell;
-import game.engine.cells.MonsterCell;
-import game.engine.monsters.*;
+import game.engine.monsters.Dasher;
+import game.engine.monsters.MultiTasker;
 import game.gui.controller.GameController;
+import game.gui.controller.MatchRecord;
+import game.gui.factory.*;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.Tooltip;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
-import javafx.scene.text.*;
 import javafx.stage.Stage;
 
-public class GameView {
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.EnumSet;
+import java.util.List;
+import game.progress.Tutorial;
 
-    private static final int CELL_SIZE = 52;
+import static game.engine.Game.Action.*;
+import static game.gui.Settings.CURRENT;
+import static game.gui.factory.Factory.*;
 
+/** The board, two seat rails and a single modal layer share one resizable scene. */
+public final class GameView {
+    /** Window width from which the seat rails and their type grow. */
+    private static final double WIDE = 1600;
     private final GameController controller;
     private final Game game;
-    private Scene scene;
+    private final MatchRecord record;
+    private final BorderPane table = new BorderPane();
+    private final StackPane root = new StackPane(table);
+    private final Label turn = label("", "heading");
+    private final Label die = label("", "turn");
+    private final Label prompt = wrapped("", "reason");
+    private final Label card = wrapped("Cards resolve when you land on a gold tile.", "secondary");
+    private final Button deck = button("", "small", this::cards);
+    private final Label recent = wrapped("The race begins at cell 0.", "secondary");
+    private final RaceBoard board;
+    private final PortraitPanel first;
+    private final PortraitPanel second;
+    private final Button roll;
+    private final Button power;
+    private final Button move;
+    private final Button brake;
+    private final Button tactics = button("Cards  T", "small", this::tactics);
+    private final Button history;
+    private final Button pause;
+    private final HBox actions = row(8);
+    private final Button skip = button("Skip FX  F", "small", this::skip);
+    private final Button legend = button("Legend  L", "small", this::legend);
+    private final Label coachTitle = label("", "heading");
+    private final Label coachText = wrapped("", "explanation");
+    private final Label coachStep = label("", "turn");
+    private final Label coachCount = label("", "secondary");
+    private final Deque<Tutorial.Lesson> lessons = new ArrayDeque<>();
+    private final Button nextTip = button("Next tip  N", "small", this::nextLesson);
+    private HBox coach;
+    private javafx.beans.binding.BooleanBinding tipsRoom, coachRoom;
+    private int shownLessons;
+    private final TurnPlayback playback;
+    private final EnumSet<KeyCode> pressed = EnumSet.noneOf(KeyCode.class);
+    private Game.Choice shownChoice;
+    private Stage stage;
+    private Node previousFocus;
+    private StackPane dialog;
 
-    // Board cells
-    private final StackPane[] cellNodes = new StackPane[100];
-
-    // Monster panel labels  [0=name, 1=type, 2=origRole, 3=currRole, 4=energy, 5=pos, 6=statusHdr, 7=shield, 8=frozen, 9=confusion, 10=momentum, 11=focus, 12=progress, 13=powerupCost]
-    private Label[] playerLabels;
-    private Label[] opponentLabels;
-
-    // Header
-    private Label turnLabel;
-    private Label currentTurnLabel;
-    private Label diceLabel;
-
-    // Actions
-    private Button powerupBtn;
-    private Button rollBtn;
-    private Label frozenWarningLabel;
-
-    // Card area
-    private Label cardNameLabel;
-    private Label cardEffectLabel;
-    private Label deckLabel;
-
-    // Log
-    private TextArea logArea;
-
-    public GameView(GameController controller, Game game) {
+    public GameView(GameController controller, Game game, MatchRecord record) {
         this.controller = controller;
         this.game = game;
+        this.record = record;
+        if (game.getTurnNumber() > 1) recent.setText("Match in progress.");
+        board = new RaceBoard(game, this::inspect);
+        first = new PortraitPanel(controller.firstSeat(), game.getRules(), controller.seatName(controller.firstSeat()));
+        second = new PortraitPanel(controller.secondSeat(), game.getRules(), controller.seatName(controller.secondSeat()));
+        roll = button("", "primary", controller::handleRollDice);
+        power = button("Power  P", "power", controller::handleUsePowerup);
+        move = button("", "move", controller::handleMove);
+        brake = button("", "brake", controller::handleBrake);
+        history = button("History  H", "small", this::history);
+        pause = button("Pause  Esc", "small", this::pause);
+        skip.setDisable(true);
+        skip.setAccessibleText("Skip animation, F");
+        playback = new TurnPlayback(game, board, controller.firstSeat(), first, second, die, prompt, deck, root);
+        if (controller.restored()) recent.setText("Match restored at turn " + game.getTurnNumber() + ". Every card, door and status is as you left it.");
+        if (CURRENT.tips) {
+            roll.setTooltip(hint("R · Roll the die and move. When frozen, skip the turn to thaw. On the finish without enough energy, recharge."));
+            power.setTooltip(hint("P · Spend energy on your class power, once per turn, before rolling."));
+            move.setTooltip(hint("M · Move the full distance to the cyan-outlined cell."));
+            brake.setTooltip(hint("B · Stop one cell early on the gold-outlined cell."));
+            tactics.setTooltip(hint("T · Strategy only: play your held card or trade it for energy before rolling."));
+            history.setTooltip(hint("H · Every event of this match, newest at the bottom."));
+            deck.setTooltip(hint("C · Every card in the deck and what it does."));
+            legend.setTooltip(hint("L · What each tile colour and symbol means."));
+        }
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // PUBLIC API
-    // ─────────────────────────────────────────────────────────────────────────
 
     public void show(Stage stage) {
-        BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #1a1a2e;");
-        root.setTop(buildHeader());
-        root.setCenter(buildCenter());
-        root.setBottom(buildBottom());
-        scene = new Scene(root, 960, 840);
-        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.R), rollBtn::fire);
-        scene.getAccelerators().put(new KeyCodeCombination(KeyCode.P), powerupBtn::fire);
-        stage.setScene(scene);
-    }
-
-    public Scene getScene() {
-        return scene;
-    }
-
-    public void updateAll(String logMessage) {
-        refreshBoard();
-        refreshPanel(game.getPlayer(),   playerLabels);
-        refreshPanel(game.getOpponent(), opponentLabels);
-        updateTurnIndicator();
-        deckLabel.setText("Deck: " + Board.getCards().size() + " cards");
-        appendLog(logMessage);
-    }
-
-    public void setButtonStates(boolean powerupEnabled, boolean rollEnabled) {
-        powerupBtn.setDisable(!powerupEnabled);
-        rollBtn.setDisable(!rollEnabled);
-        powerupBtn.setStyle(actionBtnStyle(powerupEnabled ? "#8e44ad" : "#555555"));
-        rollBtn.setStyle(actionBtnStyle(rollEnabled ? "#27ae60" : "#555555"));
-        updateFrozenWarning();
-    }
-
-    public void updateTurnIndicator() {
-        Monster cur = game.getCurrent();
-        turnLabel.setText("Turn: " + controller.getTurnNumber());
-        currentTurnLabel.setText(cur.getName() + "'s Turn"
-                + (cur.getRole() != cur.getOriginalRole() ? "  [CONFUSED]" : ""));
-        int roll = game.getLastDiceRoll();
-        diceLabel.setText("Dice: " + (roll == 0 ? "-" : String.valueOf(roll)));
-        updateFrozenWarning();
-    }
-
-    public void showCardDrawn(Card card) {
-        cardNameLabel.setText("Last Card: " + card.getName());
-        cardEffectLabel.setText("  " + card.getDescription());
-    }
-
-    public void clearCardDrawn() {
-        cardEffectLabel.setText("");
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — HEADER
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private HBox buildHeader() {
-        HBox bar = new HBox(16);
-        bar.setPadding(new Insets(9, 16, 9, 16));
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setStyle("-fx-background-color: #0f3460;");
-
-        Text logo = new Text("DoorDasH");
-        logo.setFont(Font.font("Arial", FontWeight.BOLD, 22));
-        logo.setFill(Color.web("#e94560"));
-
-        turnLabel       = styledLabel("Turn: 1",      "#a8dadc", 14, true);
-        currentTurnLabel = styledLabel("",             "#ffffff", 14, true);
-        diceLabel       = styledLabel("Dice: -",      "#f1c40f", 16, true);
-
+        this.stage = stage;
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        bar.getChildren().addAll(logo, gap, turnLabel, pipe(), currentTurnLabel, pipe(), diceLabel);
-        return bar;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — CENTER (left panel + board column + right panel)
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private HBox buildCenter() {
-        playerPanel   = buildMonsterPanel("YOUR MONSTER", true);
-        opponentPanel = buildMonsterPanel("OPPONENT",     false);
-
-        VBox mid = new VBox(6);
-        mid.setAlignment(Pos.TOP_CENTER);
-        mid.getChildren().addAll(buildBoardPane(), buildActionPanel(), buildCardPanel());
-
-        HBox center = new HBox(8, playerPanel, mid, opponentPanel);
-        center.setPadding(new Insets(8, 10, 4, 10));
-        center.setAlignment(Pos.TOP_CENTER);
-        return center;
-    }
-
-    // Monster panel fields (reused by both panels)
-    private VBox playerPanel;
-    private VBox opponentPanel;
-
-    private VBox buildMonsterPanel(String title, boolean isPlayer) {
-        VBox box = new VBox(5);
-        box.setPrefWidth(172);
-        box.setMinWidth(172);
-        box.setMaxWidth(172);
-        box.setPadding(new Insets(10));
-        box.setStyle("-fx-background-color: #16213e; -fx-background-radius: 8; "
-                   + "-fx-border-color: #444; -fx-border-radius: 8;");
-
-        Label titleLbl = styledLabel(title, isPlayer ? "#bb86fc" : "#ffb347", 13, true);
-        titleLbl.setMaxWidth(Double.MAX_VALUE);
-        titleLbl.setAlignment(Pos.CENTER);
-
-        Label[] lbs = new Label[14];
-        for (int i = 0; i < 14; i++) lbs[i] = styledLabel("", "#cccccc", 12, false);
-
-        if (isPlayer) playerLabels = lbs;
-        else          opponentLabels = lbs;
-
-        box.getChildren().addAll(titleLbl, new Separator());
-        for (Label lb : lbs) box.getChildren().add(lb);
-
-        refreshPanel(isPlayer ? game.getPlayer() : game.getOpponent(), lbs);
-        return box;
-    }
-
-    private void refreshPanel(Monster m, Label[] lbs) {
-        boolean confused = m.isConfused();
-
-        setLbl(lbs[0], "Name: " + m.getName(), "#ffffff", 12, true);
-        setLbl(lbs[1], "Type: " + monsterTypeName(m), "#a8dadc", 12, false);
-        setLbl(lbs[2], "Orig Role: " + m.getOriginalRole(),
-               m.getOriginalRole() == Role.SCARER ? "#bb86fc" : "#ffb347", 12, false);
-
-        String currColor = confused ? "#e74c3c" : (m.getRole() == Role.SCARER ? "#bb86fc" : "#ffb347");
-        setLbl(lbs[3], "Curr Role: " + m.getRole() + (confused ? "  [CONFUSED]" : ""),
-               currColor, 12, confused);
-
-        int energy = m.getEnergy();
-        String eColor = energy >= Constants.WINNING_ENERGY ? "#2ecc71"
-                      : energy >= 500 ? "#f1c40f"
-                      : energy >= 200 ? "#e67e22" : "#e74c3c";
-        setLbl(lbs[4], "Energy: " + energy, eColor, 15, true);
-        setLbl(lbs[5], "Position: Cell " + m.getPosition(), "#cccccc", 12, false);
-        setLbl(lbs[6], "─── Status ───", "#666666", 10, false);
-
-        setLbl(lbs[7],  m.isShielded()  ? "[SHIELD] active"                 : "", "#3498db", 11, false);
-        setLbl(lbs[8],  m.isFrozen()    ? "[FROZEN] next turn skipped!"     : "", "#74b9ff", 11, true);
-        setLbl(lbs[9],  confused        ? "[CONFUSED] " + m.getConfusionTurns() + " turn(s)" : "", "#e74c3c", 11, false);
-
-        String momentum = "";
-        if (m instanceof Dasher && ((Dasher)m).getMomentumTurns() > 0)
-            momentum = "[MOMENTUM] " + ((Dasher)m).getMomentumTurns() + " turn(s)";
-        setLbl(lbs[10], momentum, "#f1c40f", 11, false);
-
-        String focus = "";
-        if (m instanceof MultiTasker && ((MultiTasker)m).getNormalSpeedTurns() > 0)
-            focus = "[FOCUS] " + ((MultiTasker)m).getNormalSpeedTurns() + " turn(s)";
-        setLbl(lbs[11], focus, "#f1c40f", 11, false);
-
-        boolean atWin = m.getPosition() == Constants.WINNING_POSITION;
-        boolean enoughE = energy >= Constants.WINNING_ENERGY;
-        setLbl(lbs[12],
-               atWin && enoughE ? "*** WINNER! ***"
-             : atWin ? "At cell 99! Need " + (Constants.WINNING_ENERGY - energy) + " more energy"
-             : enoughE ? "Has 1000+ energy! Reach cell 99!"
-             : "", "#2ecc71", 11, true);
-
-        setLbl(lbs[13], "Powerup cost: " + Constants.POWERUP_COST, "#555555", 10, false);
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — BOARD
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private GridPane buildBoardPane() {
-        GridPane grid = new GridPane();
-        grid.setHgap(1);
-        grid.setVgap(1);
-        grid.setStyle("-fx-background-color: #111111; -fx-border-color: #555; -fx-border-width: 1;");
-
-        for (int i = 0; i < 100; i++) {
-            cellNodes[i] = makeCellPane(i);
-            int[] vp = toVisual(i);
-            grid.add(cellNodes[i], vp[1], vp[0]);
+        HBox header = row(18, logo(144), label(game.getRules().title(), "detail"), gap, turn, legend, skip, fullscreen(stage), pause);
+        header.getStyleClass().add("match-header");
+        table.setTop(header);
+        actions.getStyleClass().add("actions");
+        deck.setGraphic(Symbol.CARD.draw(20));
+        VBox controls = plate(Double.MAX_VALUE, die, actions, prompt);
+        Node archive = game.getRules().holdsCards() ? row(8, tactics, history) : history;
+        VBox log = plate(Double.MAX_VALUE, deck, card, archive, recent);
+        controls.getStyleClass().add("console");
+        log.getStyleClass().add("console");
+        VBox left = rail(first, controls);
+        VBox right = rail(second, log);
+        HBox center = row(14, left, board, right);
+        HBox.setHgrow(board, Priority.ALWAYS);
+        center.setPadding(new Insets(8, 16, 12, 16));
+        center.setMaxWidth(1840);
+        table.setCenter(center);
+        if (controller.tutorial() != null) {
+            coach = coachStrip();
+            table.setBottom(coach);
+            teach(controller.tutorial().opening());
+        } else if (CURRENT.tips && !CURRENT.firstMatchDone && !controller.restored()) {
+            // Tips are optional: on short windows the board keeps the room and hints stay in the tooltips.
+            HBox tips = tipStrip();
+            tipsRoom = roomy();
+            tipsRoom.addListener((obs, old, room) -> { if (tips.getUserData() == null) table.setBottom(room ? tips : null); });
+            table.setUserData(tips);
         }
-        return grid;
+        table.heightProperty().addListener((obs, old, height) ->
+                table.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("compact"), height.doubleValue() < 690));
+        table.widthProperty().addListener((obs, old, width) ->
+                table.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("wide"), width.doubleValue() >= WIDE));
+        showTable();
+        if (tipsRoom != null && tipsRoom.get()) table.setBottom((Node) table.getUserData());
     }
 
-    private void refreshBoard() {
-        Monster player   = game.getPlayer();
-        Monster opponent = game.getOpponent();
-        for (int i = 0; i < 100; i++)
-            fillCell(cellNodes[i], i, player, opponent);
+    private void showTable() {
+        Factory.show(stage, root, true);
+        pressed.clear();
+        var world = stage.getScene().getRoot();
+        world.addEventFilter(KeyEvent.KEY_PRESSED, this::shortcut);
+        world.addEventFilter(KeyEvent.KEY_RELEASED, e -> pressed.remove(e.getCode()));
     }
 
-    private StackPane makeCellPane(int index) {
-        StackPane sp = new StackPane();
-        sp.setPrefSize(CELL_SIZE, CELL_SIZE);
-        sp.setMinSize(CELL_SIZE, CELL_SIZE);
-        sp.setMaxSize(CELL_SIZE, CELL_SIZE);
-        fillCell(sp, index, game.getPlayer(), game.getOpponent());
-        return sp;
+    private VBox rail(PortraitPanel player, VBox console) {
+        VBox rail = new VBox(14, player, console);
+        rail.setAlignment(Pos.CENTER);
+        // Wide windows give the rails more room and larger type instead of empty gutters.
+        rail.prefWidthProperty().bind(Bindings.min(Bindings.when(root.widthProperty().greaterThanOrEqualTo(WIDE))
+                .then(408).otherwise(338), root.widthProperty().multiply(.222)));
+        player.prefHeightProperty().bind(Bindings.min(Bindings.when(root.heightProperty().greaterThanOrEqualTo(1000))
+                .then(440).otherwise(380), root.heightProperty().multiply(.47)));
+        console.prefHeightProperty().bind(Bindings.min(218, root.heightProperty().multiply(.28)));
+        rail.setMinWidth(246);
+        rail.setMaxWidth(Region.USE_PREF_SIZE);
+        return rail;
     }
 
-    private void fillCell(StackPane pane, int index, Monster player, Monster opponent) {
-        pane.getChildren().clear();
-        game.engine.cells.Cell cell = game.getBoard().getCellByIndex(index);
+    public boolean isShowing() {
+        return root.getScene() != null;
+    }
 
-        Rectangle bg = new Rectangle(CELL_SIZE, CELL_SIZE);
-        bg.setFill(Color.web(cellBg(cell, index)));
-        bg.setStroke(Color.web("#1a1a1a"));
-        bg.setStrokeWidth(0.5);
-        pane.getChildren().add(bg);
+    public boolean resolving() { return playback.busy(); }
+    public void pauseEffects() { playback.pause(); }
+    public void resumeEffects() { playback.resume(); }
+    public void cancelEffects() { playback.cancel(); }
+    private void skip() { if (dialog == null) playback.skip(); }
 
-        VBox content = new VBox(0);
-        content.setAlignment(Pos.TOP_LEFT);
-        content.setPadding(new Insets(1, 1, 1, 2));
-        content.setMouseTransparent(true);
-
-        Text idxTxt = new Text(String.valueOf(index));
-        idxTxt.setFont(Font.font("Arial", FontWeight.BOLD, 8));
-        idxTxt.setFill(Color.web(index == 99 ? "#ffff00" : "#ffffff99"));
-        content.getChildren().add(idxTxt);
-
-        String info = cellInfoText(cell);
-        if (!info.isEmpty()) {
-            Text infoTxt = new Text(info);
-            infoTxt.setFont(Font.font("Arial", 7));
-            infoTxt.setFill(Color.WHITE);
-            infoTxt.setWrappingWidth(CELL_SIZE - 3);
-            content.getChildren().add(infoTxt);
+    public void play(Game.Result result, Runnable done) {
+        if (shownChoice != null) {
+            board.tile(shownChoice.moveDestination()).clearChoice();
+            board.tile(shownChoice.brakeDestination()).clearChoice();
         }
-        pane.getChildren().add(content);
+        actions.setDisable(true);
+        tactics.setDisable(true);
+        skip.setDisable(CURRENT.reduced);
+        playback.play(result, () -> {
+            skip.setDisable(true);
+            actions.setDisable(false);
+            tactics.setDisable(false);
+            present(result);
+            done.run();
+        });
+    }
 
-        // Player/opponent tokens
-        boolean pHere = player.getPosition()   == index;
-        boolean oHere = opponent.getPosition() == index;
-        if (pHere || oHere) {
-            HBox tokens = new HBox(2);
-            tokens.setAlignment(Pos.BOTTOM_CENTER);
-            StackPane.setAlignment(tokens, Pos.BOTTOM_CENTER);
-            tokens.setPadding(new Insets(0, 0, 2, 0));
-            if (pHere) tokens.getChildren().add(makeToken(player,   "#2980b9"));
-            if (oHere) tokens.getChildren().add(makeToken(opponent, "#c0392b"));
-            pane.getChildren().add(tokens);
+    private void present(Game.Result result) {
+        if (result.drawn() != null) {
+            var drawn = result.drawn();
+            String source = result.events().stream().filter(e -> e.kind() == GameEvent.Kind.DRAW)
+                    .findFirst().orElseThrow().subject();
+            card.setText(source + " drew " + drawn.getName() + "\n" + game.getRules().description(drawn));
         }
-
-        // Tooltip
-        Tooltip tp = new Tooltip(cellTooltip(cell, index));
-        Tooltip.install(pane, tp);
-    }
-
-    private StackPane makeToken(Monster m, String color) {
-        Circle c = new Circle(9);
-        c.setFill(Color.web(color));
-        c.setStroke(Color.WHITE);
-        c.setStrokeWidth(1.2);
-        Text t = new Text(m.getName().substring(0, 1).toUpperCase());
-        t.setFont(Font.font("Arial", FontWeight.BOLD, 8));
-        t.setFill(Color.WHITE);
-        return new StackPane(c, t);
-    }
-
-    private String cellBg(game.engine.cells.Cell cell, int index) {
-        if (cell instanceof DoorCell) {
-            DoorCell d = (DoorCell) cell;
-            if (d.getRole() == Role.SCARER)
-                return d.isActivated() ? "#4a1060" : "#8e44ad";
-            else
-                return d.isActivated() ? "#7e3200" : "#d35400";
+        for (GameEvent event : result.events()) {
+            if (event.kind() == GameEvent.Kind.TURN || event.kind() == GameEvent.Kind.CHOICE) continue;
+            if (event.subject().equals(game.getPlayer().getName()) || event.subject().equals(game.getOpponent().getName()))
+                recent.setText(MatchRecord.describe(event));
         }
-        if (cell instanceof CardCell)          return "#b7950b";
-        if (cell instanceof ConveyorBelt)      return "#148f77";
-        if (cell instanceof ContaminationSock) return "#922b21";
-        if (cell instanceof MonsterCell)       return "#1e6b3a";
-        if (index == 0)                        return "#1a5c0a";
-        if (index == 99)                       return "#1a5276";
-        return "#2c3e50";
     }
 
-    private String cellInfoText(game.engine.cells.Cell cell) {
-        if (cell instanceof DoorCell) {
-            DoorCell d = (DoorCell) cell;
-            String tag = d.getRole() == Role.SCARER ? "S" : "L";
-            return tag + ":" + (d.isActivated() ? "USED" : d.getEnergy());
+    public void refresh() {
+        board.update(game);
+        Player actor = game.getCurrent();
+        first.update(actor == controller.firstSeat());
+        second.update(actor == controller.secondSeat());
+        turn.setText("Turn " + game.getTurnNumber() + "   ·   " + actor.getName());
+        // One console serves both seats, so it always names who acts and whose roll is shown.
+        String who = controller.seatName(actor);
+        int last = game.getLastDiceRoll();
+        boolean rolled = game.getChoice() != null && last > 0;
+        die.setText(rolled ? who + " rolled " + last : who.equals("You") ? "Your turn" : who + "’s turn");
+        die.setGraphic(rolled ? Symbol.die(last, 26) : null);
+        die.setAccessibleText(die.getText());
+        deck.setText("Cards  C   ·   " + game.getBoard().cardsRemaining() + " left");
+        if (game.getRules().holdsCards()) {
+            card.setText(slot(controller.firstSeat()) + "\n" + slot(controller.secondSeat()));
+            boolean available = game.can(PLAY_CARD) && !controller.isComputerTurn();
+            tactics.setText(available ? "Use card  T" : "Hand  T");
+            tactics.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("playable"), available);
         }
-        if (cell instanceof ConveyorBelt)
-            return "+" + ((ConveyorBelt) cell).getEffect();
-        if (cell instanceof ContaminationSock)
-            return "" + ((ContaminationSock) cell).getEffect();
-        if (cell instanceof MonsterCell) {
-            String nm = ((MonsterCell) cell).getCellMonster().getName();
-            return nm.length() > 8 ? nm.substring(0, 8) : nm;
-        }
-        if (cell instanceof CardCell) return "CARD";
-        return "";
-    }
-
-    private String cellTooltip(game.engine.cells.Cell cell, int index) {
-        StringBuilder sb = new StringBuilder("Cell " + index + "\n");
-        sb.append("Type: ").append(cellTypeName(cell)).append("\n");
-        if (cell instanceof DoorCell) {
-            DoorCell d = (DoorCell) cell;
-            sb.append("Name: ").append(cell.getName()).append("\n");
-            sb.append("Role: ").append(d.getRole()).append("\n");
-            sb.append("Energy: ").append(d.getEnergy()).append("\n");
-            sb.append("Activated: ").append(d.isActivated());
-        } else if (cell instanceof ConveyorBelt) {
-            sb.append("Name: ").append(cell.getName()).append("\n");
-            sb.append("Effect: +").append(((ConveyorBelt) cell).getEffect()).append(" cells");
-        } else if (cell instanceof ContaminationSock) {
-            sb.append("Name: ").append(cell.getName()).append("\n");
-            sb.append("Effect: ").append(((ContaminationSock) cell).getEffect()).append(" cells + -100 energy");
-        } else if (cell instanceof MonsterCell) {
-            Monster m = ((MonsterCell) cell).getCellMonster();
-            sb.append("Monster: ").append(m.getName()).append("\n");
-            sb.append("Role: ").append(m.getRole()).append("\n");
-            sb.append("Energy: ").append(m.getEnergy());
-        }
-        return sb.toString();
-    }
-
-    private String cellTypeName(game.engine.cells.Cell cell) {
-        if (cell instanceof DoorCell)          return ((DoorCell)cell).getRole() + " Door";
-        if (cell instanceof CardCell)          return "Card Cell";
-        if (cell instanceof ConveyorBelt)      return "Conveyor Belt";
-        if (cell instanceof ContaminationSock) return "Contamination Sock";
-        if (cell instanceof MonsterCell)       return "Monster Cell";
-        return "Normal";
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — ACTION PANEL
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private VBox buildActionPanel() {
-        frozenWarningLabel = styledLabel("", "#74b9ff", 12, true);
-        frozenWarningLabel.setMaxWidth(Double.MAX_VALUE);
-        frozenWarningLabel.setAlignment(Pos.CENTER);
-
-        powerupBtn = new Button("Powerup · " + Constants.POWERUP_COST + " energy [P]");
-        powerupBtn.setStyle(actionBtnStyle("#8e44ad"));
-        powerupBtn.setOnMouseEntered(e -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#6c3483")); });
-        powerupBtn.setOnMouseExited(e  -> { if (!powerupBtn.isDisabled()) powerupBtn.setStyle(actionBtnStyle("#8e44ad")); });
-        powerupBtn.setOnAction(e -> controller.handleUsePowerup());
-
-        rollBtn = new Button("Roll dice [R]");
-        rollBtn.setStyle(actionBtnStyle("#27ae60"));
-        rollBtn.setOnMouseEntered(e -> { if (!rollBtn.isDisabled()) rollBtn.setStyle(actionBtnStyle("#1e8449")); });
-        rollBtn.setOnMouseExited(e  -> { if (!rollBtn.isDisabled()) rollBtn.setStyle(actionBtnStyle("#27ae60")); });
-        rollBtn.setOnAction(e -> controller.handleRollDice());
-
-        HBox btnRow = new HBox(16, powerupBtn, rollBtn);
-        btnRow.setAlignment(Pos.CENTER);
-
-        VBox panel = new VBox(4, frozenWarningLabel, btnRow);
-        panel.setAlignment(Pos.CENTER);
-        panel.setPadding(new Insets(4, 0, 2, 0));
-        return panel;
-    }
-
-    private String actionBtnStyle(String color) {
-        return "-fx-background-color: " + color + "; -fx-text-fill: white; -fx-font-size: 13px; "
-             + "-fx-font-weight: bold; -fx-padding: 9 22; -fx-background-radius: 6; -fx-cursor: hand;";
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — CARD PANEL
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private HBox buildCardPanel() {
-        cardNameLabel   = styledLabel("Last Card: none", "#f1c40f", 12, true);
-        cardEffectLabel = styledLabel("", "#cccccc", 11, false);
-        deckLabel       = styledLabel("Deck: " + Board.getCards().size() + " cards", "#aaaaaa", 11, false);
-
-        Region gap = new Region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-
-        HBox panel = new HBox(10, cardNameLabel, cardEffectLabel, gap, deckLabel);
-        panel.setAlignment(Pos.CENTER_LEFT);
-        panel.setPadding(new Insets(5, 10, 5, 10));
-        panel.setStyle("-fx-background-color: #0f3460; -fx-background-radius: 4;");
-        return panel;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // BUILD — BOTTOM (log)
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private VBox buildBottom() {
-        Label logTitle = styledLabel("Game Log", "#a8dadc", 12, true);
-        logTitle.setPadding(new Insets(5, 0, 2, 10));
-
-        logArea = new TextArea();
-        logArea.setEditable(false);
-        logArea.setWrapText(true);
-        logArea.setPrefHeight(118);
-        logArea.setStyle("-fx-control-inner-background: #0d1117; -fx-text-fill: #cccccc; "
-                       + "-fx-font-family: monospace; -fx-font-size: 11px;");
-
-        VBox bottom = new VBox(0, logTitle, logArea);
-        bottom.setPadding(new Insets(2, 10, 8, 10));
-        return bottom;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // PRIVATE HELPERS
-    // ─────────────────────────────────────────────────────────────────────────
-
-    private void appendLog(String msg) {
-        if (msg == null || msg.isEmpty()) return;
-        logArea.appendText(msg + "\n");
-        logArea.setScrollTop(Double.MAX_VALUE);
-    }
-
-    private void updateFrozenWarning() {
-        Monster cur = game.getCurrent();
-        if (controller.isComputerTurn()) {
-            frozenWarningLabel.setText(cur.isFrozen() ? "Computer is frozen and will skip its turn…" : "Computer is taking its turn…");
+        boolean cpu = controller.isComputerTurn();
+        boolean focusAction = actions.getChildren().isEmpty() || actions.getChildren().stream().anyMatch(Node::isFocused);
+        Game.Choice choice = game.getChoice();
+        shownChoice = choice;
+        if (choice == null) {
+            roll.setText(actor.isFrozen() ? "Skip  R" : game.recharging(actor) ? "Charge  R" : "Roll  R");
+            if (roll.getParent() == null) actions.getChildren().setAll(roll, power);
+            roll.setDisable(cpu || !game.can(ROLL));
+            power.setDisable(cpu || !game.can(POWER));
+            prompt.setText(powerReason(actor));
         } else {
-            frozenWarningLabel.setText(cur.isFrozen() ? cur.getName() + " is frozen. Roll to skip the turn." : "");
+            move.setText("Move " + choice.moveDestination() + "  M");
+            brake.setText("Brake " + choice.brakeDestination() + "  B");
+            if (move.getParent() == null) actions.getChildren().setAll(move, brake);
+            move.setDisable(cpu || !game.can(MOVE));
+            brake.setDisable(cpu || !game.can(BRAKE));
+            prompt.setText(choice.moveRoute().size() > 1 || choice.brakeRoute().size() > 1
+                    ? "Move via " + route(choice.moveRoute()) + "   ·   Brake via " + route(choice.brakeRoute())
+                    : "Move the full distance or brake one cell early.");
+        }
+        Tutorial guide = controller.tutorial();
+        if (guide != null) {
+            Game.Action wanted = guide.expected();
+            roll.setDisable(cpu || wanted != ROLL);
+            power.setDisable(cpu || wanted != POWER);
+            move.setDisable(cpu || wanted != MOVE);
+            brake.setDisable(cpu || wanted != BRAKE);
+            coachStep.setText(guide.instruction());
+            prompt.setText(cpu ? "The practice rival is moving." : guide.instruction());
+            if (!cpu && focusAction) (wanted == POWER ? power : wanted == BRAKE ? brake : choice == null ? roll : move).requestFocus();
+            else if (cpu && focusAction) pause.requestFocus();
+            return;
+        }
+        if (cpu) {
+            if (focusAction) pause.requestFocus();
+            prompt.setText("Computer (" + controller.getDifficulty() + ") is thinking…");
+        } else if (focusAction) {
+            (choice == null ? roll : move).requestFocus();
         }
     }
 
-    /** Convert board index to GridPane (row, col) with cell 0 at bottom-left. */
-    private int[] toVisual(int index) {
-        int engineRow = index / 10;
-        int engineCol = (engineRow % 2 == 0) ? (index % 10) : (9 - index % 10);
-        return new int[]{9 - engineRow, engineCol};
+    private HBox coachStrip() {
+        var next = nextTip;
+        next.setFocusTraversable(false);
+        next.setDisable(true);
+        var skipTutorial = button("Skip guided match", "small", controller::skipTutorial);
+        skipTutorial.setFocusTraversable(false);
+        skipTutorial.setMinWidth(Region.USE_PREF_SIZE);
+        next.setMinWidth(Region.USE_PREF_SIZE);
+        next.setMaxWidth(Double.MAX_VALUE);
+        skipTutorial.setMaxWidth(Double.MAX_VALUE);
+        VBox copy = new VBox(4, row(10, coachTitle, coachCount), coachText, coachStep);
+        copy.setAlignment(Pos.CENTER_LEFT);
+        ((HBox) copy.getChildren().get(0)).setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(copy, Priority.ALWAYS);
+        copy.setMaxWidth(Double.MAX_VALUE);
+        var stacked = new VBox(8, next, skipTutorial);
+        var side = row(8);
+        HBox strip = row(16, Symbol.FINISH.draw(34), copy, stacked);
+        // Short windows keep the lesson title and the next step on one band; the full lesson stays in the tooltip.
+        coachRoom = roomy();
+        var roomy = coachRoom;
+        roomy.addListener((obs, old, room) -> {
+            var buttons = room ? stacked : side;
+            buttons.getChildren().setAll(next, skipTutorial);
+            strip.getChildren().set(2, buttons);
+        });
+        if (!roomy.get()) {
+            side.getChildren().setAll(next, skipTutorial);
+            strip.getChildren().set(2, side);
+        }
+        coachText.visibleProperty().bind(roomy);
+        coachText.managedProperty().bind(roomy);
+        strip.getChildren().get(0).visibleProperty().bind(roomy);
+        strip.getChildren().get(0).managedProperty().bind(roomy);
+        var lessonTip = new Tooltip();
+        lessonTip.textProperty().bind(coachText.textProperty());
+        lessonTip.setWrapText(true);
+        lessonTip.setMaxWidth(420);
+        Tooltip.install(copy, lessonTip);
+        strip.getStyleClass().add("coach");
+        strip.setId("coach");
+        return strip;
     }
 
-    private String monsterTypeName(Monster m) {
-        if (m instanceof Dasher)      return "Dasher";
-        if (m instanceof Dynamo)      return "Dynamo";
-        if (m instanceof MultiTasker) return "MultiTasker";
-        if (m instanceof Schemer)     return "Schemer";
-        return "?";
+    /** True when the window is tall enough for guidance text; reads the window root so it is settled before layout. */
+    private javafx.beans.binding.BooleanBinding roomy() {
+        return Bindings.selectDouble(root.parentProperty(), "height").greaterThanOrEqualTo(700);
     }
 
-    private Label styledLabel(String text, String color, int size, boolean bold) {
-        Label lb = new Label(text);
-        lb.setWrapText(true);
-        setLbl(lb, text, color, size, bold);
-        return lb;
+    private HBox tipStrip() {
+        var copy = wrapped("First match? L shows the board legend, C lists every card, H the history and Esc pauses with "
+                + "How to play. Hover any button or cell for a hint. The guided match on How to play teaches each rule by doing.", "explanation");
+        HBox.setHgrow(copy, Priority.ALWAYS);
+        copy.setMaxWidth(Double.MAX_VALUE);
+        HBox strip = row(16, Symbol.ENERGY.draw(28), copy);
+        var close = button("Got it", "small", () -> {
+            strip.setUserData("dismissed");
+            table.setBottom(null);
+        });
+        close.setFocusTraversable(false);
+        close.setMinWidth(Region.USE_PREF_SIZE);
+        strip.getChildren().add(close);
+        strip.getStyleClass().add("coach");
+        strip.setId("tips");
+        return strip;
     }
 
-    private void setLbl(Label lb, String text, String color, int size, boolean bold) {
-        lb.setText(text);
-        lb.setStyle("-fx-text-fill: " + color + "; -fx-font-size: " + size + "px;"
-                  + (bold ? " -fx-font-weight: bold;" : ""));
+    /** Queues lessons from the guided match; the newest topic is shown first. */
+    public void teach(List<Tutorial.Lesson> fresh) {
+        if (fresh.isEmpty()) return;
+        lessons.addAll(fresh);
+        nextLesson();
     }
 
-    private Node pipe() {
-        Label l = new Label("  |  ");
-        l.setStyle("-fx-text-fill: #444444;");
-        return l;
+    private void nextLesson() {
+        Tutorial.Lesson lesson = lessons.poll();
+        if (lesson == null) return;
+        coachTitle.setText(lesson.title());
+        coachText.setText(lesson.text());
+        int index = lesson.topic().ordinal() + 1;
+        coachCount.setText("Lesson " + ++shownLessons + " of " + Tutorial.Topic.values().length
+                + (lessons.isEmpty() ? "" : "  ·  " + lessons.size() + " more"));
+        if (coach != null) coach.setAccessibleText(lesson.title() + ". " + lesson.text() + " Topic " + index);
+        nextTip.setDisable(lessons.isEmpty());
+    }
+
+    /** The guided match asked for a different action: point at the instruction again. */
+    public void nudge() {
+        coachStep.setText("Not yet. " + controller.tutorial().instruction());
+        if (!CURRENT.reduced) {
+            var shake = new javafx.animation.TranslateTransition(javafx.util.Duration.millis(60), coachStep);
+            shake.setByX(6);
+            shake.setCycleCount(4);
+            shake.setAutoReverse(true);
+            shake.play();
+        }
+    }
+
+    private String route(java.util.List<Integer> cells) {
+        return cells.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(" → "));
+    }
+
+    private String powerReason(Player actor) {
+        Rules rules = game.getRules();
+        if (actor.isFrozen()) return "Frozen. Skip this turn to thaw.";
+        String step = game.recharging(actor) ? "Charge +" + rules.finishRecharge() + " at the finish. " : "";
+        if (game.can(PLAY_CARD)) return step + "T opens your card. "
+                + (game.recharging(actor) ? "Charge" : "Roll") + " to keep it.";
+        if (game.recharging(actor) && game.can(POWER) && (actor.getMonster() instanceof Dasher
+                || actor.getMonster() instanceof MultiTasker))
+            return step + "Speed powers cannot help here.";
+        if (game.actionUsed()) return step + "Pre-roll action used.";
+        Game.Rejection reason = game.rejection(game.command(POWER));
+        if (reason == Game.Rejection.INSUFFICIENT_ENERGY)
+            return step + "Need " + (rules.powerupCost() - actor.getEnergy()) + " more energy for your power.";
+        return step + ClassGuide.of(actor.getMonster().type(), rules).power() + " costs " + rules.powerupCost() + " energy.";
+    }
+
+    private void shortcut(KeyEvent event) {
+        if (event.isAltDown() || event.isMetaDown() || event.isControlDown()) return;
+        if (switch (event.getCode()) {
+            case R, M, B, P, F, T, ENTER, SPACE, ESCAPE -> !pressed.add(event.getCode());
+            default -> false;
+        }) {
+            event.consume();
+            return;
+        }
+        if (dialog != null) {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                dismiss();
+                event.consume();
+            }
+            return;
+        }
+        switch (event.getCode()) {
+            case ESCAPE -> pause();
+            case F -> skip();
+            case H -> history();
+            case C -> cards();
+            case L -> legend();
+            case N -> nextLesson();
+            case T -> tactics();
+            case R -> controller.handleRollDice();
+            case P -> controller.handleUsePowerup();
+            case M -> controller.handleMove();
+            case B -> controller.handleBrake();
+            default -> { return; }
+        }
+        event.consume();
+    }
+
+    private void pause() {
+        var resume = button("Resume", "primary", this::dismiss);
+        var restart = button("Restart match", "secondary-action", controller::restartGame);
+        var setup = button("Change setup", "secondary-action", controller::changeSetup);
+        var help = button("How to play", "secondary-action", () -> {
+            StartView.instructions(stage, game.getRules(), () -> {
+                showTable();
+                resume.requestFocus();
+            });
+        });
+        var settings = button("Settings", "secondary-action", () ->
+                SettingsView.open(stage, () -> {
+                    showTable();
+                    resume.requestFocus();
+                }));
+        Label saved = wrapped(controller.canSave() ? "Saved automatically after every turn, and again when you leave."
+                : "The guided match is not saved. Replay it from How to play.", "secondary");
+        saved.setId("save-status");
+        var save = button("Save match", "secondary-action", () -> saved.setText(controller.save()));
+        save.setDisable(!controller.canSave());
+        var home = button("Home", "secondary-action", () -> {
+            if (controller.canSave()) controller.save();
+            controller.returnToMenu();
+        });
+        if (controller.canSave()) home.setTooltip(hint("Saves first, so Continue on Home resumes this exact turn."));
+        open(plate(482, label(controller.tutorial() != null ? "Guided match paused" : "Match paused", "hero"), turnCopy(),
+                resume, row(10, save, settings), saved, row(10, restart, setup),
+                row(10, help, home, button("Quit", "secondary-action", () -> {
+                    if (controller.canSave()) controller.save();
+                    stage.close();
+                }))), resume);
+    }
+
+    private Label turnCopy() {
+        return label(turn.getText(), "detail");
+    }
+
+    private String slot(Player player) {
+        return player.getName() + " · " + (player.heldCard() == null ? "Empty" : player.heldCard().getName());
+    }
+
+    private void tactics() {
+        if (!game.getRules().holdsCards() || resolving()) return;
+        var actor = game.getCurrent();
+        var other = actor == game.getPlayer() ? game.getOpponent() : game.getPlayer();
+        var back = button("Back to match", "secondary-action", this::dismiss);
+        var play = button("Play card", "primary", () -> {
+            dismiss();
+            controller.handlePlayCard();
+        });
+        var trade = button("Trade +" + game.getRules().cardTrade(), "move", () -> {
+            dismiss();
+            controller.handleTrade();
+        });
+        boolean available = !controller.isComputerTurn() && game.can(PLAY_CARD);
+        play.setDisable(!available);
+        trade.setDisable(!available);
+        String hint = actor.heldCard() == null ? "Draw at a gold tile to fill this slot."
+                : game.getRules().description(actor.heldCard());
+        String reason = available ? "Play now or trade for energy. Roll to keep the card."
+                : controller.isComputerTurn() ? "Computer turn. Both cards are public."
+                : actor.isFrozen() ? "Frozen. Skip the turn to thaw."
+                : game.getChoice() != null ? "Choose Move or Brake. Cards are used before rolling."
+                : game.actionUsed() ? "You already used your pre-roll action." : "Your slot is empty.";
+        open(plate(540, label("Strategy · Public cards", "hero"), turnCopy(),
+                status(slot(actor), Symbol.CARD), wrapped(hint, "name"),
+                row(12, play, trade), wrapped(reason, "turn"),
+                wrapped("One power or card action before rolling. If your slot is full, a new draw takes effect immediately.", "secondary"),
+                label(slot(other), "detail"), back), available ? play : back);
+    }
+
+    private void cards() {
+        var back = button("Back to match", "primary", this::dismiss);
+        VBox list = new VBox(12);
+        game.getBoard().getCardDistribution().stream().distinct().forEach(definition -> {
+            Label name = label(definition.getName(), "detail");
+            name.setMinWidth(170);
+            HBox line = row(12, name, wrapped(game.getRules().description(definition), "explanation"));
+            line.setAlignment(Pos.CENTER_LEFT);
+            list.getChildren().add(line);
+        });
+        open(plate(624, label(game.getRules().title() + " cards", "hero"),
+                wrapped(game.getRules().holdsCards() ? "Hold one public card each. Extra draws resolve immediately." : "Land on a gold card to draw. The effect happens immediately.", "secondary"),
+                list, back), back);
+    }
+
+    private void history() {
+        TextArea body = new TextArea(record.history());
+        body.setEditable(false);
+        body.setWrapText(true);
+        body.setPrefHeight(380);
+        body.setAccessibleText("Match history");
+        var back = button("Back to match", "primary", this::dismiss);
+        open(plate(672, label("Match history", "hero"), turnCopy(), body, back), back);
+        root.applyCss();
+        root.layout();
+        body.positionCaret(body.getLength());
+        body.setScrollTop(Double.MAX_VALUE);
+    }
+
+    private void legend() {
+        var back = button("Back to match", "primary", this::dismiss);
+        open(plate(720, label("Board legend", "hero"), Legend.panel(game.getRules()), back), back);
+    }
+
+    private void inspect(String detail) {
+        var back = button("Back to match", "primary", this::dismiss);
+        open(plate(480, label("Cell details", "hero"), wrapped(detail, "inspection"), back), back);
+    }
+
+    private void open(VBox panel, Button focus) {
+        if (dialog != null) return;
+        previousFocus = root.getScene().getFocusOwner();
+        controller.pause();
+        table.setDisable(true);
+        dialog = new StackPane(panel);
+        dialog.getStyleClass().add("curtain");
+        root.getChildren().add(dialog);
+        Factory.grow(panel, stage);
+        focus.requestFocus();
+    }
+
+    private void dismiss() {
+        root.getChildren().remove(dialog);
+        dialog = null;
+        table.setDisable(false);
+        controller.resume();
+        if (previousFocus != null && !previousFocus.isDisabled()) previousFocus.requestFocus();
+        else pause.requestFocus();
     }
 }

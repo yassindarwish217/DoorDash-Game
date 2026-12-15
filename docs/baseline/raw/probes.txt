@@ -1,0 +1,13 @@
+100 serpentine mappings match
+observed: transport to 31 leaves fresh door occupied
+observed: rejected 30 -> 31 restores position but energizes 100 -> 300, activates and overwrites occupant
+observed: Dynamo paid 1000
+observed: MultiTasker paid 300
+observed: repeat and frozen power accepted
+observed: -100 yields Dynamo -200, MultiTasker +100, Schemer -90
+observed: 50 theft gave recipient 50 AND victim 150
+observed: new game replaces global deck and roster but retains last draw
+observed: old board consumes new game's deck
+observed: winner exists
+observed: accepted power after win
+observed: advanced turn after win

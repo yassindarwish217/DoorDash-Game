@@ -1,0 +1,232 @@
+/* Shared 4px rhythm. Midnight shell, cold energy, amber action. */
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-base: #22274a;
+    -fx-accent: #16819e;
+    -fx-focus-color: #fff2a2;
+    -fx-faint-focus-color: transparent;
+    -ink: #10132d;
+    -foam: #f6faff;
+    -mist: #c2d2ed;
+    -energy: #65f3ff;
+    -gold: #ffcf69;
+}
+.vignette { -fx-background-color: radial-gradient(radius 75%, transparent 45%, rgba(8,7,34,.48)); }
+.match-shade { -fx-background-color: rgba(7,9,34,.60); }
+.plate {
+    -fx-background-color: #090b24, linear-gradient(#838ab3,#3e4071 40%,#4e4479), linear-gradient(#262950,#11162f);
+    -fx-background-insets: 0 0 -4 0, 0, 2;
+    -fx-background-radius: 24, 24, 22;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(5,2,29,.66),22,.12,0,7);
+}
+.guide { -fx-background-color: rgba(10,15,42,.93); -fx-background-radius: 12; }
+.guide { -fx-padding: 8; }
+.label, .radio-button, .button { -fx-text-fill: -foam; -fx-font-weight: bold; }
+.name { -fx-font-size: 16px; }
+.hero { -fx-font-size: 25px; }
+.detail, .eyebrow { -fx-text-fill: -energy; }
+.secondary { -fx-text-fill: -mist; -fx-font-weight: normal; -fx-text-alignment: center; }
+.turn { -fx-text-fill: -gold; }
+.status { -fx-graphic-text-gap: 6; }
+.button, .choice-box, .radio-button {
+    -fx-padding: 8 14;
+    -fx-background-radius: 12, 10;
+    -fx-background-color: #11122b, linear-gradient(#414b7b, #30365e);
+    -fx-background-insets: 0 0 -3 0, 0;
+    -fx-cursor: hand;
+}
+.radio-button .radio { -fx-background-color: #8994bf, #151933; -fx-background-insets: 0, 2; }
+.radio-button:selected { -fx-background-color: -energy, #184664; -fx-background-insets: 0, 2; }
+.radio-button:selected .dot { -fx-background-color: -energy; }
+.radio-button.crew-card {
+    -fx-min-width: 136;
+    -fx-min-height: 150;
+    -fx-padding: 8 4;
+    -fx-background-radius: 16, 14;
+    -fx-background-color: #131633, radial-gradient(center 50% 36%, radius 72%, #545797, #282c59 75%);
+}
+.crew-card .radio, .crew-card .dot { -fx-padding: 0; -fx-opacity: 0; }
+.radio-button.crew-card:selected {
+    -fx-background-color: -energy, radial-gradient(center 50% 36%, radius 70%, #4388ad, #154063);
+    -fx-background-insets: 0, 3;
+}
+.crew-card:selected .name { -fx-text-fill: -energy; -fx-underline: true; }
+.button { -fx-padding: 12 24; -fx-font-size: 16px; }
+.button.primary, .button.brake {
+    -fx-background-color: #a7481d, linear-gradient(#ffe07d, #ff9c2c);
+    -fx-text-fill: #261635;
+}
+.button.power { -fx-background-color: #432677, linear-gradient(#9755d6, #663eb6); }
+.button.move { -fx-background-color: #20669a, linear-gradient(#7dfafa, #49cde9); -fx-text-fill: -ink; }
+.actions .button { -fx-font-size: 14px; -fx-padding: 8 12; }
+.choice-box .arrow { -fx-background-color: -energy; }
+.context-menu { -fx-background-color: #242847; -fx-padding: 6; }
+.menu-item:focused { -fx-background-color: #26618a; }
+.button:hover, .radio-button:hover, .choice-box:hover { -fx-effect: innershadow(gaussian, #a5efff,12,.15,0,0); }
+.button:armed, .radio-button:armed { -fx-translate-y: 2; }
+.actions .button:disabled, .choice-box:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: #161b33, #313652;
+    -fx-text-fill: #bbc4de;
+    -fx-cursor: default;
+}
+.choice-box:disabled .label { -fx-text-fill: #aab7d5; }
+.button:focused, .radio-button:focused, .choice-box:focused {
+    -fx-border-width: 2; -fx-border-radius: 14; -fx-border-insets: -4;
+    -fx-border-color: #fff3ab;
+}
+.actions .button:disabled { -fx-border-color: transparent; }
+.text-area:focused { -fx-border-color: #fff3ab; -fx-border-insets: -2; }
+.tooltip { -fx-background-color: #0c1333; -fx-text-fill: white; -fx-padding: 10 14; -fx-font-size: 14px; }
+.text-area { -fx-text-fill: -foam; -fx-control-inner-background: #10162f; -fx-background-color: #1b2141; }
+.text-area .content { -fx-background-color: #10162f; }
+.progress-bar .track { -fx-background-color: #4d557e, #0b1029; -fx-background-insets: 0, 1; -fx-background-radius: 8; }
+.progress-bar .bar {
+    -fx-background-color: linear-gradient(#a3ffff, #17dcfe 52%, #0ba6d8);
+    -fx-background-radius: 6;
+    -fx-background-insets: 2;
+    -fx-padding: 6;
+}
+.tile {
+    -fx-background-color: #424968, #242b4a;
+    -fx-background-insets: 0, 1 0 2 0;
+    -fx-background-radius: 6;
+}
+.tile.scarer { -fx-background-color: #8158b8, #492f75; }
+.tile.laugher { -fx-background-color: #b46b42, #683924; }
+.tile.spent { -fx-background-color: #474b66, #292f45; }
+.tile.draw { -fx-background-color: #a37e40, #614926; }
+.tile.belt, .tile.launch { -fx-background-color: #318e99, #12515f; }
+.tile.spill { -fx-background-color: #cb4865, #702643; }
+.tile.station { -fx-background-color: #509889, #205053; }
+.tile .number, .tile .value { -fx-text-fill: white; }
+.tile:move, .tile:brake { -fx-border-width: 3; -fx-border-insets: -3; -fx-border-radius: 6; }
+.tile:move { -fx-border-color: -energy; }
+.tile:brake { -fx-border-color: -gold; }
+.tile:hover { -fx-effect: innershadow(gaussian, #ebfcff,9,.1,0,0); }
+.chip { -fx-background-radius: 100; -fx-background-color: #fff5c5; -fx-effect: dropshadow(gaussian,#ffffdc,4,.72,0,0); }
+
+/* Classic navigation */
+.button.play {
+    -fx-font-size: 25px;
+    -fx-padding: 15 56;
+    -fx-background-radius: 24, 20;
+    -fx-graphic-text-gap: 12;
+}
+.button.small { -fx-padding: 8 16; -fx-font-size: 14px; }
+.setup { -fx-padding: 12; }
+.seat { -fx-padding: 16; -fx-spacing: 12; }
+.setup .radio-button.crew-card { -fx-min-width: 112; -fx-min-height: 144; }
+.setup .guide { -fx-padding: 10 12; }
+.setup .guide .label { -fx-text-alignment: center; }
+.explanation { -fx-font-weight: normal; -fx-text-fill: #e0ecff; -fx-font-size: 15px; }
+.inspection { -fx-font-size: 16px; -fx-text-alignment: center; -fx-line-spacing: 5; }
+.heading { -fx-font-size: 20px; }
+.match-header { -fx-padding: 4 22; -fx-background-color: rgba(9,12,35,.92); }
+.curtain { -fx-background-color: rgba(4,6,27,.76); }
+.scoreboard { -fx-padding: 16 28; -fx-background-color: #10152f; -fx-background-radius: 14; }
+.player, .console { -fx-padding: 14; }
+.player:active {
+    -fx-background-color: #0d0e27, #ffcf69, linear-gradient(#343660, #14182f);
+}
+.console { -fx-spacing: 10; }
+.console .turn { -fx-font-size: 17px; }
+.console .button { -fx-padding: 10 12; }
+.console .reason { -fx-text-alignment: center; -fx-text-fill: #d6e5ff; }
+.tile .number { -fx-font-size: 17px; }
+.tile .value { -fx-font-size: 15px; }
+.tile .endpoint { -fx-font-size: 13px; -fx-text-fill: #eaffff; }
+.tile { -fx-cursor: hand; }
+.tile:inspect { -fx-border-color: #fff6b5; -fx-border-width: 3; -fx-border-insets: -3; -fx-border-radius: 8; }
+.tile.finish { -fx-background-color: #acffff, #086889; }
+.tile.launch { -fx-background-color: #93ffcf, #146055; }
+
+/* Reserve space for effects and keep the actions stable as turns change. */
+.console .actions .button { -fx-min-width: 94; -fx-padding: 12 8; }
+.console .actions .button:focused { -fx-border-insets: -3; }
+.player .turn { -fx-font-size: 13px; }
+.player .eyebrow { -fx-font-size: 13px; }
+.player .status { -fx-text-alignment: center; }
+.player .hero { -fx-font-size: 20px; }
+:compact .player { -fx-spacing: 4; -fx-padding: 10 14; }
+:compact .console { -fx-spacing: 7; -fx-padding: 10 12; }
+:compact .console .button { -fx-padding: 7 10; }
+:compact .player .status { -fx-font-size: 13px; }
+
+.check-box { -fx-text-fill: -foam; -fx-font-weight: bold; -fx-padding: 6; }
+.slider:focused .thumb, .check-box:focused .box { -fx-effect: dropshadow(gaussian,#fff3ab,7,.7,0,0); }
+.slider .track { -fx-background-color: #131833; }
+.slider .thumb { -fx-background-color: -energy; }
+
+#event .name { -fx-font-size: 19px; }
+#event:card {
+    -fx-background-color: #090b24, linear-gradient(#fff3a6, #d98b42), linear-gradient(#442953, #191936);
+}
+#event:card .name { -fx-text-fill: -gold; }
+#event .secondary { -fx-text-fill: -foam; -fx-font-size: 15px; }
+
+.setup .text-field {
+    -fx-background-color: #111631;
+    -fx-background-radius: 9;
+    -fx-text-fill: -foam;
+    -fx-prompt-text-fill: -mist;
+    -fx-padding: 8;
+}
+.setup .text-field:focused { -fx-border-color: -gold; -fx-border-radius: 9; }
+.setup .radio-button:selected { -fx-text-fill: -energy; }
+
+.setup .mode-summary {
+    -fx-background-color: rgba(9,12,35,.92);
+    -fx-background-radius: 10;
+    -fx-padding: 5 16;
+}
+.button:playable {
+    -fx-background-color: #a7481d, linear-gradient(#ffe07d, #ff9c2c);
+    -fx-text-fill: -ink;
+}
+
+/* Goal 09: guidance, progress and preferences. */
+.coach {
+    -fx-padding: 10 22;
+    -fx-background-color: #ffcf69, linear-gradient(#262a55, #121634);
+    -fx-background-insets: 0, 2 0 0 0;
+}
+.coach .explanation { -fx-font-size: 14px; }
+.coach .turn { -fx-font-size: 15px; }
+.invite { -fx-padding: 6 14; -fx-background-color: rgba(9,12,35,.82); -fx-background-radius: 14; }
+.stat {
+    -fx-padding: 10 14;
+    -fx-background-color: #10152f;
+    -fx-background-radius: 14;
+}
+.stat.earned { -fx-background-color: -gold, #10152f; -fx-background-insets: 0, 0 0 0 4; }
+.stat.locked .name, .stat.locked .explanation { -fx-opacity: .72; }
+.section { -fx-border-color: transparent transparent #565c8c transparent; -fx-padding: 4 0 2 0; }
+.scroll-pane.clear, .scroll-pane.clear > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
+.scroll-pane.clear { -fx-padding: 0; }
+.tile.legend-move { -fx-border-color: -energy; -fx-border-width: 3; -fx-border-radius: 6; }
+.tile.legend-brake { -fx-border-color: -gold; -fx-border-width: 3; -fx-border-radius: 6; }
+
+/* Larger text: every role steps up by about a fifth. */
+.large-text { -fx-font-size: 17px; }
+.large-text .name { -fx-font-size: 19px; }
+.large-text .hero { -fx-font-size: 29px; }
+.large-text .secondary, .large-text .detail, .large-text .reason { -fx-font-size: 16px; }
+.large-text .explanation { -fx-font-size: 17px; }
+.large-text .button.small, .large-text .actions .button { -fx-font-size: 16px; }
+.large-text .tile .number { -fx-font-size: 17px; }
+.large-text .coach .explanation { -fx-font-size: 16px; }
+.compact-plate { -fx-padding: 14 20; }
+.compact-plate .stat { -fx-padding: 8 12; }
+/* JavaFX clips the right edge of the system font's bold percent sign; figures use a face that renders it whole. */
+.figure { -fx-font-family: "Helvetica Neue", "Segoe UI", "DejaVu Sans", "System"; }
+/* Wide windows: larger seat rails and type rather than empty gutters. */
+:wide .player .hero { -fx-font-size: 24px; }
+:wide .player .detail, :wide .player .secondary, :wide .player .status { -fx-font-size: 16px; }
+:wide .player .eyebrow, :wide .player .turn { -fx-font-size: 15px; }
+:wide .console .turn { -fx-font-size: 19px; }
+:wide .console .reason, :wide .console .secondary { -fx-font-size: 16px; }
+:wide .console .actions .button { -fx-font-size: 16px; -fx-min-width: 112; }
+:wide .match-header .heading { -fx-font-size: 22px; }

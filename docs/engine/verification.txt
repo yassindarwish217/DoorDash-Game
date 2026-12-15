@@ -1,0 +1,67 @@
+--- red.txt ---
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in game.engine.GameTest
+[ERROR] Tests run: 8, Failures: 8, Errors: 0, Skipped: 0, Time elapsed: 0.018 s <<< FAILURE! -- in game.engine.RegressionTest
+[ERROR]   RegressionTest.exactDynamoPayment:25->payment:36 expected: <1500> but was: <1000>
+[ERROR]   RegressionTest.exactMultiTaskerPayment:29->payment:36 expected: <1500> but was: <1700>
+[ERROR]   RegressionTest.frozenCannotBuy:65 Expected java.lang.Exception to be thrown, but nothing was thrown.
+[ERROR]   RegressionTest.noActionsAfterWin:73 Expected java.lang.Exception to be thrown, but nothing was thrown.
+[ERROR]   RegressionTest.occupiedDoorHasNoSideEffects:20 expected: <100> but was: <340>
+[ERROR]   RegressionTest.otherGameCannotReplaceDeck:51 expected: <23> but was: <24>
+[ERROR]   RegressionTest.powerOnlyOnce:58 Expected java.lang.Exception to be thrown, but nothing was thrown.
+[ERROR]   RegressionTest.theftConservesEnergy:43 expected: <150> but was: <200>
+[ERROR] Tests run: 12, Failures: 8, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+--- green.txt ---
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in game.engine.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in game.engine.RegressionTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+--- verify.txt ---
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in game.engine.BoardTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in game.engine.EffectsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in game.engine.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in game.engine.RegressionTest
+seed=5 turns=39 winner=Dynamo events=252 repeated+restored=equal
+seed=17 turns=62 winner=Schemer events=418 repeated+restored=equal
+seed=33 turns=84 winner=Schemer events=509 repeated+restored=equal
+seed=26 turns=98 winner=MultiTasker events=477 repeated+restored=equal
+seed=203 turns=87 winner=Dasher events=493 repeated+restored=equal
+seed=28 turns=86 winner=MultiTasker events=488 repeated+restored=equal
+Checked individual turns=32000 seeds=0..63 actionSeed=1842
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in game.engine.ReplayTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in game.engine.dataloader.DataLoaderTest
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+--- java21.txt ---
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in game.engine.BoardTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in game.engine.EffectsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in game.engine.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in game.engine.RegressionTest
+seed=5 turns=39 winner=Dynamo events=252 repeated+restored=equal
+seed=17 turns=62 winner=Schemer events=418 repeated+restored=equal
+seed=33 turns=84 winner=Schemer events=509 repeated+restored=equal
+seed=26 turns=98 winner=MultiTasker events=477 repeated+restored=equal
+seed=203 turns=87 winner=Dasher events=493 repeated+restored=equal
+seed=28 turns=86 winner=MultiTasker events=488 repeated+restored=equal
+Checked individual turns=32000 seeds=0..63 actionSeed=1842
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.073 s -- in game.engine.ReplayTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in game.engine.dataloader.DataLoaderTest
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+    <property name="java.version" value="21.0.10"/>
+--- plain-verify.txt ---
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in game.engine.BoardTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in game.engine.EffectsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in game.engine.GameTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in game.engine.RegressionTest
+seed=5 turns=39 winner=Dynamo events=252 repeated+restored=equal
+seed=17 turns=62 winner=Schemer events=418 repeated+restored=equal
+seed=33 turns=84 winner=Schemer events=509 repeated+restored=equal
+seed=26 turns=98 winner=MultiTasker events=477 repeated+restored=equal
+seed=203 turns=87 winner=Dasher events=493 repeated+restored=equal
+seed=28 turns=86 winner=MultiTasker events=488 repeated+restored=equal
+Checked individual turns=32000 seeds=0..63 actionSeed=1842
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in game.engine.ReplayTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in game.engine.dataloader.DataLoaderTest
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

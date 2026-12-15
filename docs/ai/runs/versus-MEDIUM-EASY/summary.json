@@ -1,0 +1,575 @@
+{
+  "config": {
+    "label": "versus-MEDIUM-EASY",
+    "design": "SAMPLED",
+    "roster": "STANDARD",
+    "blocks": 500,
+    "seedFirst": 1000001,
+    "seedLast": 1000500,
+    "strategy": "MEDIUM",
+    "versus": "EASY",
+    "turnCap": 1000,
+    "rules": {
+      "name": "CLASSIC",
+      "winningEnergy": 1800,
+      "powerupCost": 350,
+      "slipPenalty": 100,
+      "startingEnergy": -1,
+      "opposingDoorPenaltyPercent": 100,
+      "finishRecharge": 150,
+      "brakeChoice": true,
+      "resetSetback": 30,
+      "dynamoGainPercent": 150,
+      "multitaskerGainBonus": 175,
+      "multitaskerMoves": "1/2/3/3/4/5",
+      "multitaskerBoostDuration": 2,
+      "schemerGainBonus": 30,
+      "schemerSteal": 125,
+      "schemerStationSteal": 15,
+      "dasherMoves": "2/3/5/6/8/9",
+      "dasherBoostMoves": "3/6/9/12/15/18",
+      "dasherBoostDuration": 4
+    }
+  },
+  "definitions": [
+    "Individual turn: one completed turn (ROLL, plus MOVE or BRAKE when a choice is offered), including frozen skips, finish recharges and blocked rolls. A power purchase is part of the turn.",
+    "Match length: number of the winning individual turn. Unfinished matches reached the cap and have no winner.",
+    "'of all' rates keep unfinished matches in the denominator; 'decisive' rates use finished matches.",
+    "Mean, p95 and max length use finished matches only. Median over all treats unfinished as longer than the cap.",
+    "Class rates exclude mirror matches. Pairs are the same seed and monsters with the seats swapped."
+  ],
+  "completion": {
+    "matches": 2000,
+    "excludedAnomalies": 0,
+    "finished": 2000,
+    "unfinishedAtCap": 0,
+    "finishedWithinTurns": {
+      "60": {
+        "finished": 642,
+        "percentOfAll": 32.1000
+      },
+      "100": {
+        "finished": 1657,
+        "percentOfAll": 82.8500
+      },
+      "150": {
+        "finished": 1945,
+        "percentOfAll": 97.2500
+      },
+      "200": {
+        "finished": 1989,
+        "percentOfAll": 99.4500
+      },
+      "300": {
+        "finished": 2000,
+        "percentOfAll": 100.0000
+      },
+      "500": {
+        "finished": 2000,
+        "percentOfAll": 100.0000
+      },
+      "1000": {
+        "finished": 2000,
+        "percentOfAll": 100.0000
+      }
+    },
+    "lengthTurns": {
+      "finishedMean": 77.0725,
+      "finishedMedian": 69,
+      "finishedP95": 134,
+      "finishedMax": 286,
+      "medianOfAll": "69"
+    }
+  },
+  "classes": {
+    "Dasher": {
+      "appearances": 988,
+      "wins": 651,
+      "unfinishedAppearances": 0,
+      "winRateOfAll": 0.6589,
+      "decisiveWinRate": 0.6589,
+      "mirrorMatches": 0
+    },
+    "Dynamo": {
+      "appearances": 712,
+      "wins": 314,
+      "unfinishedAppearances": 0,
+      "winRateOfAll": 0.4410,
+      "decisiveWinRate": 0.4410,
+      "mirrorMatches": 152
+    },
+    "MultiTasker": {
+      "appearances": 724,
+      "wins": 307,
+      "unfinishedAppearances": 0,
+      "winRateOfAll": 0.4240,
+      "decisiveWinRate": 0.4240,
+      "mirrorMatches": 132
+    },
+    "Schemer": {
+      "appearances": 1008,
+      "wins": 444,
+      "unfinishedAppearances": 0,
+      "winRateOfAll": 0.4405,
+      "decisiveWinRate": 0.4405,
+      "mirrorMatches": 0
+    }
+  },
+  "monsters": {
+    "Celia Mae (MultiTasker, LAUGHER, start 50)": {
+      "appearances": 516,
+      "wins": 252,
+      "decisiveWinRate": 0.4884
+    },
+    "Fungus (Dasher, LAUGHER, start 50)": {
+      "appearances": 584,
+      "wins": 376,
+      "decisiveWinRate": 0.6438
+    },
+    "Henry J. Waternoose (Schemer, SCARER, start 70)": {
+      "appearances": 492,
+      "wins": 221,
+      "decisiveWinRate": 0.4492
+    },
+    "James P. Sullivan (Dynamo, SCARER, start 300)": {
+      "appearances": 520,
+      "wins": 226,
+      "decisiveWinRate": 0.4346
+    },
+    "Mike Wazowski (Dasher, LAUGHER, start 100)": {
+      "appearances": 404,
+      "wins": 275,
+      "decisiveWinRate": 0.6807
+    },
+    "Randall Boggs (Schemer, SCARER, start 20)": {
+      "appearances": 516,
+      "wins": 223,
+      "decisiveWinRate": 0.4322
+    },
+    "Roz (MultiTasker, SCARER, start 100)": {
+      "appearances": 472,
+      "wins": 187,
+      "decisiveWinRate": 0.3962
+    },
+    "Yeti (Dynamo, LAUGHER, start 100)": {
+      "appearances": 496,
+      "wins": 240,
+      "decisiveWinRate": 0.4839
+    }
+  },
+  "teams": {
+    "SCARER": {
+      "wins": 857,
+      "rateOfAll": 0.4285,
+      "decisiveRate": 0.4285
+    },
+    "LAUGHER": {
+      "wins": 1143,
+      "rateOfAll": 0.5715,
+      "decisiveRate": 0.5715
+    }
+  },
+  "seats": {
+    "firstSeatWins": 1035,
+    "secondSeatWins": 965,
+    "firstSeatRateOfAll": 0.5175,
+    "firstSeatDecisiveRate": 0.5175,
+    "pairedSeatSwaps": {
+      "pairs": 1000,
+      "sameMonsterWonBothSeats": 649,
+      "firstSeatWonBoth": 193,
+      "secondSeatWonBoth": 158,
+      "oneUnfinished": 0,
+      "bothUnfinished": 0
+    }
+  },
+  "matchups": {
+    "Dynamo (SCARER) vs Dasher (LAUGHER) [standard]": {
+      "matches": 236,
+      "scarerWins": 79,
+      "laugherWins": 157,
+      "unfinished": 0,
+      "firstSeatWins": 117,
+      "scarerDecisiveRate": 0.3347
+    },
+    "Dynamo (SCARER) vs Dynamo (LAUGHER) [standard]": {
+      "matches": 152,
+      "scarerWins": 78,
+      "laugherWins": 74,
+      "unfinished": 0,
+      "firstSeatWins": 74,
+      "scarerDecisiveRate": 0.5132
+    },
+    "Dynamo (SCARER) vs MultiTasker (LAUGHER) [standard]": {
+      "matches": 132,
+      "scarerWins": 69,
+      "laugherWins": 63,
+      "unfinished": 0,
+      "firstSeatWins": 71,
+      "scarerDecisiveRate": 0.5227
+    },
+    "MultiTasker (SCARER) vs Dasher (LAUGHER) [standard]": {
+      "matches": 236,
+      "scarerWins": 70,
+      "laugherWins": 166,
+      "unfinished": 0,
+      "firstSeatWins": 122,
+      "scarerDecisiveRate": 0.2966
+    },
+    "MultiTasker (SCARER) vs Dynamo (LAUGHER) [standard]": {
+      "matches": 104,
+      "scarerWins": 58,
+      "laugherWins": 46,
+      "unfinished": 0,
+      "firstSeatWins": 54,
+      "scarerDecisiveRate": 0.5577
+    },
+    "MultiTasker (SCARER) vs MultiTasker (LAUGHER) [standard]": {
+      "matches": 132,
+      "scarerWins": 59,
+      "laugherWins": 73,
+      "unfinished": 0,
+      "firstSeatWins": 69,
+      "scarerDecisiveRate": 0.4470
+    },
+    "Schemer (SCARER) vs Dasher (LAUGHER) [standard]": {
+      "matches": 516,
+      "scarerWins": 188,
+      "laugherWins": 328,
+      "unfinished": 0,
+      "firstSeatWins": 268,
+      "scarerDecisiveRate": 0.3643
+    },
+    "Schemer (SCARER) vs Dynamo (LAUGHER) [standard]": {
+      "matches": 240,
+      "scarerWins": 120,
+      "laugherWins": 120,
+      "unfinished": 0,
+      "firstSeatWins": 130,
+      "scarerDecisiveRate": 0.5000
+    },
+    "Schemer (SCARER) vs MultiTasker (LAUGHER) [standard]": {
+      "matches": 252,
+      "scarerWins": 136,
+      "laugherWins": 116,
+      "unfinished": 0,
+      "firstSeatWins": 130,
+      "scarerDecisiveRate": 0.5397
+    }
+  },
+  "energyProgression": {
+    "turn10": {
+      "matchesRunning": 2000,
+      "meanEnergyPerPlayer": 271.0863,
+      "eventualWinnerMean": 250.9655,
+      "eventualLoserMean": 291.2070
+    },
+    "turn20": {
+      "matchesRunning": 1999,
+      "meanEnergyPerPlayer": 410.7576,
+      "eventualWinnerMean": 382.3662,
+      "eventualLoserMean": 439.1491
+    },
+    "turn30": {
+      "matchesRunning": 1999,
+      "meanEnergyPerPlayer": 554.1673,
+      "eventualWinnerMean": 571.4707,
+      "eventualLoserMean": 536.8639
+    },
+    "turn40": {
+      "matchesRunning": 1979,
+      "meanEnergyPerPlayer": 734.9669,
+      "eventualWinnerMean": 844.7903,
+      "eventualLoserMean": 625.1435
+    },
+    "turn50": {
+      "matchesRunning": 1790,
+      "meanEnergyPerPlayer": 898.7743,
+      "eventualWinnerMean": 1102.3402,
+      "eventualLoserMean": 695.2084
+    },
+    "turn60": {
+      "matchesRunning": 1409,
+      "meanEnergyPerPlayer": 997.9766,
+      "eventualWinnerMean": 1266.3449,
+      "eventualLoserMean": 729.6082
+    },
+    "turn80": {
+      "matchesRunning": 703,
+      "meanEnergyPerPlayer": 1030.5583,
+      "eventualWinnerMean": 1404.2774,
+      "eventualLoserMean": 656.8393
+    },
+    "turn100": {
+      "matchesRunning": 353,
+      "meanEnergyPerPlayer": 1028.9037,
+      "eventualWinnerMean": 1489.8669,
+      "eventualLoserMean": 567.9405
+    },
+    "turn125": {
+      "matchesRunning": 139,
+      "meanEnergyPerPlayer": 971.8201,
+      "eventualWinnerMean": 1542.9281,
+      "eventualLoserMean": 400.7122
+    },
+    "turn150": {
+      "matchesRunning": 55,
+      "meanEnergyPerPlayer": 953.7909,
+      "eventualWinnerMean": 1499.4727,
+      "eventualLoserMean": 408.1091
+    }
+  },
+  "economyPerAppearance": {
+    "Dasher": {
+      "appearances": 988,
+      "startEnergy": 70.4453,
+      "doorGain": 748.3401,
+      "doorAndSockLoss": 174.0253,
+      "powerPayments": 565.0304,
+      "finishRecharge": 1707.0850,
+      "rechargeTurns": 11.3806,
+      "stolenIn": 30.7075,
+      "stolenOut": 225.2530,
+      "rewardingDoors": 7.6579,
+      "damagingDoorsAndSocks": 1.8745,
+      "powersBought": 1.6144,
+      "allyPowers": 0.7500,
+      "boostedMoves": 4.6326,
+      "cardsDrawn": 2.3411,
+      "movementChoices": 17.6275,
+      "brakesChosen": 8.2460,
+      "underfundedFinishVisits": 1.2986,
+      "lapsFromFinish": 0.0000,
+      "blockedRolls": 0.0000,
+      "frozenSkips": 0.7277
+    },
+    "Dynamo": {
+      "appearances": 1016,
+      "startEnergy": 202.3622,
+      "doorGain": 1522.6988,
+      "doorAndSockLoss": 466.4911,
+      "powerPayments": 1051.3780,
+      "finishRecharge": 1197.0472,
+      "rechargeTurns": 7.9803,
+      "stolenIn": 54.7303,
+      "stolenOut": 225.0472,
+      "rewardingDoors": 9.8898,
+      "damagingDoorsAndSocks": 4.7520,
+      "powersBought": 3.0039,
+      "allyPowers": 1.2736,
+      "boostedMoves": 0.0000,
+      "cardsDrawn": 4.0020,
+      "movementChoices": 26.9547,
+      "brakesChosen": 10.5856,
+      "underfundedFinishVisits": 0.9272,
+      "lapsFromFinish": 0.0000,
+      "blockedRolls": 0.1280,
+      "frozenSkips": 1.4360
+    },
+    "MultiTasker": {
+      "appearances": 988,
+      "startEnergy": 73.8866,
+      "doorGain": 2649.0283,
+      "doorAndSockLoss": 496.5911,
+      "powerPayments": 1115.8907,
+      "finishRecharge": 598.1781,
+      "rechargeTurns": 3.9879,
+      "stolenIn": 47.8816,
+      "stolenOut": 280.2551,
+      "rewardingDoors": 9.5587,
+      "damagingDoorsAndSocks": 5.2105,
+      "powersBought": 3.1883,
+      "allyPowers": 1.0081,
+      "boostedMoves": 6.5010,
+      "cardsDrawn": 3.9514,
+      "movementChoices": 27.8472,
+      "brakesChosen": 9.1953,
+      "underfundedFinishVisits": 0.6164,
+      "lapsFromFinish": 0.0000,
+      "blockedRolls": 0.1306,
+      "frozenSkips": 1.1407
+    },
+    "Schemer": {
+      "appearances": 1008,
+      "startEnergy": 44.4048,
+      "doorGain": 1258.1200,
+      "doorAndSockLoss": 418.4871,
+      "powerPayments": 971.1806,
+      "finishRecharge": 793.6012,
+      "rechargeTurns": 5.2907,
+      "stolenIn": 787.2609,
+      "stolenOut": 100.5734,
+      "rewardingDoors": 9.0853,
+      "damagingDoorsAndSocks": 4.4534,
+      "powersBought": 2.7748,
+      "allyPowers": 1.1736,
+      "boostedMoves": 0.0000,
+      "cardsDrawn": 3.5694,
+      "movementChoices": 24.9782,
+      "brakesChosen": 9.9008,
+      "underfundedFinishVisits": 0.7996,
+      "lapsFromFinish": 0.0000,
+      "blockedRolls": 0.1230,
+      "frozenSkips": 1.0020
+    }
+  },
+  "comebacks": {
+    "energyTrailerWonFromTurn20": {
+      "matches": 1981,
+      "rate": 0.5522
+    },
+    "energyTrailerWonFromTurn40": {
+      "matches": 1976,
+      "rate": 0.3289
+    },
+    "energyTrailerWonFromTurn60": {
+      "matches": 1405,
+      "rate": 0.1929
+    }
+  },
+  "cards": {
+    "2319 Alert": {
+      "draws": 1746,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": 26.1999,
+      "drawerDecisiveWinRate": 0.5166
+    },
+    "Contamination Code": {
+      "draws": 1119,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": -26.2038,
+      "drawerDecisiveWinRate": 0.3655
+    },
+    "Mind Scramble": {
+      "draws": 1766,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": 0.0000,
+      "drawerDecisiveWinRate": 0.4553
+    },
+    "Position Swap": {
+      "draws": 2317,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": 28.0319,
+      "drawerDecisiveWinRate": 0.5744
+    },
+    "Small Snatcher": {
+      "draws": 1688,
+      "meanEnergySwing": 87.6860,
+      "meanPositionSwing": 0.0000,
+      "drawerDecisiveWinRate": 0.4627
+    },
+    "Sneaky Thief": {
+      "draws": 1249,
+      "meanEnergySwing": 172.1185,
+      "meanPositionSwing": 0.0000,
+      "drawerDecisiveWinRate": 0.4940
+    },
+    "Super Shield": {
+      "draws": 2902,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": 0.0000,
+      "drawerDecisiveWinRate": 0.4431
+    },
+    "Total Confusion": {
+      "draws": 1094,
+      "meanEnergySwing": 0.0000,
+      "meanPositionSwing": 0.0000,
+      "drawerDecisiveWinRate": 0.4342
+    }
+  },
+  "strategies": {
+    "focus": "MEDIUM",
+    "versus": "EASY",
+    "matches": 2000,
+    "focusWins": 1479,
+    "focusDecisiveRate": 0.7395,
+    "rows": {
+      "all": {
+        "matches": 2000,
+        "finished": 2000,
+        "focusWins": 1479,
+        "focusDecisiveRate": 0.7395,
+        "ci95Low": 0.7198,
+        "ci95High": 0.7583
+      },
+      "team SCARER": {
+        "matches": 1000,
+        "finished": 1000,
+        "focusWins": 668,
+        "focusDecisiveRate": 0.6680,
+        "ci95Low": 0.6382,
+        "ci95High": 0.6965
+      },
+      "class MultiTasker": {
+        "matches": 494,
+        "finished": 494,
+        "focusWins": 336,
+        "focusDecisiveRate": 0.6802,
+        "ci95Low": 0.6378,
+        "ci95High": 0.7198
+      },
+      "moving first": {
+        "matches": 1000,
+        "finished": 1000,
+        "focusWins": 757,
+        "focusDecisiveRate": 0.7570,
+        "ci95Low": 0.7295,
+        "ci95High": 0.7826
+      },
+      "moving second": {
+        "matches": 1000,
+        "finished": 1000,
+        "focusWins": 722,
+        "focusDecisiveRate": 0.7220,
+        "ci95Low": 0.6934,
+        "ci95High": 0.7489
+      },
+      "team LAUGHER": {
+        "matches": 1000,
+        "finished": 1000,
+        "focusWins": 811,
+        "focusDecisiveRate": 0.8110,
+        "ci95Low": 0.7856,
+        "ci95High": 0.8341
+      },
+      "class Dynamo": {
+        "matches": 508,
+        "finished": 508,
+        "focusWins": 373,
+        "focusDecisiveRate": 0.7343,
+        "ci95Low": 0.6942,
+        "ci95High": 0.7708
+      },
+      "class Dasher": {
+        "matches": 494,
+        "finished": 494,
+        "focusWins": 420,
+        "focusDecisiveRate": 0.8502,
+        "ci95Low": 0.8160,
+        "ci95High": 0.8790
+      },
+      "class Schemer": {
+        "matches": 504,
+        "finished": 504,
+        "focusWins": 350,
+        "focusDecisiveRate": 0.6944,
+        "ci95Low": 0.6529,
+        "ci95High": 0.7331
+      }
+    },
+    "seatSwapPairs": {
+      "focusWonBoth": 564,
+      "split": 351,
+      "focusLostBoth": 85
+    }
+  },
+  "abnormal": {
+    "invariantViolations": 0,
+    "examples": [
+    ],
+    "unfinishedAtCap": 0,
+    "longerThan150": 55,
+    "longestFinished": 286,
+    "matchesWithThreeOrMoreUnderfundedFinishVisits": 418
+  }
+}

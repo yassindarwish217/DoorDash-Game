@@ -1,0 +1,75 @@
+package game.engine;
+
+import game.engine.cards.EnergyStealCard;
+import game.engine.cells.DoorCell;
+import game.engine.exceptions.InvalidMoveException;
+import game.engine.monsters.*;
+import org.junit.jupiter.api.Test;
+
+import static game.engine.Role.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class RegressionTest {
+    @Test void occupiedDoorHasNoSideEffects() throws Exception {
+        Game game = new Game(SCARER);
+        Monster mover = new Dynamo("visitor", "", SCARER, 100);
+        Monster other = new Dasher("occupant", "", LAUGHER, 100);
+        other.setPosition(1);
+        DoorCell door = (DoorCell) game.getBoard().getCellByIndex(1);
+        assertThrows(InvalidMoveException.class, () -> game.getBoard().moveMonster(mover, 1, other));
+        assertEquals(100, mover.getEnergy());
+        assertFalse(door.isActivated());
+    }
+
+    @Test void exactDynamoPayment() throws Exception {
+        payment(new Dynamo("D", "", SCARER, 2000));
+    }
+
+    @Test void exactMultiTaskerPayment() throws Exception {
+        payment(new MultiTasker("M", "", SCARER, 2000));
+    }
+
+    private void payment(Monster actor) throws Exception {
+        Game game = new Game(SCARER);
+        game.setCurrent(actor);
+        game.usePowerup();
+        assertEquals(1500, actor.getEnergy());
+    }
+
+    @Test void theftConservesEnergy() {
+        Monster a = new Dynamo("A", "", SCARER, 100);
+        Monster b = new MultiTasker("B", "", LAUGHER, 100);
+        new EnergyStealCard("Test", "", 1, 50).performAction(a, b);
+        assertEquals(150, a.getEnergy());
+        assertEquals(50, b.getEnergy());
+    }
+
+    @Test void otherGameCannotReplaceDeck() throws Exception {
+        Game first = new Game(SCARER);
+        first.getBoard().drawCard();
+        new Game(LAUGHER);
+        assertEquals(23, first.getBoard().getCards().size());
+    }
+
+    @Test void powerOnlyOnce() throws Exception {
+        Game game = new Game(SCARER);
+        game.setCurrent(new Dasher("A", "", SCARER, 2000));
+        game.usePowerup();
+        assertThrows(Exception.class, game::usePowerup);
+    }
+
+    @Test void frozenCannotBuy() throws Exception {
+        Game game = new Game(SCARER);
+        game.getPlayer().setEnergy(2000);
+        game.getPlayer().setFrozen(true);
+        assertThrows(Exception.class, game::usePowerup);
+    }
+
+    @Test void noActionsAfterWin() throws Exception {
+        Game game = new Game(SCARER);
+        game.getPlayer().setEnergy(2000);
+        game.getPlayer().setPosition(99);
+        assertNotNull(game.getWinner());
+        assertThrows(Exception.class, game::playTurn);
+    }
+}

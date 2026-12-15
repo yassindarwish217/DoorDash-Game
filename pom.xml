@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.yassindarwish217</groupId>
-    <artifactId>doordash-game</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <artifactId>doorway-derby</artifactId>
+    <version>1.0.0</version>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
@@ -34,6 +34,7 @@
             <resource>
                 <directory>.</directory>
                 <includes>
+                    <include>assets/factory/**</include>
                     <include>cards.csv</include>
                     <include>cells.csv</include>
                     <include>monsters.csv</include>
@@ -52,7 +53,52 @@
                 <version>3.5.4</version>
                 <configuration>
                     <workingDirectory>${project.build.directory}</workingDirectory>
+                    <!-- Tests never read or write the player's real profile in ~/.doorwayderby. -->
+                    <systemPropertyVariables>
+                        <doorwayderby.home>${project.build.directory}/test-home</doorwayderby.home>
+                    </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <plugin>
+                <!-- Coverage for every build. verify fails if the engine and computer players together fall below 85% of lines. -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.14</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>core-coverage</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <!-- The gate measures the core: rules engine, content loading and computer players together. -->
+                            <includes>
+                                <include>game/engine/**</include>
+                                <include>game/ai/**</include>
+                            </includes>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.85</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.openjfx</groupId>
@@ -60,6 +106,10 @@
                 <version>0.0.8</version>
                 <configuration>
                     <mainClass>game.gui.Main</mainClass>
+                    <options>
+                        <!-- JavaFX loads its native libraries itself; this silences the JDK 22+ native-access warning. -->
+                        <option>--enable-native-access=javafx.graphics</option>
+                    </options>
                 </configuration>
             </plugin>
         </plugins>

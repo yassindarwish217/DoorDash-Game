@@ -1,0 +1,2 @@
+ms per full Quick match cycle (reduced motion, 30 cycles, alternating Play again and Home): [176, 60, 115, 36, 95, 29, 77, 39, 81, 38, 116, 34, 91, 47, 67, 50, 81, 36, 95, 34, 99, 57, 82, 31, 74, 51, 91, 28, 71, 28]
+heap after GC every 5 cycles, MiB: [66, 57, 66, 57, 66, 57]

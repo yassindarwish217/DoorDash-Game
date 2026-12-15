@@ -1,0 +1,80 @@
+game.engine LINE 207 460 45.0
+game.engine BRANCH 60 131 45.8
+game.gui LINE 0 584 0.0
+game.gui BRANCH 0 260 0.0
+game LINE 207 1044 19.83
+game BRANCH 60 391 15.35
+cpu unfinished 707
+60 15 985 {'Dynamo': 3, 'MultiTasker': 12}
+energy per player reaching checkpoint 988 510.74
+100 59 941 {'MultiTasker': 52, 'Dynamo': 6, 'Dasher': 1}
+energy per player reaching checkpoint 941 494.79
+150 105 895 {'MultiTasker': 93, 'Dynamo': 9, 'Dasher': 3}
+200 149 851 {'MultiTasker': 129, 'Dynamo': 13, 'Dasher': 6, 'Schemer': 1}
+energy per player reaching checkpoint 851 426.09
+500 293 707 {'MultiTasker': 268, 'Dynamo': 14, 'Dasher': 7, 'Schemer': 4}
+energy per player reaching checkpoint 708 223.25
+finished turns 293 mean median p95 max 227.328 195 452 500
+seat Counter({'2': 154, '1': 139}) team Counter({'LAUGHER': 151, 'SCARER': 142})
+turns 420107
+paid 6368
+skips 3555
+retries 6448
+occupancyMismatchOnRetry 5371
+draws 32829
+Dasher wins / seats 7 497
+Dynamo wins / seats 14 511
+MultiTasker wins / seats 268 486
+Schemer wins / seats 4 506
+Dasher Dynamo {'-': 71, '2': 2, '1': 2}
+Dasher MultiTasker {'2': 35, '-': 13, '1': 1}
+Dasher Schemer {'-': 119, '2': 2, '1': 1}
+Dynamo Dasher {'-': 58, '1': 4, '2': 1}
+Dynamo Dynamo {'-': 69, '2': 1}
+Dynamo MultiTasker {'2': 36, '-': 22, '1': 1}
+Dynamo Schemer {'-': 58, '1': 1}
+MultiTasker Dasher {'-': 19, '1': 39, '2': 1}
+MultiTasker Dynamo {'2': 3, '-': 30, '1': 29}
+MultiTasker MultiTasker {'1': 20, '2': 27, '-': 10}
+MultiTasker Schemer {'-': 30, '1': 39}
+Schemer Dasher {'-': 126, '2': 1, '1': 2}
+Schemer Dynamo {'-': 51, '2': 2}
+Schemer MultiTasker {'2': 43, '-': 31}
+roll unfinished 709
+60 9 991 {'Dynamo': 2, 'MultiTasker': 6, 'Dasher': 1}
+energy per player reaching checkpoint 992 700.16
+100 37 963 {'Dynamo': 5, 'MultiTasker': 31, 'Dasher': 1}
+energy per player reaching checkpoint 964 818.25
+150 87 913 {'MultiTasker': 71, 'Dynamo': 15, 'Dasher': 1}
+200 136 864 {'MultiTasker': 116, 'Dynamo': 17, 'Dasher': 2, 'Schemer': 1}
+energy per player reaching checkpoint 866 770.17
+500 291 709 {'MultiTasker': 264, 'Dynamo': 19, 'Schemer': 6, 'Dasher': 2}
+energy per player reaching checkpoint 709 526.25
+finished turns 291 mean median p95 max 237.729 213 471 498
+seat Counter({'2': 162, '1': 129}) team Counter({'SCARER': 156, 'LAUGHER': 135})
+turns 423679
+paid 0
+skips 3472
+retries 6575
+occupancyMismatchOnRetry 5506
+draws 33519
+Dasher wins / seats 2 484
+Dynamo wins / seats 19 506
+MultiTasker wins / seats 264 522
+Schemer wins / seats 6 488
+Dasher Dynamo {'-': 58, '2': 1}
+Dasher MultiTasker {'2': 50, '-': 19, '1': 1}
+Dasher Schemer {'-': 121, '2': 2}
+Dynamo Dasher {'-': 49, '1': 3}
+Dynamo Dynamo {'-': 68, '1': 4, '2': 1}
+Dynamo MultiTasker {'-': 28, '2': 31, '1': 2}
+Dynamo Schemer {'1': 2, '-': 66}
+MultiTasker Dasher {'-': 24, '1': 40, '2': 1}
+MultiTasker Dynamo {'1': 23, '-': 33, '2': 3}
+MultiTasker MultiTasker {'1': 28, '2': 28, '-': 17}
+MultiTasker Schemer {'2': 1, '-': 25, '1': 23}
+Schemer Dasher {'-': 112, '1': 3}
+Schemer Dynamo {'-': 58, '2': 3}
+Schemer MultiTasker {'2': 41, '-': 31}
+computer roll handler ms 93 mean median p95 max 9.098 9.328458 10.820583 12.186375
+local roll handler ms 356 mean median p95 max 10.32 6.3522289999999995 22.170709 530.504084

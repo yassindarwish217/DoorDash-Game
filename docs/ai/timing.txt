@@ -1,0 +1,8 @@
+Goal 04 decision times. java -cp target/classes game.sim.DecisionTiming 100 1000001
+One thread, standard deterministic budget (Hard: 400 paired samples, 120-turn playouts). Each level plays the first seat against Medium on seeds 1,000,001-1,000,100.
+macOS arm64 (10 cores), Temurin 25.0.2. 'searched' = Hard decisions with two legal options; the rest were forced rolls or immediate wins.
+
+difficulty | decisions | searched | mean ms | p50 ms | p95 ms | p99 ms | max ms | stopped early
+Easy | 7146 | 0 | 0.000 | 0.000 | 0.001 | 0.002 | 0.278 | 0
+Medium | 6015 | 0 | 0.001 | 0.001 | 0.004 | 0.007 | 0.016 | 0
+Hard | 6117 | 4526 | 12.485 | 7.430 | 41.750 | 52.992 | 81.189 | 0

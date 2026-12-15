@@ -1,0 +1,221 @@
+{
+  "startup": {
+    "jvmStartToFirstPulseMs": 704,
+    "heapAfterGcAtHomeMB": 18.95,
+    "homeSceneNodes": 94
+  },
+  "navigation": {
+    "cycles": 40,
+    "homeToSetupMs": {
+      "count": 40,
+      "mean": 16.76,
+      "median": 13.91,
+      "p95": 22.39,
+      "p99": 90.41,
+      "max": 90.41
+    },
+    "setupToMatchMs": {
+      "count": 40,
+      "mean": 45.01,
+      "median": 41.58,
+      "p95": 57.82,
+      "p99": 106.03,
+      "max": 106.03
+    },
+    "matchToHomeMs": {
+      "count": 40,
+      "mean": 13.24,
+      "median": 12.45,
+      "p95": 15.12,
+      "p99": 28.75,
+      "max": 28.75
+    },
+    "samples": [
+      {
+        "cycle": 1,
+        "heapAfterGcMB": 29.17,
+        "liveThreads": 17,
+        "homeSceneNodes": 94,
+        "retiredObjectsStillReachable": 3,
+        "retiredObjectsTracked": 4
+      },
+      {
+        "cycle": 10,
+        "heapAfterGcMB": 30.11,
+        "liveThreads": 17,
+        "homeSceneNodes": 94,
+        "retiredObjectsStillReachable": 3,
+        "retiredObjectsTracked": 40
+      },
+      {
+        "cycle": 20,
+        "heapAfterGcMB": 30.33,
+        "liveThreads": 17,
+        "homeSceneNodes": 94,
+        "retiredObjectsStillReachable": 3,
+        "retiredObjectsTracked": 80
+      },
+      {
+        "cycle": 30,
+        "heapAfterGcMB": 30.93,
+        "liveThreads": 17,
+        "homeSceneNodes": 94,
+        "retiredObjectsStillReachable": 3,
+        "retiredObjectsTracked": 120
+      },
+      {
+        "cycle": 40,
+        "heapAfterGcMB": 30.4,
+        "liveThreads": 17,
+        "homeSceneNodes": 94,
+        "retiredObjectsStillReachable": 3,
+        "retiredObjectsTracked": 160
+      }
+    ]
+  },
+  "rematches": {
+    "count": 30,
+    "restartMs": {
+      "count": 30,
+      "mean": 60.46,
+      "median": 62.07,
+      "p95": 63.34,
+      "p99": 63.56,
+      "max": 63.56
+    },
+    "heapBeforeMB": 30.31,
+    "heapAfterMB": 31.25,
+    "retiredObjectsStillReachable": 0
+  },
+  "matches": [
+    {
+      "label": "normal pace, full motion",
+      "pace": "NORMAL",
+      "reducedMotion": false,
+      "commands": 86,
+      "turns": 48,
+      "finished": true,
+      "engineSubmitMs": {
+        "count": 86,
+        "mean": 0.04,
+        "median": 0.04,
+        "p95": 0.08,
+        "p99": 0.17,
+        "max": 0.17
+      },
+      "commandToSettledMs": {
+        "count": 86,
+        "mean": 880.01,
+        "median": 581.25,
+        "p95": 1929.93,
+        "p99": 2699.99,
+        "max": 2699.99
+      },
+      "pulseIntervalMs": {
+        "count": 4541,
+        "mean": 16.67,
+        "median": 16.67,
+        "p95": 17.62,
+        "p99": 17.66,
+        "max": 19.96
+      },
+      "pulsesOver25ms": 0,
+      "pulsesOver25msPercent": 0.0,
+      "effectiveFps": 60.0
+    },
+    {
+      "label": "express pace",
+      "pace": "EXPRESS",
+      "reducedMotion": false,
+      "commands": 81,
+      "turns": 51,
+      "finished": true,
+      "engineSubmitMs": {
+        "count": 81,
+        "mean": 0.03,
+        "median": 0.03,
+        "p95": 0.06,
+        "p99": 0.15,
+        "max": 0.15
+      },
+      "commandToSettledMs": {
+        "count": 81,
+        "mean": 237.41,
+        "median": 149.98,
+        "p95": 550.7,
+        "p99": 615.71,
+        "max": 615.71
+      },
+      "pulseIntervalMs": {
+        "count": 1154,
+        "mean": 16.67,
+        "median": 16.67,
+        "p95": 17.44,
+        "p99": 17.63,
+        "max": 17.68
+      },
+      "pulsesOver25ms": 0,
+      "pulsesOver25msPercent": 0.0,
+      "effectiveFps": 60.0
+    },
+    {
+      "label": "reduced motion",
+      "pace": "NORMAL",
+      "reducedMotion": true,
+      "commands": 111,
+      "turns": 63,
+      "finished": true,
+      "engineSubmitMs": {
+        "count": 111,
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.01,
+        "p99": 0.02,
+        "max": 0.02
+      },
+      "commandToSettledMs": {
+        "count": 111,
+        "mean": 0.21,
+        "median": 0.11,
+        "p95": 0.21,
+        "p99": 2.82,
+        "max": 7.72
+      },
+      "pulseIntervalMs": {
+        "count": 1,
+        "mean": 16.84,
+        "median": 16.84,
+        "p95": 16.84,
+        "p99": 16.84,
+        "max": 16.84
+      },
+      "pulsesOver25ms": 0,
+      "pulsesOver25msPercent": 0.0,
+      "effectiveFps": 59.4
+    }
+  ],
+  "hardComputerResponsiveness": {
+    "humanCommands": 50,
+    "turnsPlayed": 58,
+    "fxRoundTripWhileComputerActsMs": {
+      "count": 643,
+      "mean": 0.04,
+      "median": 0.03,
+      "p95": 0.07,
+      "p99": 0.1,
+      "max": 0.18
+    }
+  },
+  "end": {
+    "heapAfterGcMB": 31.15,
+    "liveThreads": 19,
+    "homeSceneNodes": 94,
+    "retiredObjectsTracked": 194,
+    "retiredObjectsStillReachable": 1,
+    "javaVersion": "25.0.2",
+    "javafxVersion": "21.0.11+4",
+    "os": "Mac OS X 27.2.1 aarch64",
+    "processors": 10,
+    "maxHeapMB": 512.0
+  }
+}
