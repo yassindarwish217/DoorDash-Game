@@ -1,46 +1,23 @@
-# Publishing Guide
+# Publishing checklist
 
-This project is a JavaFX desktop game. Publish it first as a GitHub portfolio project and, optionally, attach a zip file as a downloadable release.
+DoorDasH is ready to publish locally, but nothing has been pushed, released or shared. These steps are for the owner.
 
-## Recommended First Publish
+## Decide first
 
-1. Create a new GitHub repository.
-2. Use a name such as `doordash-java-game` or rename the project first if you want to avoid confusion with DoorDash, Inc.
-3. Upload the cleaned project files from this folder.
-4. Make sure `README.md` appears on the repository home page.
-5. Do not upload generated files such as `bin/`, `.class` files, `.DS_Store`, or private course test files.
+1. **License.** Add a `LICENSE` file (for example MIT or Apache 2.0). Without one, default copyright applies and others may not reuse the code. Check that the license you choose is compatible with the terms under which the art in `assets/factory` was generated.
+2. **Name.** "DoorDasH" resembles the DoorDash, Inc. trademark. The README states the project is unaffiliated. Consider a distinct name before promoting it widely.
 
-## Suggested Repository Description
+## Publish the repository
 
-```text
-A JavaFX turn-based board game with custom monsters, cards, powerups, CSV-driven data, and object-oriented game logic.
-```
+1. Review the local commits on `codex/doordash-overhaul`, then merge or open a pull request into `main` yourself.
+2. Push. GitHub Actions ([build.yml](.github/workflows/build.yml)) will run the tests on Java 17 and 21 and a headless simulation. Its first remote run has not happened yet.
+3. Suggested description: *A JavaFX race board game with three modes, fair Easy/Medium/Hard computer opponents, a deterministic engine, a headless balance simulator and 448 tests.*
+4. Suggested topics: `java`, `javafx`, `maven`, `board-game`, `game-ai`, `monte-carlo`, `simulation`, `jpackage`.
 
-## Suggested Topics
+## Optional: a downloadable release
 
-```text
-java, javafx, oop, board-game, desktop-game, csv, student-project
-```
+1. On a Mac: `bash packaging/package.sh dmg` produces `target/dist/DoorDasH-1.0.0.dmg`.
+2. Build Windows and Linux packages on those systems ([release guide](docs/release/README.md)) and test them before listing them.
+3. Attach the files to a GitHub release. The macOS app is unsigned, so say in the notes that first launch needs Control-click → Open, or sign and notarize it with an Apple Developer account.
 
-## Suggested First Commit Message
-
-```text
-Publish DoorDasH JavaFX game
-```
-
-## Optional Git Commands
-
-Run these from inside the project folder after creating an empty GitHub repository:
-
-```bash
-git init
-git add .
-git commit -m "Publish DoorDasH JavaFX game"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
-```
-
-## Important Note About Web Publishing
-
-This game cannot become playable in a browser just by uploading it, because JavaFX is a desktop GUI framework. To make it browser-playable, the interface would need to be rebuilt using web technologies such as HTML, CSS, and JavaScript while reusing the game rules as a reference.
+Never commit `target/`, `~/.doordash` profiles, `MASTER_GOAL.md` or the files under `output/`; `.gitignore` already excludes them.

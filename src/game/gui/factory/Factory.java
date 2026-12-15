@@ -40,6 +40,11 @@ public final class Factory {
     private static final Image CREW = new Image(url("crew.png"), 1024, 512, false, true);
     private static final Image TOKENS = new Image(url("crew.png"), 256, 128, false, true);
 
+    /** The application icon (the Dasher on a foundry tile), built by packaging/tools/MakeIcons.java. */
+    public static Image appIcon() {
+        return new Image(url("icon.png"));
+    }
+
     public static ImageView logo(double width) {
         ImageView image = new ImageView(LOGO);
         image.setPreserveRatio(true);

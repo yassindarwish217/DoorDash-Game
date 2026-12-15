@@ -1,6 +1,7 @@
 package game.gui;
 
 import game.gui.view.StartView;
+import game.gui.factory.Factory;
 import game.gui.sound.Sound;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -11,6 +12,7 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         Sound.PLAYER.start();
         primaryStage.setTitle("DoorDasH · The night shift");
+        primaryStage.getIcons().add(Factory.appIcon());
         primaryStage.setMinWidth(1080);
         primaryStage.setMinHeight(640);
         new StartView(primaryStage);
