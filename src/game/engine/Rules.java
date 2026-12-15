@@ -86,6 +86,8 @@ public record Rules(
             .with("dasherMoves", "1/2/3/5/6/7");
     public static final Rules QUICK = CLASSIC.renamed("QUICK").with("winningEnergy", "1100")
             .with("extraSteps", "2").with("resetSetback", "12");
+    /** The guided first match: Quick Match pace with a lower target, so a lesson ends in a real win. */
+    public static final Rules TUTORIAL = QUICK.renamed("TUTORIAL").with("winningEnergy", "700");
 
     public boolean holdsCards() { return cardTrade > 0; }
 
@@ -101,6 +103,7 @@ public record Rules(
             case "CLASSIC" -> "Classic";
             case "QUICK" -> "Quick Match";
             case "STRATEGY" -> "Strategy";
+            case "TUTORIAL" -> "Guided match";
             default -> name;
         };
     }

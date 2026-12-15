@@ -143,6 +143,51 @@ public final class Game {
     public Snapshot snapshot() { return new Snapshot(this); }
 
     /**
+     * Every value that defines this match from now on, in a fixed order: mode, turn phase, pending
+     * choice, both racers (energy, position, statuses and their remaining durations, held card), the
+     * stationed monsters, spent doors, the undrawn deck in draw order, the drawn cards since the last
+     * refill and both random streams. Two games with equal states play identically for equal input.
+     * Saved matches store this map and compare it after a restore, so a file whose replay no longer
+     * reaches the same state (changed CSV content, edited file) is rejected instead of resumed.
+     */
+    public java.util.Map<String, String> state() {
+        var state = new java.util.LinkedHashMap<String, String>();
+        state.put("rules", rules.name());
+        state.put("seed", Long.toString(seed));
+        state.put("turn", Integer.toString(turn));
+        state.put("current", current.getName());
+        state.put("lastDie", Integer.toString(lastDiceRoll));
+        state.put("powerUsed", Boolean.toString(powerUsed));
+        state.put("cardUsed", Boolean.toString(cardUsed));
+        state.put("choice", pending == null ? "none" : pending.die() + ":" + pending.distance() + ":"
+                + pending.moveRoute() + ":" + pending.brakeRoute());
+        for (Player p : List.of(player, opponent)) {
+            String key = p == player ? "player." : "opponent.";
+            state.put(key + "name", p.getName());
+            state.put(key + "class", p.getMonster().type().name());
+            state.put(key + "team", p.getOriginalRole().name());
+            state.put(key + "energy", Integer.toString(p.getEnergy()));
+            state.put(key + "position", Integer.toString(p.getPosition()));
+            state.put(key + "frozen", Boolean.toString(p.isFrozen()));
+            state.put(key + "shielded", Boolean.toString(p.isShielded()));
+            state.put(key + "confusion", Integer.toString(p.getConfusionTurns()));
+            state.put(key + "speed", Integer.toString(p.getSpeedTurns()));
+            state.put(key + "held", p.heldCard() == null ? "none" : p.heldCard().getName());
+        }
+        state.put("stations", String.join(",", board.getStationedMonsters().stream()
+                .map(s -> s.getName() + "@" + s.getPosition() + ":" + s.getEnergy()).toList()));
+        state.put("doors", board.activatedDoors().toString());
+        List<String> undrawn = board.undrawn().stream().map(Card::getName).toList();
+        state.put("deck", String.join(",", undrawn));
+        List<String> drawn = new ArrayList<>(board.getCardDistribution().stream().map(Card::getName).toList());
+        for (String name : undrawn) drawn.remove(name);
+        state.put("discards", String.join(",", drawn));
+        state.put("random.dice", Long.toHexString(dice.state()));
+        state.put("random.deck", Long.toHexString(board.deckRandomState()));
+        return state;
+    }
+
+    /**
      * An isolated copy for computer planning. Everything a player can see is kept: positions, energy,
      * statuses, used doors, the pending choice, the turn and which cards are still undrawn (public by
      * counting the draws since the last refill). The two hidden parts are replaced: the future dice and

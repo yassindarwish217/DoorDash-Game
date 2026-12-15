@@ -12,11 +12,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import game.progress.Profile;
+import javafx.scene.layout.FlowPane;
+
 import static game.engine.GameEvent.Kind.*;
 import static game.gui.factory.Factory.*;
 
 public final class GameOverView {
     public GameOverView(Stage stage, Game game, MatchRecord record, GameController controller) {
+        this(stage, game, record, controller, null);
+    }
+
+    public GameOverView(Stage stage, Game game, MatchRecord record, GameController controller, Profile.Outcome outcome) {
         Player winner = game.getWinner();
         var duration = record.played();
         String time = "%d:%02d".formatted(duration.toMinutes(), duration.toSecondsPart());
@@ -37,6 +44,7 @@ public final class GameOverView {
         }
         score(scores, "Powers used", record.count(first, POWER), record.count(second, POWER));
         score(scores, "Doors opened", record.count(first, DOOR), record.count(second, DOOR));
+        score(scores, "Peak energy", peak(record, first), peak(record, second));
         Button rematch = button("Play again", "primary", controller::restartGame);
         rematch.setDefaultButton(true);
         String name = controller.seatName(winner);
@@ -44,14 +52,57 @@ public final class GameOverView {
                 label(game.getRules().title() + "  ·  " + winner.getName(), "detail"),
                 label(game.getTurnNumber() + " turns   ·   " + time + " played", "name"));
         var champion = portrait(winner.getMonster(), 112);
-        var result = plate(600, logo(game.getRules().holdsCards() ? 210 : 296), row(20, champion, heading), scores,
-                row(12, rematch, button("Change setup", "secondary-action", controller::changeSetup),
+        var result = plate(outcome != null && !outcome.unlocked().isEmpty() ? 760 : 600,
+                logo(game.getRules().holdsCards() ? 180 : 250), row(20, champion, heading), scores);
+        if (outcome != null) result.getChildren().add(rewards(outcome));
+        result.getChildren().add(row(12, rematch, button("Change setup", "secondary-action", controller::changeSetup),
                         button("Home", "secondary-action", controller::returnToMenu)));
+        result.setSpacing(12);
         show(stage, new StackPane(result), false);
         celebrate(champion);
         var sound = Sound.PLAYER;
         sound.cue(controller.getDifficulty() != null && winner == second ? Sound.Cue.DEFEAT : Sound.Cue.VICTORY);
         rematch.requestFocus();
+    }
+
+    private static long peak(MatchRecord record, Player player) {
+        long peak = player.getEnergy();
+        for (var e : record.events())
+            if (e.subject().equals(player.getName()) && switch (e.kind()) {
+                case REWARD, RECHARGE, LOSS, PAYMENT, TRANSFER -> true;
+                default -> false;
+            }) peak = Math.max(peak, Math.max(e.before(), e.after()));
+        return peak;
+    }
+
+    /** Unlocks and personal bests, or a note that this match was already counted. */
+    private static VBox rewards(Profile.Outcome outcome) {
+        VBox box = new VBox(8);
+        box.setAlignment(Pos.CENTER);
+        box.setId("rewards");
+        if (!outcome.counted()) {
+            box.getChildren().add(label("Already counted in your statistics.", "secondary"));
+            return box;
+        }
+        String bests = (outcome.fastest() ? "New fastest victory!   " : "") + (outcome.highest() ? "New energy record!" : "");
+        if (!bests.isBlank()) box.getChildren().add(label(bests.strip(), "turn"));
+        if (outcome.unlocked().isEmpty()) {
+            box.getChildren().add(label("Match added to your statistics.", "secondary"));
+            return box;
+        }
+        box.getChildren().add(label("Achievement" + (outcome.unlocked().size() == 1 ? "" : "s") + " unlocked", "detail"));
+        FlowPane badges = new FlowPane(10, 10);
+        badges.setAlignment(Pos.CENTER);
+        for (var goal : outcome.unlocked().subList(0, Math.min(3, outcome.unlocked().size()))) {
+            var badge = ProgressViews.badge(goal, System.currentTimeMillis());
+            badge.setPrefWidth(220);
+            badges.getChildren().add(badge);
+            celebrate(badge);
+        }
+        box.getChildren().add(badges);
+        if (outcome.unlocked().size() > 3)
+            box.getChildren().add(label("+" + (outcome.unlocked().size() - 3) + " more on the Achievements screen", "secondary"));
+        return box;
     }
 
     private static void score(GridPane grid, String metric, long first, long second) {

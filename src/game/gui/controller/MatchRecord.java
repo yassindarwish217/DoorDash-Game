@@ -12,16 +12,36 @@ public final class MatchRecord {
     private final List<GameEvent> events = new ArrayList<>();
     private long runningSince = System.nanoTime();
     private long elapsed;
+    private boolean running = true;
+
+    /** A record continuing a restored match: its replayed events and the play time already spent. */
+    public static MatchRecord restored(List<GameEvent> events, long playedMillis) {
+        MatchRecord record = new MatchRecord();
+        record.events.addAll(events);
+        record.elapsed = playedMillis * 1_000_000L;
+        return record;
+    }
+
+    public List<GameEvent> events() { return java.util.Collections.unmodifiableList(events); }
+
+    /** Play time so far, including the running stretch, excluding pauses. */
+    public long playedMillis() {
+        return (elapsed + (running ? System.nanoTime() - runningSince : 0)) / 1_000_000L;
+    }
 
     public void record(List<GameEvent> batch) {
         events.addAll(batch);
     }
 
     public void stopClock() {
+        if (!running) return;
+        running = false;
         elapsed += System.nanoTime() - runningSince;
     }
 
     public void resumeClock() {
+        if (running) return;
+        running = true;
         runningSince = System.nanoTime();
     }
 

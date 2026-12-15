@@ -14,12 +14,14 @@ public class Main extends Application {
         primaryStage.setMinWidth(1080);
         primaryStage.setMinHeight(640);
         new StartView(primaryStage);
+        primaryStage.setFullScreen(Settings.CURRENT.fullscreen);
         primaryStage.show();
     }
 
     @Override
     public void stop() {
         Sound.PLAYER.stop();
+        game.gui.controller.GameController.flushSaves();
         Settings.CURRENT.finish();
     }
 

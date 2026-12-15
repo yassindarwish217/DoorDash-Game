@@ -105,10 +105,22 @@ public final class SetupView {
             toolbar.getChildren().add(pick);
             if (variant.equals(options.rules())) pick.setSelected(true);
         }
-        toolbar.getChildren().add(fullscreen(stage));
-        Button start = button("Start match", "primary", () -> GameController.start(stage,
-                new MatchOptions(team, hero.choice(), rival.choice(), cpu.isSelected() ? level.getValue() : null,
-                        right.isSelected(), rules, name1.getText(), cpu.isSelected() ? "" : name2.getText())));
+        java.util.function.Supplier<MatchOptions> chosen = () -> new MatchOptions(team, hero.choice(), rival.choice(),
+                cpu.isSelected() ? level.getValue() : null, right.isSelected(), rules, name1.getText(),
+                cpu.isSelected() ? "" : name2.getText());
+        var modeHelp = button("Mode rules", "small", () -> {
+            MatchOptions current;
+            try {
+                current = chosen.get();
+            } catch (IllegalArgumentException duplicate) {
+                current = options;
+            }
+            MatchOptions keep = current;
+            StartView.instructions(stage, rules, () -> new SetupView(stage, keep), true);
+        });
+        modeHelp.setId("mode-rules");
+        toolbar.getChildren().addAll(modeHelp, fullscreen(stage));
+        Button start = button("Start match", "primary", () -> GameController.start(stage, chosen.get()));
         var duplicate = javafx.beans.binding.Bindings.createBooleanBinding(() -> !cpu.isSelected()
                 && !name1.getText().isBlank() && name1.getText().strip().equalsIgnoreCase(name2.getText().strip()),
                 cpu.selectedProperty(), name1.textProperty(), name2.textProperty());
@@ -119,6 +131,13 @@ public final class SetupView {
         HBox settings = row(16, cpu, local, difficulty, swap);
         var bottom = row(12, label("First turn", "name"), left, right, start);
         VBox menu = new VBox(9, toolbar, summary, settings, seats, bottom);
+        var saved = game.progress.SavedMatch.load();
+        if (saved.available()) {
+            var warning = label("Starting a new match replaces your saved match (" + saved.match().label()
+                    + "). To keep playing it, choose Continue on Home.", "turn");
+            warning.setId("replace-note");
+            menu.getChildren().add(2, warning);
+        }
         menu.setAlignment(Pos.CENTER);
         menu.getStyleClass().add("setup");
         show(stage, menu, true);

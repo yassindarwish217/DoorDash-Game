@@ -48,11 +48,11 @@ Each row covers every item in the indicated inclusive lines of the original loca
 - [x] 02 Engine correctness and isolation
 - [x] 03 Balance and deterministic simulation ([results](balance/README.md))
 - [x] 04 Fair AI and difficulty ([results](ai/README.md))
-- [ ] 05 Original artwork and components
-- [ ] 06 Responsive UI and board
-- [ ] 07 Animation and audio
-- [ ] 08 Modes, choices and roster
-- [ ] 09 Tutorial, saves, statistics, achievements and settings
+- [x] 05 Original artwork and components
+- [x] 06 Responsive UI and board
+- [x] 07 Animation and audio
+- [x] 08 Modes, choices and roster
+- [x] 09 Tutorial, saves, statistics, achievements and settings
 - [ ] 10 Testing, final balance and profiling
 - [ ] 11 Playtesting and visual refinement
 - [ ] 12 Packaging, portfolio documentation and independent final review
@@ -237,3 +237,14 @@ Implemented Classic navigation and setup for two independently chosen or random 
 - The first verify run caught Hard no longer marking a cancelled comparison as a fallback. Restored the cancellation marker. Final `mvn -B -o -Dmaven.repo.local=/tmp/dd01audit/cache clean verify` passed 180 tests, zero skipped, on JDK 25 with release 17. Added 29 cases including full games across 12 configurations and both openers, card state, duplicate inputs, refill, shields, costs, handoffs and fresh rematches.
 - Native JavaFX ModeCheck completed every local and CPU configuration with simulated inputs. Checked reset and selection retention. Inspected logical sizes 1080×612 through 1440×900. Hid the inactive CPU name field, added contrast behind mode rules, highlighted usable cards and clarified unavailable actions. Relaunched, checked the revised frames and exercised card playback and trading. [Selection](modes/screens/setup.png), [hand](modes/screens/hand.png), [decision](modes/screens/decision.png), [results](modes/screens/result.png).
 - Timed two separate normal-speed, muted JavaFX Quick games with Medium driving both local seats. Seed 1 took 69.04 s for 39 turns and 72 immediate inputs. Seed 2 took 228.50 s for 41 turns and 77 inputs with a scripted two-second decision pause per input. The latter fits 3–5 minutes. Neither measures human behavior. No new-player playtest or cross-platform run. No Goal 09 work. Local commit explicitly requested.
+
+## Goal 09 — teach, save and track play
+
+- Clean baseline `abe1512` on `codex/doordash-overhaul`, Goals 05–08 committed. Offline verify passed 180 tests. Inspected the Goal 09 prompt, master brief, this log and START-HERE for concealed content (zero-width characters, comments, hidden markup) and found none. The user explicitly requested a local commit for this goal.
+- Saves are event-sourced: setup, seed, accepted actions and the number of applied computer decisions, plus a full engine snapshot that restore must reproduce exactly (positions, energy, statuses, held card, deck order and discards, doors, stations, both random streams) or the save is refused. Added read-only state accessors to the engine for this; no rule changed. Storage is versioned with checksums, temp-file writes, atomic moves and one backup. Damaged and newer files are moved aside, never deleted. Finished saves become `.finished` so a counted match cannot return through Continue. Statistics count each match id once, from the first seat.
+- Added a scripted guided match (seed 383, Quick rules to 700 energy, nine topics, wrong inputs nudged), board legend, hover hints, first-match tips, mode rules in setup, shortcuts in How to play, statistics and achievement screens, results rewards, Continue on Home with explanations, Save match in Pause and Settings for audio, motion, larger text, fullscreen and learning. Details, file formats and recovery rules in [progress](progress/README.md).
+- Bugs found by the checks and fixed: preferences crashed on relaunch because a static set was built after the settings that used it; the guided match let a refused key pass before the nudge; a finished save could be recovered from its backup; tips and the guided coach pushed the header off 1080×612 windows (tips now leave short windows, the coach folds to one line).
+- Final `mvn -B -o -Dmaven.repo.local=/tmp/dd01audit/cache clean verify` passed 290 tests, zero failures, errors or skips. ContinuityTest's 90 cases restore Classic, Strategy and Quick at Easy, Medium and Hard across ten mid-match moments (pending choice, confusion, boost, frozen, shielded, held card, used action, a third of the deck drawn, late race) plus Original after a deck refill, then compare the resumed match with the uninterrupted one to the end. Further cases cover edited and newer files, damaged and missing files, repeated commands and preference recovery.
+- `FX=<javafx jars> sh docs/progress/check.sh` ran three native launches on an isolated profile, damaging the save, backup, statistics and preferences before the third. All 40 checks passed: guided match in 5.8 s at express pace, relaunch restored the identical state, autosave followed the resumed match, results counted once and unlocked an achievement, the damaged save disabled Continue with a reason, preferences reset with a notice and statistics explained the fresh start. Re-ran BoardCheck, ModeCheck and MotionCheck on isolated profiles; all pass. MotionCheck had been looking for a Home button renamed in Goal 08, and now ignores first-match tips and the profile-dependent rewards when comparing frames.
+- Inspected home, guided start/choice/status/finish, legend, pause, setup warning, results, statistics, achievements, settings, help, damaged home and larger text at 1080×612 to 1920×1080. Fixed a cut-off Got it button, an achievements screen that pushed Back off 720-high windows, cramped percentages and the overflow above, then recaptured. Selected [screens](progress/screens).
+- Limits: Hard's 1.5 s budget means a resumed Hard match may choose differently from the uninterrupted one; one save slot; no human playtest; one Mac display, JDK 25 compiling for release 17, no other OS; larger text does not scale every control; a percent glyph still looks slightly clipped in snapshots (also present in Goal 07 settings). Stopped before Goal 10.

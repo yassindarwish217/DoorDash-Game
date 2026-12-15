@@ -47,6 +47,19 @@ public abstract class ComputerPlayer {
         return new Decision(this, game.planningCopy(stream.nextLong()), stream.nextLong());
     }
 
+    /**
+     * Advances the decision stream past decisions this seat already made, as if {@link #prepare} had
+     * been called that many times. A restored match calls it with the saved count so the next
+     * decision draws exactly the planning seeds the uninterrupted match would have used.
+     */
+    public final void skip(int decisions) {
+        if (decisions < 0) throw new IllegalArgumentException("Negative decision count");
+        for (int i = 0; i < decisions; i++) {
+            stream.nextLong();
+            stream.nextLong();
+        }
+    }
+
     /** Prepares and decides on the calling thread. */
     public final Game.Action choose(Game game) { return prepare(game).decide(); }
 

@@ -134,7 +134,9 @@ public final class MotionCheck extends Application {
                     && !l.getText().endsWith(" played") && !l.getText().equals("Rolling…")
                     && !l.getStyleClass().contains("number") && !l.getStyleClass().contains("value")) {
                 boolean shown = true;
-                for (Node parent = n; parent != null; parent = parent.getParent()) shown &= parent.isVisible();
+                // Goal 09: the results rewards depend on the saved profile, not on the motion mode.
+                for (Node parent = n; parent != null; parent = parent.getParent())
+                    shown &= parent.isVisible() && !"rewards".equals(parent.getId());
                 if (shown) texts.add(l.getText());
             }
         }
@@ -296,7 +298,7 @@ public final class MotionCheck extends Application {
         String abandoned = state(game);
         Thread.sleep(1000);
         fx(() -> {
-            control("Play Classic");
+            control("Play");
             check(!controller.resolving() && abandoned.equals(state(game)), "stale CPU");
             System.out.println("PASS fixtures, CPU pause and cancellation");
         });
@@ -304,13 +306,15 @@ public final class MotionCheck extends Application {
 
     private void run() throws Exception {
         Content content = Content.load();
+        // Goal 09: first-match tips come and go with the profile; keep them out of the trace comparisons.
+        CURRENT.tips = false;
         Thread.sleep(560);
         fx(() -> {
             System.out.println("Audio running " + Sound.PLAYER.running() + " unavailable " + Sound.PLAYER.unavailable());
             System.out.println("Loaded " + CURRENT.master + "/" + CURRENT.music + "/" + CURRENT.effects
                     + "/" + CURRENT.muted + "/" + CURRENT.reduced + "/" + CURRENT.pace);
             capture("home", 1280, 720, 1);
-            click("Sound & motion");
+            click("Settings");
         });
         Thread.sleep(200);
         fx(() -> {
@@ -343,7 +347,7 @@ public final class MotionCheck extends Application {
             capture("rolling", 1366, 768, 1);
             key(KeyCode.ESCAPE);
             capture("paused", 1280, 720, 1);
-            click("Sound & motion");
+            click("Settings");
         });
         Thread.sleep(650);
         fx(() -> {
@@ -363,7 +367,7 @@ public final class MotionCheck extends Application {
         });
         Thread.sleep(780);
         fx(() -> {
-            control("Play Classic");
+            control("Play");
             System.out.println("PASS rapid input, pause, resume, skip, restart, Home");
         });
         if (getParameters().getRaw().contains("frames")) fixtures(content);
@@ -375,7 +379,7 @@ public final class MotionCheck extends Application {
             startMatch(content);
             key(KeyCode.R);
             key(KeyCode.ESCAPE);
-            click("Sound & motion");
+            click("Settings");
             ((ChoiceBox<?>) root().lookup(".choice-box")).getSelectionModel().select(Settings.Pace.FAST.ordinal());
             ((CheckBox) root().lookup(".check-box")).fire();
             click("Mute sound");

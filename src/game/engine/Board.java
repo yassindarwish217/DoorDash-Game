@@ -93,6 +93,10 @@ public final class Board {
     /** Every card of a full deck, each repeated by its rarity: public content from cards.csv. */
     public List<Card> getCardDistribution() { return distribution; }
     public int cardsRemaining() { return deck.size(); }
+    /** Undrawn cards in draw order, last drawn first. Persistence verification only. */
+    List<Card> undrawn() { return List.copyOf(deck); }
+    long deckRandomState() { return random.state(); }
+    BitSet activatedDoors() { return (BitSet) activated.clone(); }
     public List<Player> occupants(int index) {
         Objects.checkIndex(index, BOARD_SIZE);
         if (first.getPosition() == index)
