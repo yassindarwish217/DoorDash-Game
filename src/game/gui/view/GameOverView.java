@@ -34,7 +34,15 @@ public final class GameOverView {
         scores.getStyleClass().add("scoreboard");
         var first = controller.firstSeat();
         var second = controller.secondSeat();
-        scores.addRow(0, label("Final score", "detail"), label(first.getName(), "name"), label(second.getName(), "name"));
+        // The winner's column is marked by a finish flag and gold type, not by colour alone.
+        scores.addRow(0, label("Final score", "detail"), seat(first, winner), seat(second, winner));
+        var metric = new javafx.scene.layout.ColumnConstraints();
+        metric.setPercentWidth(40);
+        var value = new javafx.scene.layout.ColumnConstraints();
+        value.setPercentWidth(30);
+        value.setHalignment(javafx.geometry.HPos.CENTER);
+        scores.getColumnConstraints().setAll(metric, value, value);
+        scores.setMaxWidth(560);
         score(scores, "Cell / 99", first.getPosition(), second.getPosition());
         score(scores, "Energy", first.getEnergy(), second.getEnergy());
         score(scores, "Cards drawn", record.count(first, DRAW), record.count(second, DRAW));
@@ -52,13 +60,19 @@ public final class GameOverView {
                 label(game.getRules().title() + "  ·  " + winner.getName(), "detail"),
                 label(game.getTurnNumber() + " turns   ·   " + time + " played", "name"));
         var champion = portrait(winner.getMonster(), 112);
+        var mark = logo(game.getRules().holdsCards() ? 180 : 250);
         var result = plate(outcome != null && !outcome.unlocked().isEmpty() ? 760 : 600,
-                logo(game.getRules().holdsCards() ? 180 : 250), row(20, champion, heading), scores);
+                mark, row(20, champion, heading), scores);
         if (outcome != null) result.getChildren().add(rewards(outcome));
         result.getChildren().add(row(12, rematch, button("Change setup", "secondary-action", controller::changeSetup),
                         button("Home", "secondary-action", controller::returnToMenu)));
         result.setSpacing(12);
         show(stage, new StackPane(result), false);
+        grow(result, stage);
+        // Short windows drop the wordmark so the results keep a margin instead of touching the edges.
+        var world = (javafx.scene.layout.Region) stage.getScene().getRoot();
+        mark.visibleProperty().bind(world.heightProperty().greaterThanOrEqualTo(800));
+        mark.managedProperty().bind(mark.visibleProperty());
         celebrate(champion);
         var sound = Sound.PLAYER;
         sound.cue(controller.getDifficulty() != null && winner == second ? Sound.Cue.DEFEAT : Sound.Cue.VICTORY);
@@ -103,6 +117,15 @@ public final class GameOverView {
         if (outcome.unlocked().size() > 3)
             box.getChildren().add(label("+" + (outcome.unlocked().size() - 3) + " more on the Achievements screen", "secondary"));
         return box;
+    }
+
+    private static javafx.scene.control.Label seat(Player player, Player winner) {
+        var name = label(player.getName(), player == winner ? "turn" : "name");
+        if (player == winner) {
+            name.setGraphic(game.gui.factory.Symbol.FINISH.draw(18));
+            name.setAccessibleText(player.getName() + ", winner");
+        }
+        return name;
     }
 
     private static void score(GridPane grid, String metric, long first, long second) {

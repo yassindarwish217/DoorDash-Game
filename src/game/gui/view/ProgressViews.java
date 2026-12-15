@@ -79,7 +79,7 @@ public final class ProgressViews {
         tiles.getChildren().addAll(
                 tile("Games played", Integer.toString(p.played()), Symbol.FLAG),
                 tile("Games won", Integer.toString(p.won()), Symbol.FINISH),
-                tile("Win rate", p.percent() + "%", Symbol.ENERGY),
+                figure(tile("Win rate", p.percent() + "%", Symbol.ENERGY)),
                 tile("Against computer", p.computerWon() + " / " + p.computerPlayed(), Symbol.SCARER),
                 tile("Fastest victory", p.fastestTurns() == 0 ? "None yet"
                         : p.fastestTurns() + " turns · " + time(p.fastestMillis()), Symbol.RUSH),
@@ -110,6 +110,11 @@ public final class ProgressViews {
         return box;
     }
 
+    private static VBox figure(VBox tile) {
+        tile.getChildren().get(1).getStyleClass().add("figure");
+        return tile;
+    }
+
     private static VBox tile(String title, String value, Symbol icon) {
         Label number = label(value, "heading");
         number.setGraphic(icon.draw(22));
@@ -138,14 +143,23 @@ public final class ProgressViews {
             Label name = label(type.displayName(), "name");
             name.setGraphic(Symbol.ability(type).draw(20));
             grid.addRow(row++, name, label(Integer.toString(tally.played()), "name"),
-                    label(Integer.toString(tally.won()), "name"), row(10, bar, percent(tally.percent())));
+                    label(Integer.toString(tally.won()), "name"), row(10, bar, tally.played() == 0 ? notPlayed() : percent(tally.percent())));
         }
         grid.getStyleClass().add("scoreboard");
         return grid;
     }
 
+    /** A class never played has no win rate, rather than a misleading 0%. */
+    private static Label notPlayed() {
+        Label label = label("–", "secondary");
+        label.setMinWidth(48);
+        label.setAccessibleText("not played yet");
+        return label;
+    }
+
     private static Label percent(int value) {
         Label label = label(value + "%", "name");
+        label.getStyleClass().add("figure");
         label.setMinWidth(48);
         label.setPadding(new javafx.geometry.Insets(0, 4, 0, 0));
         return label;
@@ -228,6 +242,7 @@ public final class ProgressViews {
                 row(12, play, button("Replay guided match", "secondary-action", () -> GameController.tutorial(stage)),
                         button("Home", "secondary-action", () -> new StartView(stage))));
         show(stage, new StackPane(plate), false);
+        grow(plate, stage);
         celebrate(plate.getChildren().get(0));
         play.requestFocus();
     }

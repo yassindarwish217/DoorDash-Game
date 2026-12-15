@@ -28,6 +28,8 @@ import static game.gui.factory.Factory.*;
 
 /** The board, two seat rails and a single modal layer share one resizable scene. */
 public final class GameView {
+    /** Window width from which the seat rails and their type grow. */
+    private static final double WIDE = 1600;
     private final GameController controller;
     private final Game game;
     private final MatchRecord record;
@@ -132,6 +134,8 @@ public final class GameView {
         }
         table.heightProperty().addListener((obs, old, height) ->
                 table.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("compact"), height.doubleValue() < 690));
+        table.widthProperty().addListener((obs, old, width) ->
+                table.pseudoClassStateChanged(javafx.css.PseudoClass.getPseudoClass("wide"), width.doubleValue() >= WIDE));
         showTable();
         if (tipsRoom != null && tipsRoom.get()) table.setBottom((Node) table.getUserData());
     }
@@ -147,8 +151,11 @@ public final class GameView {
     private VBox rail(PortraitPanel player, VBox console) {
         VBox rail = new VBox(14, player, console);
         rail.setAlignment(Pos.CENTER);
-        rail.prefWidthProperty().bind(Bindings.min(338, root.widthProperty().multiply(.222)));
-        player.prefHeightProperty().bind(Bindings.min(380, root.heightProperty().multiply(.47)));
+        // Wide windows give the rails more room and larger type instead of empty gutters.
+        rail.prefWidthProperty().bind(Bindings.min(Bindings.when(root.widthProperty().greaterThanOrEqualTo(WIDE))
+                .then(408).otherwise(338), root.widthProperty().multiply(.222)));
+        player.prefHeightProperty().bind(Bindings.min(Bindings.when(root.heightProperty().greaterThanOrEqualTo(1000))
+                .then(440).otherwise(380), root.heightProperty().multiply(.47)));
         console.prefHeightProperty().bind(Bindings.min(218, root.heightProperty().multiply(.28)));
         rail.setMinWidth(246);
         rail.setMaxWidth(Region.USE_PREF_SIZE);
@@ -202,9 +209,13 @@ public final class GameView {
         first.update(actor == controller.firstSeat());
         second.update(actor == controller.secondSeat());
         turn.setText("Turn " + game.getTurnNumber() + "   ·   " + actor.getName());
+        // One console serves both seats, so it always names who acts and whose roll is shown.
+        String who = controller.seatName(actor);
         int last = game.getLastDiceRoll();
-        die.setText(last == 0 ? "Ready to roll" : "Last roll   " + last);
-        die.setGraphic(last == 0 ? null : Symbol.die(last, 26));
+        boolean rolled = game.getChoice() != null && last > 0;
+        die.setText(rolled ? who + " rolled " + last : who.equals("You") ? "Your turn" : who + "’s turn");
+        die.setGraphic(rolled ? Symbol.die(last, 26) : null);
+        die.setAccessibleText(die.getText());
         deck.setText("Cards  C   ·   " + game.getBoard().cardsRemaining() + " left");
         if (game.getRules().holdsCards()) {
             card.setText(slot(controller.firstSeat()) + "\n" + slot(controller.secondSeat()));
@@ -522,6 +533,7 @@ public final class GameView {
         dialog = new StackPane(panel);
         dialog.getStyleClass().add("curtain");
         root.getChildren().add(dialog);
+        Factory.grow(panel, stage);
         focus.requestFocus();
     }
 

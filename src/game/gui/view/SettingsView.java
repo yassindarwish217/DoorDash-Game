@@ -92,6 +92,7 @@ final class SettingsView {
         panel.setId("settings");
         if (Sound.PLAYER.unavailable()) panel.getChildren().add(1, label("Audio output unavailable", "turn"));
         show(stage, new StackPane(panel), true);
+        grow(panel, stage);
         done.requestFocus();
     }
 
@@ -114,6 +115,7 @@ final class SettingsView {
         slider.setBlockIncrement(5);
         slider.setPrefWidth(250);
         Label value = label(initial + "%", "name");
+        value.getStyleClass().add("figure");
         value.setPrefWidth(64);
         value.setMinWidth(Region.USE_PREF_SIZE);
         value.setAlignment(Pos.CENTER_RIGHT);

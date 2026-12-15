@@ -140,7 +140,9 @@ public final class SetupView {
         }
         menu.setAlignment(Pos.CENTER);
         menu.getStyleClass().add("setup");
-        show(stage, menu, true);
+        menu.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        show(stage, new StackPane(menu), true);
+        grow(menu, stage);
         start.requestFocus();
     }
 

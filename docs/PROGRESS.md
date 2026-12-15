@@ -1,4 +1,4 @@
-# DoorDasH progress • 14 December 2026
+# DoorDasH progress • 15 December 2026
 
 **DoorDasH Git workflow** · Commit each verified goal separately on `codex/doordash-overhaul`. Keep changes local and never push without explicit permission. This standing instruction supersedes the earlier no-commit default. Historical Git notes below describe each goal before its commit.
 
@@ -53,8 +53,8 @@ Each row covers every item in the indicated inclusive lines of the original loca
 - [x] 07 Animation and audio
 - [x] 08 Modes, choices and roster
 - [x] 09 Tutorial, saves, statistics, achievements and settings
-- [ ] 10 Testing, final balance and profiling
-- [ ] 11 Playtesting and visual refinement
+- [x] 10 Testing, final balance and profiling ([results](quality/README.md))
+- [x] 11 Playtesting and visual refinement ([report](playtest/README.md))
 - [ ] 12 Packaging, portfolio documentation and independent final review
 
 Goal 01 closed locally. Desktop captured 16 scenes in baseline/screens. Both modes reached game over via JavaFX controls. Startup to showing stage 456 ms from driver, local roll median 6.35 ms and CPU-mode human median 9.33 ms. See [trace](baseline/raw/desktop.txt) for native warnings and timings. UI sessions selected for MultiTasker presence only. Forced 720-height check clipped history. No human, FPS, leak or full display matrix claims. Missing future screens, unseeded RNG and unavailable original run details are recorded limitations.
@@ -259,3 +259,14 @@ Implemented Classic navigation and setup for two independently chosen or random 
 - [x] Performance, `sh docs/quality/perf.sh`: first pulse 704 ms after JVM start; animated turns 60 FPS (p99 pulse 17.66 ms, none over 25 ms); heap flat over 40 navigation cycles and 30 rematches with no retired match or screen left reachable; Hard thinking leaves the JavaFX thread responsive (max 0.18 ms round trip). No bottleneck required a fix. Fixed a silently swallowed computer decision failure (now logged before the fallback).
 - [x] Re-ran BoardCheck (pinned seed-64 totals updated for the retune), MotionCheck, ModeCheck matrix and the Goal 09 progress check on isolated profiles: all pass.
 - Unmet, reported honestly: whenever Easy plays, Classic completion falls below 99% (Easy self-play 97.29%, Medium vs Easy 97.17%), and Hard vs Medium reaches 98.14%. Easy's Dasher wins 61–66% in every mode. Quick keeps a 54–58% first-seat edge, and Strategy and Quick favor Laughers (Scarer 45–48%). GUI packages are covered by native drivers rather than JaCoCo. No human playtest, other OS, GPU frame timing or remote CI. Stopped before Goal 11.
+
+## Goal 11 — playtest and refine the game
+
+- Clean baseline `f15e937` on `codex/doordash-overhaul`; offline `clean verify` passed 448 tests before changes. Inspected the Goal 11 prompt, MASTER_GOAL.md, this log and START-HERE for concealed content: no zero-width, bidi or format characters, comments or hidden markup, and no concealed instructions. The prompt's "do not stage or commit" line is superseded by the one-commit-per-goal workflow.
+- [x] Native driver [PlaytestCheck](playtest/tools/PlaytestCheck.java) and `sh docs/playtest/check.sh` run the real application on isolated profiles: screen tour, complete matches, abuse and stress, crash recovery and a leak probe. 528 captures over five tours at 1280×720, 1366×768, 1440×900, 1920×1080 (logical), native windows up to 1470×895, native fullscreen, 2× HiDPI and the 1080×612 minimum. Automatic truncation and off-window checks found nothing; all findings came from looking at the captures.
+- [x] Three refinement passes with before and after captures. 1: whole `%` glyph in figures, the action console names whose turn it is, a dash for unplayed classes, wider rails and larger type from 1600 wide. 2: menus, setup, settings, help, credits, results and in-match dialogs scale to the window (up to 125%). 3: results mark the winner's column and drop the logo below 800 tall.
+- [x] Seven complete matches at 1× (Classic, Strategy and Quick, each with two local seats; Classic vs Easy and Hard, Strategy vs Medium, Quick vs Hard), 30 to 95 turns and 69 to 189 seconds; every one replayed exactly from its saved commands.
+- [x] 23 abuse and stress checks pass: keyboard-only Home and setup with a visible focus ring, 25 rapid clicks, keys during animation, held and illegal keys, pause mid-animation, nine Escapes, reduced motion mid-turn, express and skip, mute, restart and Home while Hard thinks, 30 Play again and Home cycles with no slowdown and heap flat at 57–66 MiB. A process halted during Hard's Strategy turn resumed through Continue and replayed exactly.
+- [x] Fixed a real leak: autosaves queued faster than they were written, each holding its whole match controller. Autosave now coalesces to the latest snapshot and the finish task keeps only the match id (live labels after five finished matches 1,994 → 334).
+- [x] `clean verify` 448 tests, 0 failures, coverage gate met. Reran BoardCheck, MotionCheck frames and quick, ModeCheck matrix and screens and the Goal 09 progress walk-through on isolated profiles: all pass.
+- Not tested, reported honestly: no human player; input was synthetic JavaFX events, not OS-level; one Mac display at scale 2 (1920×1080 logical only), no Windows, Linux or Java 17 runtime; sound muted. Easy's long Classic games and Quick's first-seat edge from Goal 10 are unchanged. Stopped before Goal 12.

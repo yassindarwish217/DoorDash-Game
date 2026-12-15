@@ -1,0 +1,8 @@
+match,mode,opponent,seed,player 1,winner,turns,commands,seconds,pace,duplicate check
+classic-local,Classic,two local seats,11001,Ana,Ben (SCHEMER),64,109,100.8,1×,events replay exactly
+classic-easy,Classic,Easy,11002,You,You (DYNAMO),95,161,188.6,1×,events replay exactly
+strategy-local,Strategy,two local seats,11003,Ana,Ana (SCHEMER),60,109,89.2,1×,events replay exactly
+strategy-medium,Strategy,Medium,11004,You,Medium CPU (DYNAMO),62,113,131.4,1×,events replay exactly
+quick-local,Quick Match,two local seats,11005,Ana,Ben (DASHER),38,71,71.7,1×,events replay exactly
+quick-hard,Quick Match,Hard,11006,You,You (DASHER),30,54,68.5,1×,events replay exactly
+classic-hard,Classic,Hard,11007,You,Hard CPU (DYNAMO),41,66,79.1,1×,events replay exactly

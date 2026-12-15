@@ -220,3 +220,13 @@
 .large-text .coach .explanation { -fx-font-size: 16px; }
 .compact-plate { -fx-padding: 14 20; }
 .compact-plate .stat { -fx-padding: 8 12; }
+/* JavaFX clips the right edge of the system font's bold percent sign; figures use a face that renders it whole. */
+.figure { -fx-font-family: "Helvetica Neue", "Segoe UI", "DejaVu Sans", "System"; }
+/* Wide windows: larger seat rails and type rather than empty gutters. */
+:wide .player .hero { -fx-font-size: 24px; }
+:wide .player .detail, :wide .player .secondary, :wide .player .status { -fx-font-size: 16px; }
+:wide .player .eyebrow, :wide .player .turn { -fx-font-size: 15px; }
+:wide .console .turn { -fx-font-size: 19px; }
+:wide .console .reason, :wide .console .secondary { -fx-font-size: 16px; }
+:wide .console .actions .button { -fx-font-size: 16px; -fx-min-width: 112; }
+:wide .match-header .heading { -fx-font-size: 22px; }

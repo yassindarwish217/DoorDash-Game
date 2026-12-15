@@ -348,20 +348,32 @@ public final class GameController {
         }
     }
 
-    /** Autosave after each settled command, off the JavaFX thread. */
+    /** The newest autosave not yet written; older pending ones are superseded rather than queued. */
+    private static final java.util.concurrent.atomic.AtomicReference<SavedMatch> PENDING =
+            new java.util.concurrent.atomic.AtomicReference<>();
+
+    /**
+     * Autosave after each settled command, off the JavaFX thread. A durable write can take longer than a
+     * fast turn with reduced motion, so only the newest snapshot waits: the queue never grows with play speed.
+     */
     private void autosave() {
         if (!canSave()) return;
-        SavedMatch state = snapshot();
-        SAVER.execute(() -> {
-            try {
-                state.save();
-            } catch (IOException | RuntimeException failure) {
-                System.err.println("Autosave failed: " + failure.getMessage());
-            }
-        });
+        if (PENDING.getAndSet(snapshot()) == null) SAVER.execute(GameController::writePending);
+    }
+
+    private static void writePending() {
+        SavedMatch state = PENDING.getAndSet(null);
+        if (state == null) return;
+        try {
+            state.save();
+        } catch (IOException | RuntimeException failure) {
+            System.err.println("Autosave failed: " + failure.getMessage());
+        }
     }
 
     boolean resolving() { return view.resolving(); }
+    /** The events shown so far; read by the desktop check drivers in docs. */
+    MatchRecord record() { return record; }
     Game game() { return game; }
 
     private void settled() {
@@ -388,10 +400,11 @@ public final class GameController {
      * screen, a reload or an old copy of the same match count nothing.
      */
     private Profile.Outcome finish() {
+        String finished = matchId;   // the task must not keep this controller and its screen alive
         SAVER.execute(() -> {
             SavedMatch.Slot slot = SavedMatch.load();
             try {
-                if (slot.available() && slot.match().id().equals(matchId)) Storage.retire(SavedMatch.file());
+                if (slot.available() && slot.match().id().equals(finished)) Storage.retire(SavedMatch.file());
             } catch (IOException failure) {
                 System.err.println("Could not retire the finished save: " + failure.getMessage());
             }

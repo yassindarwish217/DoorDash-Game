@@ -65,6 +65,7 @@ public final class StartView {
         }
         if (!Settings.CURRENT.notice().isEmpty()) menu.getChildren().add(wrapped(Settings.CURRENT.notice(), "turn"));
         menu.setAlignment(Pos.CENTER);
+        menu.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         VBox.setMargin(start, new javafx.geometry.Insets(20, 0, 0, 0));
         BorderPane root = new BorderPane(menu);
         Button full = fullscreen(stage);
@@ -72,6 +73,7 @@ public final class StartView {
         root.setTop(full);
         root.setPadding(new javafx.geometry.Insets(20, 24, 56, 24));
         show(stage, root, false);
+        grow(menu, stage);
         (slot.available() ? resume : play).requestFocus();
     }
 
@@ -98,6 +100,7 @@ public final class StartView {
                         + "Night Shift and Brass Run composed for DoorDasH with Codex.", "secondary"),
                 back);
         show(stage, new StackPane(credits), false);
+        grow(credits, stage);
         back.requestFocus();
     }
 
@@ -144,6 +147,7 @@ public final class StartView {
         }
         guide.setSpacing(12);
         show(stage, new StackPane(guide), true);
+        grow(guide, stage);
         back.requestFocus();
     }
 
@@ -158,7 +162,9 @@ public final class StartView {
     static void legend(Stage stage, Rules rules, Runnable returnToPrevious, boolean offerTutorial) {
         Button back = button("Back", "primary", () -> instructions(stage, rules, returnToPrevious, offerTutorial));
         back.setCancelButton(true);
-        show(stage, new StackPane(plate(780, label("Board legend", "hero"), Legend.panel(rules), back)), true);
+        var panel = plate(780, label("Board legend", "hero"), Legend.panel(rules), back);
+        show(stage, new StackPane(panel), true);
+        grow(panel, stage);
         back.requestFocus();
     }
 

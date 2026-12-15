@@ -141,6 +141,27 @@ public final class Factory {
         return layer;
     }
 
+    /** The largest enlargement of a centred screen on big windows. */
+    private static final double MAX_GROW = 1.25;
+
+    /**
+     * On windows larger than 1440×900, enlarges a centred screen (up to 125%, never beyond the window)
+     * instead of leaving a small island in a wide hall. Call after {@link #show}; smaller windows are unchanged.
+     */
+    public static <T extends Region> T grow(T panel, Stage stage) {
+        Region world = (Region) stage.getScene().getRoot();
+        var scale = javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+            double w = world.getWidth(), h = world.getHeight();
+            double factor = Math.min(MAX_GROW, Math.min(w / 1440, h / 900));
+            if (panel.getHeight() > 0) factor = Math.min(factor, (h - 40) / panel.getHeight());
+            if (panel.getWidth() > 0) factor = Math.min(factor, (w - 40) / panel.getWidth());
+            return Math.max(1, factor);
+        }, world.widthProperty(), world.heightProperty(), panel.widthProperty(), panel.heightProperty());
+        panel.scaleXProperty().bind(scale);
+        panel.scaleYProperty().bind(scale);
+        return panel;
+    }
+
     public static Label label(String text, String style) {
         Label label = new Label(text);
         label.getStyleClass().add(style);
